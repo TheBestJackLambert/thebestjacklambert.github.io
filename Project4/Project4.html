@@ -3,185 +3,228 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="description" content="Hypixel Bazaar Bot - Automated Trading Algorithim">
+  <meta name="description" content="Hypixel Bazaar Bot - automated market tracking and trading signal project.">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PROJECT_04 // BAZAAR BOT | Jack Lambert</title>
+  <link rel="icon" type="image/png" href="../MainSite/images/logo.png">
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
-    rel="stylesheet">
-
-  <!-- AOS CSS -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <!-- Shared Styles -->
-  <link rel="stylesheet" href="../shared-styles.css">
-  <link rel="stylesheet" href="Project4.css">
+  <link rel="stylesheet" href="../shared-styles.css?v=20260701">
+  <link rel="stylesheet" href="Project4.css?v=real2">
+  <link rel="stylesheet" href="../project-polish.css?v=20260701">
 </head>
 
-<body>
-
-  <!-- Floating Orbs -->
-  <div class="floating-orb orb-1"></div>
-  <div class="floating-orb orb-2"></div>
-  <div class="floating-orb orb-3"></div>
-
-  <!-- Blueprint Background -->
-  <div class="blueprint-overlay"></div>
-  <div class="scanline"></div>
-
-  <!-- Scroll Progress -->
+<body class="system-project">
   <div id="scroll-progress"></div>
+  <div class="blueprint-overlay" aria-hidden="true"></div>
 
-  <!-- Navigation -->
-  <nav class="hud-nav">
-    <div class="hud-brand">[ JL ] // PROJ_04</div>
+  <nav class="site-nav hud-nav" aria-label="Project navigation">
+    <a class="hud-brand" href="../index.html#projects">Jack Lambert</a>
     <ul class="hud-links">
-      <li><a href="../index.html#hero" class="hud-link">HOME</a></li>
-      <li><a href="../index.html#about" class="hud-link">SPECS</a></li>
-      <li><a href="../index.html#projects" class="hud-link active">PROJECTS</a></li>
-      <li><a href="../index.html#contact" class="hud-link">RELAY</a></li>
+      <li><a href="../index.html#hero" class="hud-link">Home</a></li>
+      <li><a href="../index.html#about" class="hud-link">About</a></li>
+      <li><a href="../index.html#experience" class="hud-link">Notes</a></li>
+      <li><a href="../index.html#projects" class="hud-link active">Work</a></li>
+      <li><a href="../index.html#achievements" class="hud-link">Data</a></li>
+      <li><a href="../index.html#contact" class="hud-link">Contact</a></li>
     </ul>
-    <div class="hud-status">
-      <div class="hud-indicator">
-        <span class="label">SCROLL</span>
-        <span class="value" id="hud-scroll">0%</span>
-      </div>
-    </div>
     <div class="hud-toggle">
-      <span class="toggle-label">MODE</span>
-      <div class="toggle-switch render" id="view-toggle" title="Toggle Blueprint/Render mode"></div>
-    </div>
-    <div class="hud-coords" id="hud-coords">
-      X:<span class="coord">0</span> Y:<span class="coord">0</span>
+      <button class="archive-toggle" id="view-toggle" type="button" aria-label="Toggle archive x-ray mode"></button>
     </div>
   </nav>
 
-  <!-- Hero Section -->
-  <section id="hero">
-    <div class="background-particles" id="particles-js"></div>
-    <div class="hero-content">
-      <div class="outcome-badge" data-aos="fade-up">Algorithmic Trading & Automation</div>
-      <h1 id="main-title" data-aos="fade-up" data-aos-delay="100">HYPIXEL BAZAAR BOT</h1>
-      <span id="sub-title" data-aos="fade-up" data-aos-delay="200">> Real-time market arbitrage engine.</span>
-
-      <div class="tech-stack" style="justify-content: center; margin-top: 30px;" data-aos="fade-up"
-        data-aos-delay="300">
-        <span class="authority-tag">HYPIXEL API</span>
-        <span class="tech-tag">PYTHON</span>
-        <span class="tech-tag">ASYNC IO</span>
-        <span class="tech-tag">DATA ANALYSIS</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Key Metrics -->
-  <section class="project-section">
-    <div class="container">
-      <div class="project-outcome" data-aos="fade-up">
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">2.4K+</div>
-          <div class="project-outcome-label">Items Tracked</div>
-        </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">~15ms</div>
-          <div class="project-outcome-label">Latency</div>
-        </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">12.5%</div>
-          <div class="project-outcome-label">Avg. ROI</div>
-        </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">24/7</div>
-          <div class="project-outcome-label">Uptime</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Project Overview -->
-  <section class="project-overview container">
-    <!-- Left Column: Bot Simulation -->
-    <div class="column left" data-aos="fade-right">
-      <div class="bot-messages-box tech-panel">
-        <h3>// BOT_OUTPUT</h3>
-        <!-- Button Removed -->
-        <div id="bot-output">
-          <!-- JS will populate this -->
-        </div>
-      </div>
-
-      <!-- Restored "HOW IT WORKS" Section -->
-      <div class="technical-specs" style="margin-top: 30px;">
-        <h3>// HOW_IT_WORKS</h3>
-        <ul>
-          <li><strong>1.</strong> Grabs data from the Hypixel API for all products in the bazaar.</li>
-          <li><strong>2.</strong> Compares prices to past data points to establish a trend.</li>
-          <li><strong>3.</strong> If trend slope is lower than threshold (20% drop), outputs BUY message.</li>
-          <li><strong>4.</strong> Waits for price recovery and outputs SELL message.</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- Right Column: Info -->
-    <div class="column right" data-aos="fade-left">
-      <div class="key-features tech-panel">
-        <h3>// ABOUT</h3>
-        <p>Hypixel has an in-game version of the stock market where players can trade in-game items in exchange for
-          coins.</p>
-        <p>Due to the large playerbase of Hypixel, it results in movements very similar to its real-world counterpart.
+  <header class="project-hero system-hero">
+    <div class="container system-hero-grid">
+      <div>
+        <span class="system-kicker">Hypixel API / automation / market signal</span>
+        <h1>Threshold Machine</h1>
+        <p class="system-lead">
+          A scanner for the Hypixel Bazaar: poll item prices, remember previous snapshots, compare movement,
+          suppress noise, and only surface a buy/sell signal when the spread gets interesting.
         </p>
-        <p>Seeing a lack of automation from other players, I decided to code a simple bot that would do the trading for
-          me.</p>
+        <div class="tech-stack">
+          <span class="authority-tag">Hypixel API</span>
+          <span class="tech-tag">Python</span>
+          <span class="tech-tag">Polling loop</span>
+          <span class="tech-tag">Market data</span>
+          <span class="tech-tag">JSON state</span>
+        </div>
       </div>
 
-      <div class="technical-specs tech-panel">
-        <h3>// TECHNOLOGIES_USED</h3>
-        <ul>
-          <li><strong>PYTHON</strong> - Core logic and data processing</li>
-          <li><strong>HYPIXEL API</strong> - Real-time market data stream</li>
-          <li><strong>ASYNCIO</strong> - Asynchronous non-blocking item scanning</li>
-          <li><strong>REQUESTS</strong> - HTTP communication handling</li>
-          <li><strong>JSON</strong> - Data parsing and state management</li>
-        </ul>
-      </div>
-
-      <div class="github-link">
-        <h3>// SOURCE_CODE</h3>
-        <p>Explore the full source code (includes direct API polling and logic):</p>
-        <div class="btn-group">
-          <!-- Linking to a file if it existed, otherwise Repo -->
-          <a href="test.py" class="btn-tech" style="margin-bottom: 10px;" download>
-            <i class="fab fa-python"></i> DOWNLOAD TEST.PY (SOURCE)
-          </a>
-          <br>
-          <a href="https://github.com/Bazaarflipper/BazaarFlipper" class="btn-tech" target="_blank">
-            <i class="fab fa-github"></i> VIEW_FULL_REPO
-          </a>
+      <div class="system-instrument bazaar-market-board" aria-label="Bazaar source flow board">
+        <canvas id="bazaar-hero-canvas"></canvas>
+        <div class="instrument-caption">
+          <span>Poll -> remember -> compare</span>
+          <span>Spread detector</span>
         </div>
       </div>
     </div>
-  </section>
+  </header>
 
-  <!-- Footer -->
+  <main>
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Live Scanner</span>
+            <h2>The bot should mostly stay quiet.</h2>
+          </div>
+          <p>
+            The interesting part is not that the script can print alerts. It is that it has enough memory and
+            thresholds to ignore ordinary movement.
+          </p>
+        </div>
+
+        <div class="section-grid">
+          <div class="bot-messages-box tech-panel">
+            <div class="scanner-head">
+              <h3>// FLIPPER_SIGNAL</h3>
+              <div class="scanner-actions">
+                <button class="btn-tech btn-xs" type="button" id="scan-next">Next snapshot</button>
+                <button class="btn-tech btn-xs" type="button" id="scan-auto" aria-pressed="false">Auto scan</button>
+                <button class="btn-tech btn-xs" type="button" id="scan-reset">Reset</button>
+              </div>
+            </div>
+            <div id="bot-output" aria-live="polite"></div>
+          </div>
+
+          <div class="constraint-panel">
+            <h3>Decision Thresholds</h3>
+            <div class="meter-stack">
+              <label class="meter">
+                <div class="meter-head"><span>Sell price drop</span><strong id="threshold-drop-label">20%</strong></div>
+                <input id="threshold-drop" class="styled-slider" type="range" min="5" max="45" value="20">
+              </label>
+              <label class="meter">
+                <div class="meter-head"><span>Buy price rise</span><strong id="threshold-rise-label">20%</strong></div>
+                <input id="threshold-rise" class="styled-slider" type="range" min="5" max="45" value="20">
+              </label>
+              <label class="meter">
+                <div class="meter-head"><span>Margin change</span><strong id="threshold-margin-label">20%</strong></div>
+                <input id="threshold-margin" class="styled-slider" type="range" min="5" max="45" value="20">
+              </label>
+            </div>
+            <p class="section-intro">
+              Lower thresholds make the bot talk more. Higher thresholds make it wait for clearer evidence.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Mechanism</span>
+            <h2>Small automation, real state.</h2>
+          </div>
+          <p>
+            The project is a compact decision system: input stream, stored memory, comparison, filter, and signal.
+          </p>
+        </div>
+
+        <div class="section-grid dense thirds">
+          <article class="process-step" data-step="01">
+            <div>
+              <strong>Poll</strong>
+              <p>Grab data from the Hypixel API for all products in the bazaar.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="02">
+            <div>
+              <strong>Parse</strong>
+              <p>Read the first sell and buy summary price for each product.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="03">
+            <div>
+              <strong>Remember</strong>
+              <p>Save previous sell and buy prices so the next snapshot has context.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="04">
+            <div>
+              <strong>Compare</strong>
+              <p>Measure price drops, price rises, and margin changes against stored state.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="05">
+            <div>
+              <strong>Filter</strong>
+              <p>Suppress normal movement instead of producing noisy alerts.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="06">
+            <div>
+              <strong>Signal</strong>
+              <p>Show a possible flip only when movement is large enough to matter.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="system-section">
+      <div class="container">
+        <div class="section-grid">
+          <article class="system-panel">
+            <h3>About</h3>
+            <p>Hypixel Bazaar is an in-game item market with live buy and sell prices.</p>
+            <p>
+              This page simulates the scanner logic: save the last prices, compare the next snapshot, and only call
+              out a possible flip when the spread or price movement is large enough to matter.
+            </p>
+          </article>
+
+          <article class="system-panel">
+            <h3>Technologies Used</h3>
+            <ul class="callout-list">
+              <li><strong>Python</strong> - core logic and data processing.</li>
+              <li><strong>Hypixel API</strong> - real-time market data stream.</li>
+              <li><strong>Polling loop</strong> - repeated snapshot comparison over live product data.</li>
+              <li><strong>Requests</strong> - HTTP communication handling.</li>
+              <li><strong>JSON</strong> - data parsing and state management.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Source</span>
+            <h2>The scanner code.</h2>
+          </div>
+          <p>Explore the full source code, including direct API polling and logic.</p>
+        </div>
+
+        <div class="section-grid">
+          <a href="test.py" class="system-card file-card file-python" data-file-type="PY">
+            <h3>Source: test.py</h3>
+            <p>Download the original Python scanner source for the project.</p>
+            <span class="btn-tech">Download source</span>
+          </a>
+          <a href="https://github.com/Bazaarflipper/BazaarFlipper" class="system-card" target="_blank" rel="noopener">
+            <h3>Full repository</h3>
+            <p>Open the larger BazaarFlipper repository.</p>
+            <span class="btn-tech">View repo</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
   <footer class="project-footer">
     <div class="container">
-      <a href="../index.html" class="btn-tech" data-aos="fade-up">← RETURN_TO_SCHEMATICS</a>
-      <p style="margin-top: var(--spacing-lg);">SYSTEM DESIGN: JACK LAMBERT // 2024</p>
+      <a href="../index.html#projects" class="btn-tech">Back to work</a>
+      <p class="project-footer-meta">Jack Lambert / Engineering Archive / <span id="current-year">2026</span></p>
     </div>
   </footer>
 
-  <!-- Scripts -->
-  <script src="https://unpkg.com/@studio-freight/lenis@1.0.29/dist/lenis.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
-  <script src="../shared-interactions.js"></script>
-  <script src="Project4.js"></script>
+  <script src="../shared-interactions.js?v=20260701"></script>
+  <script src="Project4.js?v=20260701"></script>
 </body>
 
 </html>

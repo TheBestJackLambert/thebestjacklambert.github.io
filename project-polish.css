@@ -1,0 +1,487 @@
+/* Final project-page polish layer.
+   Loaded after page-specific CSS so older project styles cannot fight the shared system. */
+
+body.system-project {
+  cursor: auto !important;
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+
+body.system-project *,
+body.system-project *::before,
+body.system-project *::after {
+  letter-spacing: 0;
+}
+
+body.system-project a:hover {
+  text-decoration: none;
+}
+
+body.system-project .container {
+  width: min(var(--container), calc(100vw - 40px));
+  max-width: var(--container);
+  margin-right: auto;
+  margin-left: auto;
+  padding: 0;
+}
+
+body.system-project .system-hero-grid {
+  grid-template-columns: minmax(0, 0.88fr) minmax(340px, 0.62fr);
+  align-items: start;
+}
+
+body.system-project .system-hero h1 {
+  max-width: 11ch;
+}
+
+body.system-project .system-lead {
+  margin-top: 1.1rem;
+}
+
+body.system-project .tech-stack {
+  margin-top: 1.25rem;
+}
+
+body.system-project .system-instrument,
+body.system-project .system-panel,
+body.system-project .system-card,
+body.system-project .evidence-card,
+body.system-project .constraint-panel,
+body.system-project .tech-panel,
+body.system-project .doc-section {
+  border-color: rgba(243, 239, 231, 0.14);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(135deg, rgba(255, 77, 0, 0.04), transparent 44%),
+    rgba(14, 14, 12, 0.92);
+  box-shadow: none;
+}
+
+body.system-project .section-grid > *,
+body.system-project .system-panel,
+body.system-project .system-card,
+body.system-project .evidence-card,
+body.system-project .constraint-panel,
+body.system-project .tech-panel,
+body.system-project .doc-section {
+  min-width: 0;
+}
+
+body.system-project pre,
+body.system-project .source-code,
+body.system-project .equation-block {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+body.system-project .system-card,
+body.system-project .evidence-card {
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+body.system-project .system-card:hover,
+body.system-project .evidence-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(243, 239, 231, 0.22);
+  background:
+    linear-gradient(135deg, rgba(255, 77, 0, 0.055), transparent 46%),
+    rgba(17, 17, 15, 0.96);
+}
+
+body.system-project .system-section-head h2 {
+  max-width: 13ch;
+}
+
+body.system-project .system-section-head p {
+  align-self: end;
+}
+
+body.system-project .metric-strip {
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+body.system-project .metric-cell {
+  min-height: 108px;
+}
+
+body.system-project .metric-value {
+  overflow-wrap: anywhere;
+}
+
+body.system-project .artifact-image,
+body.system-project .evidence-card img {
+  background: rgba(7, 7, 6, 0.78);
+  object-fit: contain;
+}
+
+body.system-project .system-card .artifact-image {
+  object-fit: cover;
+}
+
+body.system-project figcaption {
+  color: var(--text-muted);
+  font-family: var(--font-tech);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  text-transform: uppercase;
+}
+
+body.system-project .btn-tech,
+body.system-project .btn-small,
+body.system-project .btn-xs,
+body.system-project .control-btn,
+body.system-project .filter-btn {
+  border-radius: var(--radius);
+}
+
+body.system-project .btn-tech:focus-visible,
+body.system-project .btn-small:focus-visible,
+body.system-project .btn-xs:focus-visible,
+body.system-project .control-btn:focus-visible,
+body.system-project .filter-btn:focus-visible,
+body.system-project .model-tab:focus-visible {
+  outline: 2px solid rgba(242, 193, 78, 0.8);
+  outline-offset: 3px;
+}
+
+body.system-project .styled-slider {
+  accent-color: var(--accent-color);
+}
+
+body.system-project .model-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 0.8rem;
+}
+
+body.system-project .model-tab {
+  min-height: 38px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-secondary);
+  padding: 0.45rem 0.75rem;
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+}
+
+body.system-project .model-tab.active,
+body.system-project .model-tab[aria-selected="true"] {
+  border-color: rgba(255, 77, 0, 0.52);
+  background: rgba(255, 77, 0, 0.12);
+  color: var(--accent-color);
+}
+
+body.system-project .model-host.system-model,
+body.system-project .model-viewer-container.system-model {
+  overflow: hidden;
+  border: 1px solid rgba(243, 239, 231, 0.14);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 77, 0, 0.12), transparent 34%),
+    #090908;
+}
+
+body.system-project .model-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+  color: var(--text-muted);
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+}
+
+body.system-project .model-diagnostics {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  margin-top: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  color: var(--text-muted);
+  font-family: var(--font-tech);
+  font-size: 0.7rem;
+}
+
+body.system-project .model-diagnostics summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+body.system-project .model-diagnostics ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.65rem 0 0;
+  padding-left: 1rem;
+}
+
+body.system-project .project5-snapshot {
+  display: grid;
+  min-height: 390px;
+  overflow: hidden;
+  padding: 0;
+}
+
+body.system-project .project5-snapshot .snapshot-image {
+  width: 100%;
+  min-height: 240px;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: #090908;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+body.system-project .truth-ledger,
+body.system-project .constraint-ledger {
+  display: grid;
+  gap: 1px;
+  background: var(--border-subtle);
+}
+
+body.system-project .truth-ledger {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+body.system-project .truth-ledger span,
+body.system-project .constraint-record {
+  background: rgba(10, 10, 9, 0.96);
+  padding: 0.9rem;
+}
+
+body.system-project .truth-ledger span {
+  color: var(--text-secondary);
+  font-family: var(--font-tech);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+
+body.system-project .constraint-ledger {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+body.system-project .constraint-record {
+  min-height: 142px;
+}
+
+body.system-project .constraint-record span {
+  display: block;
+  color: var(--text-muted);
+  font-family: var(--font-tech);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+
+body.system-project .constraint-record strong {
+  display: block;
+  margin: 0.25rem 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 3vw, 2.8rem);
+  line-height: 1;
+}
+
+body.system-project .constraint-record p {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+body.system-project .file-card {
+  position: relative;
+}
+
+body.system-project .file-card::before {
+  content: attr(data-file-type);
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  border: 1px solid color-mix(in srgb, var(--file-color, var(--accent-color)) 48%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--file-color, var(--accent-color)) 13%, transparent);
+  color: var(--file-color, var(--accent-color));
+  padding: 0.16rem 0.4rem;
+  font-family: var(--font-tech);
+  font-size: 0.62rem;
+}
+
+body.system-project .file-python {
+  --file-color: #5ec7d9;
+}
+
+body.system-project .file-data {
+  --file-color: #87d37c;
+}
+
+body.system-project .file-report {
+  --file-color: #f2c14e;
+}
+
+body.system-project .doc-section.file-python .doc-header h3::after {
+  content: "PY";
+  display: inline-flex;
+  margin-left: 0.65rem;
+  border: 1px solid color-mix(in srgb, #5ec7d9 42%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, #5ec7d9 10%, transparent);
+  color: #5ec7d9;
+  padding: 0.1rem 0.35rem;
+  font-family: var(--font-tech);
+  font-size: 0.58rem;
+  vertical-align: middle;
+}
+
+body.system-project .section-grid > .doc-section.two-col-doc {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(360px, 1fr);
+  gap: clamp(1rem, 3vw, 2rem);
+  margin-top: 0;
+}
+
+body.system-project .fn-card {
+  --file-color: #f2c14e;
+  border-color: color-mix(in srgb, var(--file-color) 20%, rgba(255, 255, 255, 0.06));
+}
+
+body.system-project .fn-card[data-fn^="signals"] {
+  --file-color: #5ec7d9;
+}
+
+body.system-project .fn-card[data-fn^="denoise"] {
+  --file-color: #87d37c;
+}
+
+body.system-project .fn-card::before {
+  background: var(--file-color) !important;
+}
+
+body.system-project .fn-card::after {
+  content: "OPEN";
+  top: 1rem;
+  right: 1rem;
+  color: color-mix(in srgb, var(--file-color) 58%, transparent);
+  font-family: var(--font-tech);
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+body.system-project .fn-card:hover::after {
+  color: var(--file-color) !important;
+  transform: none;
+}
+
+body.system-project .fn-file,
+body.system-project .module-tag {
+  border-color: color-mix(in srgb, var(--file-color, var(--accent-color)) 38%, transparent) !important;
+  background: color-mix(in srgb, var(--file-color, var(--accent-color)) 10%, transparent) !important;
+  color: var(--file-color, var(--accent-color)) !important;
+}
+
+body.system-project .fn-card-preview {
+  border-left-color: color-mix(in srgb, var(--file-color) 42%, transparent);
+}
+
+body.system-project .module-item.file-trig {
+  --file-color: #f2c14e;
+}
+
+body.system-project .module-item.file-signals {
+  --file-color: #5ec7d9;
+}
+
+body.system-project .module-item.file-denoise {
+  --file-color: #87d37c;
+}
+
+body.system-project .source-code .keyword,
+body.system-project .code-modal-body .keyword {
+  color: #9bc7ff;
+}
+
+body.system-project .source-code .function,
+body.system-project .code-modal-body .function {
+  color: #87d37c;
+}
+
+body.system-project .source-code .comment,
+body.system-project .code-modal-body .comment {
+  color: #8d877d;
+  font-style: italic;
+}
+
+body.system-project .source-code .number,
+body.system-project .code-modal-body .number {
+  color: #f2c14e;
+}
+
+body.system-project .source-code .string,
+body.system-project .code-modal-body .string {
+  color: #ffb27a;
+}
+
+body.system-project .viz-wrapper.system-instrument {
+  min-height: auto;
+  overflow: visible;
+}
+
+body.system-project .viz-wrapper .canvas-container.small {
+  min-height: 260px;
+}
+
+body.system-project .viz-wrapper svg {
+  min-height: 260px;
+}
+
+body.system-project .mini-controls {
+  /* Fits the default 3-4 link control stacks; taller configurations scroll. */
+  max-height: 360px;
+  overflow: auto;
+  padding-right: 0.35rem;
+}
+
+body.system-project .video-card,
+body.system-project .ratio {
+  border-radius: var(--radius);
+}
+
+body.system-project .ratio {
+  box-shadow: none;
+  border: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 1100px) {
+  body.system-project .system-hero-grid,
+  body.system-project .system-section-head,
+  body.system-project .section-grid,
+  body.system-project .section-grid.thirds,
+  body.system-project .section-grid > .doc-section.two-col-doc {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  body.system-project .container {
+    width: min(100% - 28px, var(--container));
+  }
+
+  body.system-project .project-hero h1 {
+    font-size: clamp(2.75rem, 15vw, 4.6rem) !important;
+  }
+
+  body.system-project .truth-ledger,
+  body.system-project .constraint-ledger {
+    grid-template-columns: 1fr;
+  }
+
+  body.system-project .system-instrument,
+  body.system-project .system-instrument canvas,
+  body.system-project .instrument-canvas {
+    min-height: 300px;
+  }
+}

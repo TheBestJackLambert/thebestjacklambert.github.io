@@ -5,232 +5,271 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PROJECT_06 // CHESS CHANNEL | Jack Lambert</title>
-  <meta name="description" content="Jack Lambert Chess - 50K+ Views YouTube Channel">
+  <link rel="icon" type="image/png" href="../MainSite/images/logo.png">
+  <meta name="description" content="Jack Lambert Chess: a YouTube channel for fast tactical chess explanations.">
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
-    rel="stylesheet">
-
-  <!-- AOS CSS -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
-
-  <!-- Shared Styles -->
-  <link rel="stylesheet" href="../shared-styles.css">
-  <link rel="stylesheet" href="Project6.css">
-
-  <!-- Chessboard.js CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
-
+  <link rel="stylesheet" href="../shared-styles.css?v=20260701">
+  <link rel="stylesheet" href="Project6.css?v=20260622b">
+  <link rel="stylesheet" href="../project-polish.css?v=20260701">
 </head>
 
-<body>
-
-  <!-- Loading Screen Removed -->
-
-  <!-- Floating Orbs -->
-  <div class="floating-orb orb-1"></div>
-  <div class="floating-orb orb-2"></div>
-  <div class="floating-orb orb-3"></div>
-
-
-  <!-- Blueprint Background -->
-  <div class="blueprint-overlay"></div>
-  <div class="scanline"></div>
-
-  <!-- Scroll Progress Bar -->
+<body class="system-project project-channel">
   <div id="scroll-progress"></div>
+  <div class="blueprint-overlay" aria-hidden="true"></div>
 
-  <!-- Navigation -->
-  <nav class="hud-nav">
-    <div class="hud-brand">[ JL ] // PROJ_06</div>
+  <nav class="site-nav hud-nav" aria-label="Project navigation">
+    <a class="hud-brand" href="../index.html#projects">Jack Lambert</a>
     <ul class="hud-links">
-      <li><a href="../index.html#hero" class="hud-link">HOME</a></li>
-      <li><a href="../index.html#about" class="hud-link">SPECS</a></li>
-      <li><a href="../index.html#projects" class="hud-link active">PROJECTS</a></li>
-      <li><a href="../index.html#contact" class="hud-link">RELAY</a></li>
+      <li><a href="../index.html#hero" class="hud-link">Home</a></li>
+      <li><a href="../index.html#about" class="hud-link">About</a></li>
+      <li><a href="../index.html#experience" class="hud-link">Notes</a></li>
+      <li><a href="../index.html#projects" class="hud-link active">Work</a></li>
+      <li><a href="../index.html#achievements" class="hud-link">Data</a></li>
+      <li><a href="../index.html#contact" class="hud-link">Contact</a></li>
     </ul>
-    <div class="hud-status">
-      <div class="hud-indicator">
-        <span class="label">SCROLL</span>
-        <span class="value" id="hud-scroll">0%</span>
-      </div>
-    </div>
     <div class="hud-toggle">
-      <span class="toggle-label">MODE</span>
-      <div class="toggle-switch render" id="view-toggle" title="Toggle Blueprint/Render mode"></div>
-    </div>
-    <div class="hud-coords" id="hud-coords">
-      X:<span class="coord">0</span> Y:<span class="coord">0</span>
+      <button class="archive-toggle" id="view-toggle" type="button" aria-label="Toggle technical overlay"></button>
     </div>
   </nav>
 
-  <!-- Project Hero -->
-  <header class="project-hero">
-    <div class="container">
-      <div class="outcome-badge" data-aos="fade-up">50K+ Views Personal Brand</div>
-      <h1 data-aos="fade-up" data-aos-delay="50">JACK LAMBERT CHESS</h1>
-      <p class="lead" data-aos="fade-up" data-aos-delay="100">
-        Created a successful chess youtube channel with over 50k views.
-      </p>
-      <div class="tech-stack" data-aos="fade-up" data-aos-delay="150">
-        <span class="authority-tag">YOUTUBE</span>
-        <span class="tech-tag">CONTENT CREATION</span>
-        <span class="tech-tag">54K+ VIEWS</span>
+  <header class="project-hero system-hero channel-hero">
+    <div class="container channel-hero-grid">
+      <div class="channel-copy">
+        <span class="system-kicker">YouTube / chess / tactical openings</span>
+        <h1>Jack Lambert Chess</h1>
+        <p class="system-lead">
+          A compact chess channel built around short opening traps, punishment lines, and clean tactical explanations.
+          The page is now just the channel, the videos, and the proof that they load.
+        </p>
+        <div class="tech-stack">
+          <span class="authority-tag">YouTube channel</span>
+          <span class="tech-tag">6 public uploads</span>
+          <span class="tech-tag">54K+ views</span>
+          <span class="tech-tag">Opening traps</span>
+          <span class="tech-tag">Chess instruction</span>
+        </div>
+        <div class="system-actions">
+          <a href="https://www.youtube.com/@TheBestJackLambert" target="_blank" rel="noopener" class="btn-tech">
+            Open channel
+          </a>
+          <a href="https://www.youtube.com/@TheBestJackLambert/videos" target="_blank" rel="noopener" class="btn-tech">
+            All videos
+          </a>
+        </div>
       </div>
-      <a href="https://www.youtube.com/@TheBestJackLambert" target="_blank" class="btn-tech channel-link"
-        data-aos="fade-up" data-aos-delay="200">
-        @TheBestJackLambert
-      </a>
+
+      <aside class="channel-feature" aria-label="Featured chess video">
+        <div class="video-shell video-shell-featured">
+          <iframe
+            src="https://www.youtube-nocookie.com/embed/Bp5GJNn_ttE?rel=0&amp;modestbranding=1"
+            title="PUNISH the Caro-Kann in 6 moves"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="feature-caption">
+          <span>Featured upload</span>
+          <strong>PUNISH the Caro-Kann in 6 moves</strong>
+          <a href="https://www.youtube.com/watch?v=Bp5GJNn_ttE" target="_blank" rel="noopener">Watch on YouTube</a>
+        </div>
+      </aside>
     </div>
   </header>
 
-  <!-- Project Outcomes - Quantified Impact -->
-  <section class="project-section" style="padding-top: 40px;">
-    <div class="container">
-      <div class="project-outcome" data-aos="fade-up">
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">54K+</div>
-          <div class="project-outcome-label">Total Views</div>
-        </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">799</div>
-          <div class="project-outcome-label">Subscribers</div>
-        </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">6</div>
-          <div class="project-outcome-label">Videos Produced</div>
-        </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">939</div>
-          <div class="project-outcome-label">USCF Rating</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Videos Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// VIDEOS</h2>
-      <div class="video-grid">
-        <div class="video-card" data-aos="fade-up">
-          <span class="badge">POPULAR</span>
-          <div class="ratio">
-            <iframe id="popular-iframe" src="https://www.youtube.com/embed/Opq-21D-7Z8"
-              title="Magnus Carlsen Highlights" loading="lazy" allowfullscreen>
-            </iframe>
+  <main>
+    <section class="system-section channel-metrics-section">
+      <div class="container">
+        <div class="metric-strip" aria-label="Public YouTube channel snapshot">
+          <div class="metric-cell">
+            <span class="metric-value">54K+</span>
+            <span class="metric-label">Total views</span>
           </div>
-        </div>
-        <div class="video-card" data-aos="fade-up" data-aos-delay="100">
-          <span class="badge">RECENT</span>
-          <div class="ratio">
-            <iframe id="recent-iframe" src="https://www.youtube.com/embed/RHO9hBxzRHE" title="Chess Strategy Tutorial"
-              loading="lazy" allowfullscreen>
-            </iframe>
+          <div class="metric-cell">
+            <span class="metric-value">791</span>
+            <span class="metric-label">Subscribers</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-value">6</span>
+            <span class="metric-label">Public videos</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-value">3:06</span>
+            <span class="metric-label">Queen's Gambit upload</span>
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Stats Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// CHANNEL_STATS</h2>
-      <div class="stats-grid">
-        <div class="stat" data-aos="zoom-in">
-          <span class="stat-number" id="stat-subs">799</span>
-          <span class="stat-label">Subscribers</span>
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Video Library</span>
+            <h2>The actual channel uploads.</h2>
+          </div>
+          <p>
+            Every card below is a real public upload from the channel. The embed loads in-place and the backup link
+            opens the exact YouTube video.
+          </p>
         </div>
-        <div class="stat" data-aos="zoom-in" data-aos-delay="100">
-          <span class="stat-number" id="stat-videos">6</span>
-          <span class="stat-label">Videos</span>
-        </div>
-        <div class="stat" data-aos="zoom-in" data-aos-delay="200">
-          <span class="stat-number" id="stat-views">54K+</span>
-          <span class="stat-label">Views</span>
-        </div>
-        <div class="stat" data-aos="zoom-in" data-aos-delay="300">
-          <span class="stat-number" id="stat-elo">939</span>
-          <span class="stat-label">USCF Rating</span>
+
+        <div class="channel-video-grid">
+          <article class="channel-video-card">
+            <div class="video-shell">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/Yfrf65VV9iY?rel=0&amp;modestbranding=1"
+                title="PUNISH the Philidor Defense in 5 MOVES"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <div class="video-copy">
+              <span>Recent</span>
+              <h3>PUNISH the Philidor Defense in 5 MOVES</h3>
+              <a href="https://www.youtube.com/watch?v=Yfrf65VV9iY" target="_blank" rel="noopener">Watch on YouTube</a>
+            </div>
+          </article>
+
+          <article class="channel-video-card">
+            <div class="video-shell">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/jc_l1D2W8cI?rel=0&amp;modestbranding=1"
+                title="VANQUISH The Sicilian Defense IN 7 MOVES"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <div class="video-copy">
+              <span>Sicilian</span>
+              <h3>VANQUISH The Sicilian Defense IN 7 MOVES</h3>
+              <a href="https://www.youtube.com/watch?v=jc_l1D2W8cI" target="_blank" rel="noopener">Watch on YouTube</a>
+            </div>
+          </article>
+
+          <article class="channel-video-card">
+            <div class="video-shell">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/i9v_zZA4VmI?rel=0&amp;modestbranding=1"
+                title="CONQUER The Fried Liver Attack"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <div class="video-copy">
+              <span>Fried Liver</span>
+              <h3>CONQUER The Fried Liver Attack</h3>
+              <a href="https://www.youtube.com/watch?v=i9v_zZA4VmI" target="_blank" rel="noopener">Watch on YouTube</a>
+            </div>
+          </article>
+
+          <article class="channel-video-card">
+            <div class="video-shell">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/StP6jlUpdiA?rel=0&amp;modestbranding=1"
+                title="DESTROY as white with Garry Kasparov's favorite opening"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <div class="video-copy">
+              <span>White opening</span>
+              <h3>DESTROY as white with Garry Kasparov's favorite opening</h3>
+              <a href="https://www.youtube.com/watch?v=StP6jlUpdiA" target="_blank" rel="noopener">Watch on YouTube</a>
+            </div>
+          </article>
+
+          <article class="channel-video-card">
+            <div class="video-shell">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/Bp5GJNn_ttE?rel=0&amp;modestbranding=1"
+                title="PUNISH the Caro-Kann in 6 moves"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <div class="video-copy">
+              <span>Caro-Kann</span>
+              <h3>PUNISH the Caro-Kann in 6 moves</h3>
+              <a href="https://www.youtube.com/watch?v=Bp5GJNn_ttE" target="_blank" rel="noopener">Watch on YouTube</a>
+            </div>
+          </article>
+
+          <article class="channel-video-card">
+            <div class="video-shell">
+              <iframe
+                src="https://www.youtube-nocookie.com/embed/OpYjXnrhhxY?rel=0&amp;modestbranding=1"
+                title="How to PUNISH the queen's gambit"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <div class="video-copy">
+              <span>Queen's Gambit</span>
+              <h3>How to PUNISH the queen's gambit</h3>
+              <a href="https://www.youtube.com/watch?v=OpYjXnrhhxY" target="_blank" rel="noopener">Watch on YouTube</a>
+            </div>
+          </article>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Repertoire Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// MY_REPERTOIRE</h2>
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Format</span>
+            <h2>Short videos, concrete positions.</h2>
+          </div>
+          <p>
+            The channel works because each video has one job: name the opening, show the punishment idea, and keep the
+            line short enough to remember.
+          </p>
+        </div>
 
-      <div class="repertoire-item">
-        <h4>Traxler (Wilkes-Barre)</h4>
-        <div id="board-traxler" style="width: 100%; max-width: 400px; margin: 10px 0;"></div>
-        <p class="pgn-string">1.e4 e5 2.Nf3 Nc6 3.Bc4 Nf6 4.Ng5 Bc5!?</p>
-        <ul>
-          <li>Don't tilt: develop, castle, punish over-attackers</li>
-          <li>If 5.Nxf7? ...Bxf2+ ideas → watch the king hunt motifs</li>
-          <li>Practical line I use OTB</li>
-        </ul>
+        <div class="section-grid dense thirds">
+          <article class="process-step" data-step="01">
+            <div>
+              <strong>Opening hook</strong>
+              <p>The title names the defense or trap immediately.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="02">
+            <div>
+              <strong>Move sequence</strong>
+              <p>The explanation stays tied to a specific line instead of drifting into vague advice.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="03">
+            <div>
+              <strong>Direct payoff</strong>
+              <p>The viewer leaves with a punishable pattern they can recognize in a real game.</p>
+            </div>
+          </article>
+        </div>
       </div>
+    </section>
+  </main>
 
-      <div class="repertoire-item" style="margin-top:20px;">
-        <h4>Scotch (Main line)</h4>
-        <div id="board-scotch" style="width: 100%; max-width: 400px; margin: 10px 0;"></div>
-        <p class="pgn-string">1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Nxd4 Bc5</p>
-        <ul>
-          <li>Clean plans: space, piece activity, simple tactics</li>
-          <li>Good for rapid; endgame edges show up early</li>
-        </ul>
-      </div>
-    </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
   <footer class="project-footer">
     <div class="container">
-      <a href="../index.html" class="btn-tech" data-aos="fade-up">← RETURN_TO_SCHEMATICS</a>
-      <p style="margin-top: var(--spacing-lg);">SYSTEM DESIGN: JACK LAMBERT // 2024</p>
+      <a href="../index.html#projects" class="btn-tech">Back to work</a>
+      <a href="../Project7/Project7.html" class="btn-tech">Next: Arm Calculator</a>
+      <p class="project-footer-meta">Jack Lambert / Engineering Archive / <span id="current-year">2026</span></p>
     </div>
   </footer>
 
-  <!-- Back to Top Button -->
   <a href="#" class="back-to-top" aria-label="Back to Top">
     <span class="arrow"></span>
   </a>
 
-  <!-- Scripts -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-  <script>
-    AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic' });
-
-    window.addEventListener('scroll', () => {
-      const scrollProgress = document.getElementById('scroll-progress');
-      const totalHeight = document.body.scrollHeight - window.innerHeight;
-      const progress = (window.scrollY / totalHeight) * 100;
-      scrollProgress.style.width = `${progress}%`;
-
-      const backToTop = document.querySelector('.back-to-top');
-      if (window.scrollY > 300) {
-        backToTop.classList.add('show');
-      } else {
-        backToTop.classList.remove('show');
-      }
-    });
-  </script>
-  <script src="../shared-interactions.js"></script>
-
-  <!-- Chess Libraries -->
-  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-  <script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-
-  <!-- Main Project Script -->
-  <script type="module" src="Project6.js"></script>
+  <script src="../shared-interactions.js?v=20260701"></script>
+  <script src="Project6.js?v=20260622b"></script>
 </body>
 
 </html>

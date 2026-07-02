@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Terminal raytracer by Jack Lambert: a C++ ray marcher with reflections and a closed-form raycaster, rendered with ncurses — ported to run live in the browser.">
+  <title>PROJECT_11 // TERMINAL RAYTRACER | Jack Lambert</title>
+  <link rel="icon" type="image/png" href="../MainSite/images/logo.png">
+
+  <link rel="stylesheet" href="../shared-styles.css?v=20260701">
+  <link rel="stylesheet" href="Project11.css?v=20260702a">
+  <link rel="stylesheet" href="../project-polish.css?v=20260701">
+</head>
+
+<body class="system-project">
+  <div id="scroll-progress"></div>
+  <div class="blueprint-overlay" aria-hidden="true"></div>
+
+  <nav class="site-nav hud-nav" aria-label="Project navigation">
+    <a class="hud-brand" href="../index.html#projects">Jack Lambert</a>
+    <ul class="hud-links">
+      <li><a href="../index.html#hero" class="hud-link">Home</a></li>
+      <li><a href="../index.html#about" class="hud-link">About</a></li>
+      <li><a href="../index.html#experience" class="hud-link">Notes</a></li>
+      <li><a href="../index.html#projects" class="hud-link active">Work</a></li>
+      <li><a href="../index.html#achievements" class="hud-link">Data</a></li>
+      <li><a href="../index.html#contact" class="hud-link">Contact</a></li>
+    </ul>
+    <div class="hud-toggle">
+      <button class="archive-toggle" id="view-toggle" type="button" aria-label="Toggle archive x-ray mode"></button>
+    </div>
+  </nav>
+
+  <header class="project-hero system-hero">
+    <div class="container system-hero-grid">
+      <div>
+        <span class="system-kicker">C++ / ncurses / rendering from scratch</span>
+        <h1>Rays In A Terminal</h1>
+        <p class="system-lead">
+          Two first-person renderers written in C++ with no graphics library at all: a ray marcher that bounces
+          light off circles and squares, and a raycaster that solves wall distances in closed form. The display
+          is a terminal; the pixels are ncurses color pairs. This page runs the same math live.
+        </p>
+        <div class="tech-stack">
+          <span class="authority-tag">C++20</span>
+          <span class="tech-tag">ncurses</span>
+          <span class="tech-tag">Ray marching</span>
+          <span class="tech-tag">Reflections</span>
+          <span class="tech-tag">Law of sines</span>
+          <span class="tech-tag">HSL pipeline</span>
+        </div>
+        <div class="system-actions">
+          <a href="https://github.com/TheBestJackLambert/Raytracer" target="_blank" rel="noopener" class="btn-tech">
+            View Raytracer repo
+          </a>
+          <span class="action-note">The viewport below is a line-for-line JavaScript port of march.cpp and raycast.cpp.</span>
+        </div>
+      </div>
+
+      <div class="system-instrument rt-hero-instrument" aria-label="Live raytracer preview">
+        <canvas id="rt-hero-view" class="rt-hero-canvas"></canvas>
+        <div class="instrument-caption">
+          <span>Live render of the current scene</span>
+          <span>Same frame as the lab below</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="system-section">
+      <div class="container">
+        <div class="metric-strip" aria-label="Raytracer facts">
+          <div class="metric-cell">
+            <span class="metric-value">2</span>
+            <span class="metric-label">Renderers, one repo</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-value">1000</span>
+            <span class="metric-label">March steps per ray</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-value">60</span>
+            <span class="metric-label">Rays per frame</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-value">0</span>
+            <span class="metric-label">Graphics libraries</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Stage 01</span>
+            <h2>Walk the scene.</h2>
+          </div>
+          <p>
+            Drive the camera with WASD and the arrow keys, or drag the viewport. MARCH steps rays forward and lets
+            them bounce; RAYCAST solves each wall column exactly, one terminal row per layer. Both read the real
+            scene files from the repo.
+          </p>
+        </div>
+
+        <div class="model-tabs" role="tablist" aria-label="Renderer selection">
+          <button class="model-tab rt-mode-tab active" type="button" role="tab" data-rt-mode="march"
+            aria-selected="true">March — reflections</button>
+          <button class="model-tab rt-mode-tab" type="button" role="tab" data-rt-mode="cast"
+            aria-selected="false">Raycast — layered sphere</button>
+        </div>
+
+        <div class="rt-stage">
+          <div class="rt-terminal">
+            <div class="rt-terminal-topbar">
+              <i></i><i></i><i></i>
+              <span>jack@wheeler:~/Raytracer $ ./march</span>
+            </div>
+            <div class="rt-view-wrap" id="rt-view-wrap" tabindex="0"
+              aria-label="First-person raytracer viewport. Use WASD to move and arrow keys to turn.">
+              <canvas id="rt-view"></canvas>
+              <div class="rt-scanlines" aria-hidden="true"></div>
+              <div class="rt-hud left" id="rt-hud-left" aria-hidden="true"></div>
+              <div class="rt-hud right" id="rt-hud-right" aria-hidden="true"></div>
+            </div>
+            <div class="rt-terminal-footer">
+              <span id="rt-file-status">loading scene files…</span>
+              <span class="rt-keys-hint"><b>W</b><b>A</b><b>S</b><b>D</b> move <b>←</b><b>→</b> turn <b>drag</b> look</span>
+            </div>
+          </div>
+
+          <div class="rt-side">
+            <div class="rt-map-panel">
+              <div class="panel-label">
+                <span>Top-down scene</span>
+                <span>rays + bounces</span>
+              </div>
+              <canvas id="rt-map"></canvas>
+            </div>
+            <div class="rt-dpad" aria-label="Touch movement controls">
+              <button type="button" data-rt-key="w" aria-label="Move forward">W</button>
+              <button type="button" data-rt-key="a" aria-label="Strafe left">A</button>
+              <button type="button" data-rt-key="s" aria-label="Move backward">S</button>
+              <button type="button" data-rt-key="d" aria-label="Strafe right">D</button>
+              <button type="button" data-rt-key="arrowleft" aria-label="Turn left">⟲ turn</button>
+              <button type="button" data-rt-key="arrowright" aria-label="Turn right">turn ⟳</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="rt-controls">
+          <div class="constraint-panel rt-control-panel">
+            <h3>Render Parameters</h3>
+            <div class="meter-stack">
+              <label class="meter">
+                <div class="meter-head"><span>Field of view</span><strong id="rt-fov-label">90°</strong></div>
+                <input id="rt-fov" class="styled-slider" type="range" min="30" max="150" step="5" value="90">
+              </label>
+              <label class="meter">
+                <div class="meter-head"><span>Rays per frame (range)</span><strong id="rt-rays-label">60</strong></div>
+                <input id="rt-rays" class="styled-slider" type="range" min="40" max="220" step="10" value="60">
+              </label>
+              <label class="meter" id="rt-steps-meter">
+                <div class="meter-head"><span>March steps per ray</span><strong id="rt-steps-label">1000</strong></div>
+                <input id="rt-steps" class="styled-slider" type="range" min="200" max="2000" step="100" value="1000">
+              </label>
+            </div>
+            <div class="rt-toggle-row">
+              <label class="rt-check"><input type="checkbox" id="rt-show-rays" checked> Draw ray paths on map</label>
+              <button class="btn-tech btn-xs" type="button" id="rt-reset">Reset to C++ defaults</button>
+            </div>
+          </div>
+
+          <div class="system-panel" id="rt-scene-panel">
+            <h3>Scene Editor — objects.txt</h3>
+            <p>
+              march.cpp streams these fields straight into a struct. Edit them here and the world rebuilds;
+              color is an HSL hue, rotation only matters for squares.
+            </p>
+            <div class="rt-scene-rows" id="rt-scene-rows"></div>
+            <div class="rt-scene-actions">
+              <button class="btn-tech btn-xs" type="button" id="rt-scene-add">Add object</button>
+              <button class="btn-tech btn-xs" type="button" id="rt-scene-reset">Reload objects.txt</button>
+            </div>
+          </div>
+
+          <div class="system-panel" id="rt-cast-panel" style="display:none">
+            <h3>Layered Scene — lines.txt</h3>
+            <p id="rt-cast-meta">16 layers / 384 line segments / one row each</p>
+            <p>
+              Each "|" block in lines.txt is one layer, and each layer renders as its own terminal row. The file
+              holds sixteen circle cross-sections with rainbow hues, so the stacked rows draw a sphere. The
+              original program starts at (0, 1.5) facing 0; this page starts turned toward the sphere so the
+              first frame is not empty sky.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Pipeline</span>
+            <h2>How a column earns its color.</h2>
+          </div>
+          <p>
+            There is no framebuffer and no GPU. Every terminal column is one ray, and everything it learns about
+            the world has to come from arithmetic against circles, squares, and line segments.
+          </p>
+        </div>
+
+        <div class="section-grid dense thirds">
+          <article class="process-step" data-step="01">
+            <div>
+              <strong>Aim</strong>
+              <p>Column j maps to angle <code>j/range · fov + facing</code>, exactly like a pixel maps to a view ray.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="02">
+            <div>
+              <strong>March</strong>
+              <p>The ray steps forward 0.5 units at a time, up to 1000 steps, checking every shape for a hit.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="03">
+            <div>
+              <strong>Reflect</strong>
+              <p>On impact the ray mirrors around the surface normal — <code>2·normal − incident + π</code> — and keeps going.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="04">
+            <div>
+              <strong>Accumulate</strong>
+              <p>Each bounce adds hue weighted by ray strength, and strength halves per bounce, so close surfaces dominate.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="05">
+            <div>
+              <strong>Attenuate</strong>
+              <p>Brightness decays 2.5% per step, which turns distance into darkness — fog for free.</p>
+            </div>
+          </article>
+          <article class="process-step" data-step="06">
+            <div>
+              <strong>Display</strong>
+              <p>Hue and lightness run through a hand-written HSL→RGB conversion into ncurses color pairs — here, canvas cells.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="system-section">
+      <div class="container source-stage">
+        <div class="source-copy">
+          <span class="section-kicker">Source Focus</span>
+          <h2 id="snippet-title">march.cpp — the bounce</h2>
+          <p id="snippet-note">
+            On a hit the ray reflects around the surface normal, teleports back one step, and keeps marching.
+            Every bounce halves its contribution: nearby surfaces dominate the final color.
+          </p>
+          <div class="snippet-tabs" role="tablist" aria-label="C++ source focus">
+            <button class="snippet-tab active" type="button" data-snippet="reflect" aria-selected="true">Bounce</button>
+            <button class="snippet-tab" type="button" data-snippet="normals" aria-selected="false">Normals</button>
+            <button class="snippet-tab" type="button" data-snippet="dist" aria-selected="false">Closed form</button>
+            <button class="snippet-tab" type="button" data-snippet="color" aria-selected="false">Color pairs</button>
+            <button class="snippet-tab" type="button" data-snippet="files" aria-selected="false">Scene files</button>
+          </div>
+        </div>
+
+        <div class="code-window" aria-label="Selected C++ source snippet">
+          <div class="code-window-bar">
+            <span>Raytracer</span>
+            <span>C++20 / ncurses</span>
+          </div>
+          <pre><code id="snippet-code">for (const auto&amp; [name, shape] : shapes){
+    check = checker(xpos, ypos, shape);
+    if (check.coll){
+        colors.back().front() += stren * shape.color;
+        colors.back().back()  += dist * stren/2;
+        count += stren;
+        stren *= .5;
+        angle = 2 * check.angle - angle + pi;
+        xpos = oldx;
+        ypos = oldy;
+    };
+};</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Files And Build</span>
+            <h2>The whole renderer is inspectable.</h2>
+          </div>
+          <p>
+            Three C++ files, two plain-text scene formats, one ncurses dependency. The same files ship with this
+            page, get fetched by the demo, and compile unchanged on any machine with a terminal.
+          </p>
+        </div>
+
+        <div class="evidence-grid">
+          <article class="evidence-card file-card file-cpp" data-file-type="CPP">
+            <h3>march.cpp</h3>
+            <p>The ray marcher: fixed-step rays, per-shape collision normals, reflection, and hue accumulation.</p>
+            <a href="march.cpp" class="btn-tech code-link" download>Download source</a>
+          </article>
+          <article class="evidence-card file-card file-cpp" data-file-type="CPP">
+            <h3>raycast.cpp</h3>
+            <p>The closed-form raycaster: angular intervals per wall, law-of-sines distance, layered rows, color caching.</p>
+            <a href="raycast.cpp" class="btn-tech code-link" download>Download source</a>
+          </article>
+          <article class="evidence-card file-card file-cpp" data-file-type="CPP">
+            <h3>objectstolines.cpp</h3>
+            <p>The bridge tool that converts object scenes into pre-computed line-segment layers for the raycaster.</p>
+            <a href="objectstolines.cpp" class="btn-tech code-link" download>Download source</a>
+          </article>
+          <article class="evidence-card file-card file-data" data-file-type="TXT">
+            <h3>objects.txt</h3>
+            <p>The marcher scene: named blocks of <code>type x y size angle color</code>, split on "|" delimiters.</p>
+            <a href="objects.txt" class="btn-tech code-link">View scene</a>
+          </article>
+          <article class="evidence-card file-card file-data" data-file-type="TXT">
+            <h3>lines.txt</h3>
+            <p>384 line segments in 16 layers — a rainbow sphere, one cross-section per terminal row.</p>
+            <a href="lines.txt" class="btn-tech code-link">View scene</a>
+          </article>
+        </div>
+
+        <div class="build-grid">
+          <div class="build-card">
+            <span>Ray marcher</span>
+            <code>clang++ -std=c++2b -Wall -lncurses -o march march.cpp</code>
+          </div>
+          <div class="build-card">
+            <span>Raycaster</span>
+            <code>clang++ -std=c++2b -Wall -lncurses -o raycast raycast.cpp</code>
+          </div>
+          <div class="build-card">
+            <span>Run</span>
+            <code>./march&nbsp;&nbsp;# objects.txt in the working directory</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="system-section">
+      <div class="container">
+        <div class="section-grid">
+          <article class="system-panel">
+            <h3>Terminal Controls</h3>
+            <table class="rt-keys-table" aria-label="Original terminal controls">
+              <tr><td>w / s</td><td>Move forward / backward along the view direction</td></tr>
+              <tr><td>a / d</td><td>Strafe left / right</td></tr>
+              <tr><td>← / →</td><td>Rotate the camera by one sensitivity step</td></tr>
+              <tr><td>q</td><td>Quit (the browser version just keeps rendering)</td></tr>
+            </table>
+          </article>
+
+          <article class="system-panel">
+            <h3>Why A Terminal Renderer</h3>
+            <p>
+              Writing a renderer where the only output primitive is a colored space character strips graphics down
+              to its actual math: view transforms, intersection tests, normals, attenuation, and color models.
+            </p>
+            <p>
+              The same habits show up in the <a class="archive-link" href="../Project10/Project10.html">DSP Engine</a>
+              and the <a class="archive-link" href="../Project12/Project12.html">Neural Denoiser</a>: no library
+              between the idea and the implementation.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="project-footer">
+    <div class="container">
+      <a href="../index.html#projects" class="btn-tech">Back to work</a>
+      <a href="../Project9/Project9.html" class="btn-tech">Next: C++ Learning Lab</a>
+      <p class="project-footer-meta">Jack Lambert / Engineering Archive / <span id="current-year">2026</span></p>
+    </div>
+  </footer>
+
+  <a href="#" class="back-to-top" aria-label="Back to top"></a>
+
+  <script src="../shared-interactions.js?v=20260701"></script>
+  <script src="Project11.js?v=20260702a"></script>
+</body>
+
+</html>

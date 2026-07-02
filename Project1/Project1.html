@@ -3,174 +3,300 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="description" content="Theremin Project - Hands-free Musical Instrument">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PROJECT_01 // THEREMIN | Jack Lambert</title>
+  <meta name="description" content="Theremin and Wi-Fi detector internship projects by Jack Lambert.">
+  <meta name="author" content="Jack Lambert">
+  <title>Theremin + Wi-Fi Detector | Jack Lambert</title>
+  <link rel="icon" type="image/png" href="../MainSite/images/logo.png">
 
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
-    rel="stylesheet">
-
-  <!-- AOS CSS -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <!-- Shared Styles -->
-  <link rel="stylesheet" href="../shared-styles.css">
+  <link rel="stylesheet" href="../shared-styles.css?v=20260701">
   <link rel="stylesheet" href="Project1.css">
+  <link rel="stylesheet" href="../project-polish.css?v=20260701">
 </head>
 
-<body>
-
-  <!-- Floating Orbs -->
-  <div class="floating-orb orb-1"></div>
-  <div class="floating-orb orb-2"></div>
-  <div class="floating-orb orb-3"></div>
-
-  <!-- Blueprint Background -->
-  <div class="blueprint-overlay"></div>
-  <div class="scanline"></div>
-
-  <!-- Scroll Progress -->
+<body class="system-project">
   <div id="scroll-progress"></div>
+  <div class="blueprint-overlay" aria-hidden="true"></div>
 
-  <!-- Navigation -->
-  <nav class="hud-nav">
-    <div class="hud-brand">[ JL ] // PROJ_01</div>
+  <nav class="site-nav hud-nav" aria-label="Project navigation">
+    <a class="hud-brand" href="../index.html#projects">Jack Lambert</a>
     <ul class="hud-links">
-      <li><a href="../index.html#hero" class="hud-link">HOME</a></li>
-      <li><a href="../index.html#about" class="hud-link">SPECS</a></li>
-      <li><a href="../index.html#projects" class="hud-link active">PROJECTS</a></li>
-      <li><a href="../index.html#contact" class="hud-link">RELAY</a></li>
+      <li><a href="../index.html#hero" class="hud-link">Home</a></li>
+      <li><a href="../index.html#about" class="hud-link">About</a></li>
+      <li><a href="../index.html#experience" class="hud-link">Notes</a></li>
+      <li><a href="../index.html#projects" class="hud-link active">Work</a></li>
+      <li><a href="../index.html#achievements" class="hud-link">Data</a></li>
+      <li><a href="../index.html#contact" class="hud-link">Contact</a></li>
     </ul>
-    <div class="hud-status">
-      <div class="hud-indicator">
-        <span class="label">SCROLL</span>
-        <span class="value" id="hud-scroll">0%</span>
-      </div>
-    </div>
     <div class="hud-toggle">
-      <span class="toggle-label">MODE</span>
-      <div class="toggle-switch render" id="view-toggle" title="Toggle Blueprint/Render mode"></div>
-    </div>
-    <div class="hud-coords" id="hud-coords">
-      X:<span class="coord">0</span> Y:<span class="coord">0</span>
+      <button class="archive-toggle" id="view-toggle" type="button" aria-label="Toggle archive x-ray mode"></button>
     </div>
   </nav>
 
-  <!-- Hero Section -->
-  <header class="project-hero">
-    <div class="container">
-      <div class="outcome-badge" data-aos="fade-up">GTRI Internship Project</div>
-      <h1 data-aos="fade-up" data-aos-delay="50">THEREMIN</h1>
-      <p class="lead" data-aos="fade-up" data-aos-delay="100">
-        Designed and built a functional theremin from operational amplifiers and discrete components.
-      </p>
-      <div class="tech-stack" data-aos="fade-up" data-aos-delay="150">
-        <span class="authority-tag">GTRI</span>
-        <span class="tech-tag">CIRCUIT DESIGN</span>
-        <span class="tech-tag">ANALOG</span>
-        <span class="tech-tag">RF OSCILLATION</span>
+  <header class="project-hero system-hero">
+    <div class="container system-hero-grid">
+      <div>
+        <span class="system-kicker">GTRI CIPHER / signal electronics</span>
+        <h1>Reading Invisible Fields</h1>
+        <p class="system-lead">
+          A hand-played theremin and a portable Wi-Fi detector from the same internship context.
+          One translates proximity into pitch; the other translates RF strength into visible feedback.
+        </p>
+        <div class="tech-stack">
+          <span class="authority-tag">GTRI</span>
+          <span class="tech-tag">Analog circuits</span>
+          <span class="tech-tag">RF detection</span>
+          <span class="tech-tag">Op-amps</span>
+          <span class="tech-tag">Antenna behavior</span>
+        </div>
+      </div>
+
+      <div class="system-instrument signal-lab-scope" aria-label="Interactive signal preview">
+        <canvas id="signal-lab-canvas"></canvas>
+        <div class="instrument-caption">
+          <span>Cursor tunes carrier and gain</span>
+          <span>Analog feedback model</span>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- Project Overview & Specs -->
-  <section class="project-section" style="padding-top: 40px;">
-    <div class="container project-overview-grid" style="display:flex; gap:40px; flex-wrap:wrap;">
-      <!-- Left Column -->
-      <div class="column left" style="flex:1; min-width:300px;" data-aos="fade-right">
-        <h2 class="section-header">// MISSION_OVERVIEW</h2>
-        <p style="color:var(--text-muted); line-height:1.6; margin-bottom:20px;">
-          The goal of this project was to creating a musical instrument that could be played without physical contact.
-          We applied principles of analog signal processing, heterodyning, and RF oscillation to detect hand proximity
-          via antenna capacitance.
-        </p>
-      </div>
-
-      <!-- Right Column -->
-      <div class="column right" style="flex:1; min-width:300px;" data-aos="fade-left">
-        <h2 class="section-header">// TECHNOLOGIES</h2>
-        <div class="tech-stack" style="justify-content: flex-start;">
-          <span class="tech-tag">Analog Op-Amps</span>
-          <span class="tech-tag">Colpitts Oscillator</span>
-          <span class="tech-tag">Heterodyning</span>
-          <span class="tech-tag">LT Spice</span>
-          <span class="tech-tag">PCB Soldering</span>
+  <main>
+    <section class="system-section">
+      <div class="container">
+        <div class="metric-strip" aria-label="Project outcomes">
+          <div class="metric-cell">
+            <span class="metric-value">2</span>
+            <span class="metric-label">Signal devices</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-value">RF</span>
+            <span class="metric-label">Sensing context</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-value">Analog</span>
+            <span class="metric-label">Feedback path</span>
+          </div>
+          <div class="metric-cell">
+            <span class="metric-value">GTRI</span>
+            <span class="metric-label">Internship build</span>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Gallery Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// GALLERY</h2>
-      <div class="gallery-grid">
-        <div class="gallery-item" data-aos="fade-up" data-aos-delay="0">
-          <img src="../MainSite/images/theramin.png" alt="Theremin Final Build" loading="lazy">
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Translation Problem</span>
+            <h2>Make the field legible.</h2>
+          </div>
+          <p>
+            The original portfolio split these into two pages, but they make more sense as a paired study.
+            Both projects ask the same question: how do you turn a hidden physical field into feedback a person
+            can immediately understand?
+          </p>
         </div>
-        <div class="gallery-item" data-aos="fade-up" data-aos-delay="100">
-          <img src="../MainSite/images/theramininaction.png" alt="Theremin Testing" loading="lazy">
-        </div>
-        <div class="gallery-item" data-aos="fade-up" data-aos-delay="200">
-          <img src="../MainSite/images/Theramincircuit.png" alt="Circuit Schematic" loading="lazy">
+
+        <div class="section-grid">
+          <div class="system-panel">
+            <h3>Shared Mechanism</h3>
+            <div class="process-rail">
+              <div class="process-step" data-step="01">
+                <div>
+                  <strong>Sense a field.</strong>
+                  <p>Hand position changes antenna capacitance; network coverage changes RF energy at the detector.</p>
+                </div>
+              </div>
+              <div class="process-step" data-step="02">
+                <div>
+                  <strong>Condition the signal.</strong>
+                  <p>Oscillators, diode behavior, op-amps, antenna placement, and noise sensitivity decide what the circuit can reveal.</p>
+                </div>
+              </div>
+              <div class="process-step" data-step="03">
+                <div>
+                  <strong>Return human feedback.</strong>
+                  <p>The theremin becomes audible pitch; the Wi-Fi detector becomes LED intensity for physical area mapping.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lab-split">
+            <article class="lab-module">
+              <div>
+                <span class="card-kicker">Sound field</span>
+                <h3>Theremin</h3>
+                <p>A hands-free musical instrument built from operational amplifiers and discrete components.</p>
+              </div>
+              <img class="artifact-image" src="../MainSite/images/theramininaction.png" alt="Theremin prototype in use" loading="lazy">
+            </article>
+            <article class="lab-module">
+              <div>
+                <span class="card-kicker">Network field</span>
+                <h3>Wi-Fi Detector</h3>
+                <p>A portable detector for sensing Wi-Fi signal strength while moving through a space.</p>
+              </div>
+              <canvas id="wifi-field-canvas" aria-label="Wi-Fi strength field simulator"></canvas>
+              <p class="system-mini" id="wifi-field-readout">Analog feedback waiting</p>
+            </article>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Presentation Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// PROJECT_PRESENTATION</h2>
-      <div class="presentation-wrapper" data-aos="fade-up">
-        <iframe
-          src="https://docs.google.com/presentation/d/e/2PACX-1vR2XZFZuYYZj2lNG9B-kYDCXqZSx4Zn6ozmhxXwDCfQklJ2YitZSoFn5Cv7Od3Qcw/embed?start=false&loop=true&delayms=60000"
-          allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true">
-        </iframe>
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Two Builds</span>
+            <h2>The same lesson twice.</h2>
+          </div>
+          <p>
+            Different outputs, same engineering habit: reveal the mechanism instead of hiding it inside a polished box.
+          </p>
+        </div>
+
+        <div class="section-grid">
+          <article class="system-card">
+            <img class="artifact-image" src="../MainSite/images/theramin.png" alt="Theremin final build" loading="lazy">
+            <span class="card-kicker">Instrument prototype</span>
+            <h3>Theremin</h3>
+            <p>
+              A hands-free musical instrument focused on oscillators, proximity effects, and audible analog feedback.
+              Debugging was physical: tune, listen, adjust, repeat.
+            </p>
+            <ul class="callout-list">
+              <li>Hand position changes effective antenna capacitance.</li>
+              <li>Oscillator behavior is mixed down into a playable tone.</li>
+              <li>Operational amplifiers and discrete components made the circuit readable.</li>
+            </ul>
+          </article>
+
+          <article class="system-card">
+            <img class="artifact-image" src="../MainSite/images/wifi%20detector.png" alt="Wi-Fi detector prototype" loading="lazy">
+            <span class="card-kicker">RF sensing prototype</span>
+            <h3>Wi-Fi Detector</h3>
+            <p>
+              A portable detector for sensing Wi-Fi signal strength and turning coverage differences into immediate
+              visual feedback.
+            </p>
+            <ul class="callout-list">
+              <li>Designed around RF pickup, diode behavior, and signal conditioning.</li>
+              <li>LED intensity made invisible network coverage readable.</li>
+              <li>Prototype reinforced antenna placement and noise sensitivity.</li>
+            </ul>
+          </article>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Footer -->
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Evidence</span>
+            <h2>Media and circuit notes.</h2>
+          </div>
+          <p>
+            The photos and schematics matter because they show the circuit as a physical argument, not a finished black box.
+          </p>
+        </div>
+
+        <div class="evidence-grid">
+          <figure class="evidence-card">
+            <img class="artifact-image" src="../MainSite/images/Theramincircuit.png" alt="Theremin circuit schematic" loading="lazy">
+            <figcaption>Theremin schematic</figcaption>
+          </figure>
+          <figure class="evidence-card">
+            <img class="artifact-image" src="../MainSite/images/circuitdiagram.png" alt="Wi-Fi detector circuit diagram" loading="lazy">
+            <figcaption>Wi-Fi detector circuit diagram</figcaption>
+          </figure>
+          <figure class="evidence-card">
+            <img class="artifact-image" src="../MainSite/images/topdown.jpg" alt="Wi-Fi detector top-down prototype view" loading="lazy">
+            <figcaption>Top-down prototype view</figcaption>
+          </figure>
+          <figure class="evidence-card">
+            <img class="artifact-image" src="../MainSite/images/ant.png" alt="Wi-Fi detector antenna design" loading="lazy">
+            <figcaption>Antenna design</figcaption>
+          </figure>
+          <figure class="evidence-card">
+            <img class="artifact-image" src="../MainSite/images/theramininaction.png" alt="Theremin being tested" loading="lazy">
+            <figcaption>Theremin test session</figcaption>
+          </figure>
+          <figure class="evidence-card">
+            <img class="artifact-image" src="../MainSite/images/wifi%20detector.png" alt="Wi-Fi detector hardware" loading="lazy">
+            <figcaption>Detector hardware</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="system-section">
+      <div class="container">
+        <div class="section-grid">
+          <article class="system-panel">
+            <h3>Engineering Lesson</h3>
+            <p>
+              Signals are real, noisy, physical things. Good circuits are partly math and partly patient observation.
+            </p>
+          </article>
+          <article class="system-panel">
+            <h3>Why It Matters Later</h3>
+            <p>
+              This context carries into the NASA payload and DSP Engine projects: collect a signal, make it visible,
+              and explain the system well enough that someone else can test it.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="system-section">
+      <div class="container">
+        <div class="system-section-head">
+          <div>
+            <span class="section-kicker">Original Presentations</span>
+            <h2>Source material.</h2>
+          </div>
+          <p>The original internship presentations remain available as supporting evidence.</p>
+        </div>
+
+        <div class="section-grid">
+          <div>
+            <p class="section-intro">Theremin presentation</p>
+            <div class="presentation-wrapper">
+              <iframe
+                src="https://docs.google.com/presentation/d/e/2PACX-1vR2XZFZuYYZj2lNG9B-kYDCXqZSx4Zn6ozmhxXwDCfQklJ2YitZSoFn5Cv7Od3Qcw/embed?start=false&loop=true&delayms=60000"
+                allowfullscreen></iframe>
+            </div>
+          </div>
+          <div>
+            <p class="section-intro">Wi-Fi detector presentation</p>
+            <div class="presentation-wrapper">
+              <iframe
+                src="https://docs.google.com/presentation/d/e/2PACX-1vR0VTBJO-bljXD1cSN66d9E1MOZLfZIyFK6ep9_M93SBzUfQfykedGgLM12M7IwAw/embed?start=false&loop=true&delayms=60000"
+                allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
   <footer class="project-footer">
     <div class="container">
-      <a href="../index.html" class="btn-tech" data-aos="fade-up">← RETURN_TO_SCHEMATICS</a>
-      <p style="margin-top: var(--spacing-lg);">SYSTEM DESIGN: JACK LAMBERT // 2024</p>
+      <a href="../index.html#projects" class="btn-tech">Back to work</a>
+      <a href="../Project3/Project3.html" class="btn-tech">Next: NASA Payload</a>
+      <p class="project-footer-meta">Jack Lambert / Engineering Archive / <span id="current-year">2026</span></p>
     </div>
   </footer>
 
-  <!-- Back to Top Button -->
-  <a href="#" class="back-to-top" aria-label="Back to Top">
-    <span class="arrow"></span>
-  </a>
+  <a href="#" class="back-to-top" aria-label="Back to top"></a>
 
-  <!-- Scripts -->
-  <script src="https://unpkg.com/@studio-freight/lenis@1.0.29/dist/lenis.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-  <script>
-    AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic' });
-
-    window.addEventListener('scroll', () => {
-      const scrollProgress = document.getElementById('scroll-progress');
-      const totalHeight = document.body.scrollHeight - window.innerHeight;
-      const progress = (window.scrollY / totalHeight) * 100;
-      scrollProgress.style.width = `${progress}%`;
-
-      const backToTop = document.querySelector('.back-to-top');
-      if (window.scrollY > 300) {
-        backToTop.classList.add('show');
-      } else {
-        backToTop.classList.remove('show');
-      }
-    });
-  </script>
-  <script src="../shared-interactions.js"></script>
+  <script src="../shared-interactions.js?v=20260701"></script>
 </body>
 
 </html>
