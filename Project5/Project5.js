@@ -29,14 +29,7 @@ $('#year') && ($('#year').textContent = new Date().getFullYear());
 (function initModelViewer() {
   const mv = $('#mv'); if (!mv) return;
   const logEl = $('#mv-log');
-  const fileLink = $('#mv-file-link');
-  const log = (msg) => {
-    if (!logEl) return;
-    const item = document.createElement('li');
-    item.textContent = msg;
-    logEl.appendChild(item);
-    if (logEl.children.length > 8) logEl.removeChild(logEl.firstElementChild);
-  };
+  const log = (msg) => { if (logEl) logEl.insertAdjacentHTML('beforeend', '<li>' + msg + '</li>'); };
 
   // EXACT original file paths (no folder prefix). Update if your files live elsewhere.
   const FILE_PATHS = {
@@ -46,59 +39,34 @@ $('#year') && ($('#year').textContent = new Date().getFullYear());
     Propeller: 'Propeller.gltf'
   };
 
-  // Optional: if you later set window.MODEL_BASE, it will prefix these.
+  // Optional: if you later set window.MODEL_BASE, it will prefix these
   const BASE = (window.MODEL_BASE || '');
-  let loadToken = 0;
+
+  const FALLBACK = 'https://modelviewer.dev/shared-assets/models/Astronaut.glb';
 
   function loadExact(baseKey) {
     const original = FILE_PATHS[baseKey];
-    if (!original) {
-      log('Unknown model key: ' + baseKey);
-      return;
-    }
+    if (!original) { mv.src = FALLBACK; log('❓ unknown key: ' + baseKey + ' → fallback'); return; }
 
-    const src = BASE + original;
-    const token = ++loadToken;
-    if (fileLink) {
-      fileLink.href = src;
-      fileLink.textContent = 'Open ' + src.split('/').pop();
-    }
-    mv.setAttribute('alt', baseKey + ' GLTF model');
-    mv.dataset.modelLabel = baseKey + ' CAD model';
-    mv.dataset.modelLoading = 'Loading the ' + baseKey.toLowerCase() + ' GLTF asset from this project folder.';
+    const tryOrder = [original];
+    if (original.endsWith('.gltf')) tryOrder.push(original.replace(/\.gltf$/i, '.glb'));
+    else if (original.endsWith('.glb')) tryOrder.push(original.replace(/\.glb$/i, '.gltf'));
 
-    const cleanup = () => {
-      mv.removeEventListener('error', onError);
-      mv.removeEventListener('load', onLoad);
-    };
-    const onError = () => {
-      if (token !== loadToken) return;
-      cleanup();
-      log('Failed: ' + src);
-    };
-    const onLoad = () => {
-      if (token !== loadToken) return;
-      cleanup();
-      log('Loaded: ' + src);
-    };
-
-    mv.addEventListener('error', onError);
-    mv.addEventListener('load', onLoad);
-    // Avoid restarting the fetch when the requested model is already the active src
-    // (initial activation re-selects the Assembly model declared in the HTML).
-    if (mv.getAttribute('src') === src) {
-      if (mv.loaded) {
-        cleanup();
-        log('Loaded: ' + src);
-      }
-      return;
+    let i = 0;
+    function next() {
+      if (i >= tryOrder.length) { mv.src = FALLBACK; log('❌ ' + original + ' → fallback'); return; }
+      const src = BASE + tryOrder[i++];
+      mv.removeAttribute('src'); // force reload
+      mv.src = src;
+      const onError = () => { mv.removeEventListener('error', onError); log('⚠️ failed: ' + src); next(); };
+      const onLoad = () => { mv.removeEventListener('load', onLoad); mv.removeEventListener('error', onError); log('✅ loaded: ' + src); };
+      mv.addEventListener('error', onError, { once: true });
+      mv.addEventListener('load', onLoad, { once: true });
     }
-    mv.setAttribute('src', src);
+    next();
   }
 
-  const tabs = $$('.model-tab');
-  if (!tabs.length) return;
-
+  const tabs = $$('.tab');
   function activate(tab) {
     tabs.forEach(t => {
       const on = (t === tab);
@@ -117,7 +85,7 @@ $('#year') && ($('#year').textContent = new Date().getFullYear());
   }));
 
   // Initial
-  activate($('.model-tab.active') || tabs[0]);
+  activate($('.tab.active') || tabs[0]);
 })();
 
 // ===== Photo Gallery (carousel) — pixel-based movement =====

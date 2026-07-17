@@ -152,13 +152,25 @@
             noiseArr[i] -= m / 2;
         }
 
-        let nice = sd(signal);
+        let meanSignal = 0;
+        for (let i = 0; i < signal.length; i++) {
+            meanSignal += signal[i];
+        }
+        meanSignal /= signal.length;
+
+        let nice = 0;
+        for (let i = 0; i < signal.length; i++) {
+            nice += Math.abs(signal[i] - meanSignal);
+        }
+        nice /= signal.length;
 
         let meanNoise = 0;
         for (let i = 0; i < noiseArr.length; i++) {
             meanNoise += Math.abs(noiseArr[i]);
         }
         meanNoise /= noiseArr.length;
+
+        if (meanNoise === 0) meanNoise = 1;
 
         const factor = loudness * nice / meanNoise;
         for (let i = 0; i < noiseArr.length; i++) {
@@ -288,7 +300,7 @@
             thresh = mean * 7;
             mean = 0;
             let count = 0;
-            for (let i = 0; i < N; i++) {
+            for (let i = 0; i < mag.length; i++) {
                 if (mag[i] < thresh) {
                     mean += mag[i];
                     count += 1;
@@ -298,7 +310,7 @@
         }
 
         // subtract noise floor from surviving bins
-        for (let i = 0; i < N; i++) {
+        for (let i = 0; i < mag.length; i++) {
             if (mag[i] > mean) {
                 mag[i] -= mean;
             } else {
@@ -395,7 +407,7 @@
         }
 
         // zero everything after drop-off
-        for (let i = remove; i < N; i++) sorted[i] = 0;
+        for (let i = remove; i < sorted.length; i++) sorted[i] = 0;
 
         // unsort: zero original magnitudes that were removed
         for (let i = 0; i < originalmag.length; i++) {
@@ -504,7 +516,6 @@
     if (scopeCanvas) {
         const sctx = scopeCanvas.getContext('2d');
         let scopeFrame = 0;
-        const scopeSpeed = 0.7;
 
         function drawScope() {
             const dpr = window.devicePixelRatio || 1;
@@ -552,7 +563,7 @@
             sctx.fillStyle = glow;
             sctx.fillRect(0, h / 2 - 60, w, 120);
 
-            scopeFrame += scopeSpeed;
+            scopeFrame++;
             requestAnimationFrame(drawScope);
         }
         drawScope();
@@ -913,12 +924,8 @@
         // Denoise button
         document.getElementById('run-denoise').addEventListener('click', () => runDenoiser());
 
-        // Initial render — also run the denoiser once so the comparison
-        // cards start populated instead of as empty panels.
-        setTimeout(() => {
-            updateDenoisePreview();
-            runDenoiser();
-        }, 400);
+        // Initial render
+        setTimeout(updateDenoisePreview, 400);
         window.addEventListener('resize', updateDenoisePreview);
     }
 
@@ -1385,50 +1392,12 @@ iterations = <span class="number">25</span>
 
         // Copy
         modalCopy.addEventListener('click', async () => {
-            const result = await copyText(modalContent);
-            modalCopy.textContent = result === 'copied' ? 'COPIED' : result === 'selected' ? 'SELECTED' : 'COPY FAILED';
-            setTimeout(() => { modalCopy.textContent = 'COPY'; }, 1500);
-        });
-    }
-
-    async function copyText(node) {
-        const text = node.textContent;
-        if (navigator.clipboard) {
             try {
-                await navigator.clipboard.writeText(text);
-                return 'copied';
-            } catch (err) {
-                /* Fall through to the textarea fallback. */
-            }
-        }
-
-        const area = document.createElement('textarea');
-        area.value = text;
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.top = '-999px';
-        area.style.left = '-999px';
-        document.body.appendChild(area);
-        area.select();
-        let copied = false;
-        try {
-            copied = document.execCommand('copy');
-        } catch (err) {
-            copied = false;
-        }
-        area.remove();
-        if (copied) return 'copied';
-
-        const selection = window.getSelection();
-        if (selection && document.createRange) {
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            selection.removeAllRanges();
-            selection.addRange(range);
-            return 'selected';
-        }
-
-        return 'failed';
+                await navigator.clipboard.writeText(modalContent.textContent);
+                modalCopy.innerHTML = '<i class="fas fa-check"></i> COPIED!';
+                setTimeout(() => { modalCopy.innerHTML = '<i class="fas fa-copy"></i> COPY'; }, 1500);
+            } catch (err) { console.warn('Copy failed', err); }
+        });
     }
 
 })();

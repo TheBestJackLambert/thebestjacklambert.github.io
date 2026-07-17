@@ -40,6 +40,18 @@ body {
   /* custom cursor */
 }
 
+/* Scroll Progress */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  width: 0%;
+  background: var(--primary-color);
+  z-index: 10000;
+  transition: width .25s ease;
+}
+
 /* Layout */
 .container {
   max-width: 1200px;
@@ -114,12 +126,6 @@ body {
   align-items: start;
 }
 
-.two-col-doc > *,
-.doc-content,
-.viz-wrapper {
-  min-width: 0;
-}
-
 .doc-content {
   display: flex;
   flex-direction: column;
@@ -129,7 +135,6 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
   margin-bottom: 20px;
 }
 
@@ -161,19 +166,6 @@ body {
   font-family: var(--font-family);
   font-size: 0.9rem;
   line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.tech-list ol {
-  margin: 8px 0 0 1.1rem;
-  padding-left: 1rem;
-  color: var(--text-muted);
-}
-
-.tech-list ol li {
-  margin-bottom: 6px;
-  padding-left: 0;
-  color: var(--text-muted);
 }
 
 .tech-list li::before {
@@ -247,7 +239,6 @@ body {
 .control-row {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -267,9 +258,7 @@ body {
   padding: 4px 8px;
   border-radius: 0;
   font-size: 0.8rem;
-  flex: 1 1 120px;
-  min-width: 0;
-  max-width: 100%;
+  flex: 1;
 }
 
 /* Output Section */
@@ -321,9 +310,6 @@ body {
   transition: all var(--transition-medium);
   font-size: 0.8rem;
   letter-spacing: 1px;
-  max-width: 100%;
-  text-align: center;
-  overflow-wrap: anywhere;
 }
 
 .btn-small:hover {
@@ -347,23 +333,4 @@ body {
   .two-col-doc {
     grid-template-columns: 1fr;
   }
-
-  .doc-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .control-row input,
-  .control-row select {
-    flex-basis: 150px;
-  }
-}
-
-body.system-project .system-hero .canvas-container.small svg {
-  height: 300px;
-}
-
-body.system-project .system-hero .mini-controls {
-  overflow: auto;
-  padding-right: 8px;
 }
