@@ -38,72 +38,11 @@ body {
   cursor: none;
 }
 
-/* Scroll Progress */
-#scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 4px;
-  width: 0%;
-  background: var(--primary-color);
-  z-index: 10000;
-  transition: width .25s ease;
-}
-
 /* Layout */
 .container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 20px;
-}
-
-/* Floating Orbs */
-.floating-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.4;
-  z-index: -1;
-  animation: float 20s infinite ease-in-out;
-}
-
-.orb-1 {
-  width: 300px;
-  height: 300px;
-  background: #ff4d00;
-  top: -100px;
-  left: -100px;
-}
-
-.orb-2 {
-  width: 200px;
-  height: 200px;
-  background: #ff8c00;
-  bottom: 20%;
-  right: -50px;
-  animation-delay: -5s;
-}
-
-.orb-3 {
-  width: 150px;
-  height: 150px;
-  background: #aaaaaa;
-  top: 40%;
-  left: 30%;
-  animation-delay: -10s;
-  opacity: 0.2;
-}
-
-@keyframes float {
-
-  0%,
-  100% {
-    transform: translateY(0) scale(1);
-  }
-
-  50% {
-    transform: translateY(-30px) scale(1.1);
-  }
 }
 
 /* 3D Model Viewer */
