@@ -23,7 +23,7 @@ def get_bazaar_data(api_key):
         return None
     return data
 
-api_key = 'YOUR_HYPIXEL_API_KEY'  # replace with your API key
+api_key = '6a8c4882-3ad8-4136-a81d-51ecb1244f7a'  # replace with your API key
 price_drop_threshold = 0.2  # e.g., 20% drop in price
 price_rise_threshold = 0.2  # e.g., 20% rise in price
 margin_change_threshold = 0.2

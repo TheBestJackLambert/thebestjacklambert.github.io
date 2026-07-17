@@ -1,604 +1,543 @@
-const SNIPPETS = {
-  rooms: {
-    title: 'Pointer navigation',
-    note: 'The room game turns navigation into pointer reseating: the current location is a room*, and movement follows one of the four directional members when it exists.',
-    file: 'Rooms/game.cpp',
-    code: `std::map<char, room*> directions = {
-  {'s', loc->south},
-  {'e', loc->east},
-  {'w', loc->west},
-  {'n', loc->north}
-};
+// Project 9 — Foam Model Aircraft Interactive Elements
+(function () {
+    'use strict';
 
-if (directions[where] != nullptr) {
-  loc = directions[where];
-  std::cout << filler + loc->name << std::endl;
-}`
-  },
-  calculator: {
-    title: 'Lambda dispatch',
-    note: 'The calculator maps command strings directly to functions, using lambdas that capture the accumulator object by reference.',
-    file: 'Calculator.cpp',
-    code: `std::map<std::string, std::function<void(float)>> operations;
-operations["add"]  = [&num](float n) { num.add(n); };
-operations["sub"]  = [&num](float n) { num.sub(n); };
-operations["mult"] = [&num](float n) { num.mult(n); };
-operations["div"]  = [&num](float n) { num.div(n); };
+    // ============================================================
+    //  1. FUSELAGE PROFILE RENDERER
+    // ============================================================
+    const fuselageCanvas = document.getElementById('fuselage-canvas');
+    if (fuselageCanvas) {
+        const ctx = fuselageCanvas.getContext('2d');
+        const slider = document.getElementById('param-t');
+        const coordsEl = document.getElementById('canvas-coords');
+        const tValEl = document.getElementById('param-t-val');
+        const toggleCross = document.getElementById('toggle-cross');
+        const animateBtn = document.getElementById('animate-btn');
 
-operations[op](num2);`
-  },
-  encrypter: {
-    title: 'Base-128 packing',
-    note: 'The encrypter groups characters into integers, reverses the blocks, then applies a reversible arithmetic transform before writing output.',
-    file: 'encrypter.cpp',
-    code: `while (txt.size() % 4 != 0) {
-  txt += ((char) 31);
-}
+        let showCross = true;
+        let animating = false;
+        let animId = null;
 
-auto input = chartoint(txt);
-std::reverse(input.begin(), input.end());
+        // Parametric functions
+        function fuselageX(t) { return 5 * Math.pow(Math.cos(t / 2), 2) * Math.sin(t); }
+        function fuselageY(t) { return 12 * Math.cos(t); }
 
-for (auto& i : input) {
-  i = 266321790 - i + 67637280;
-}`
-  },
-  contacts: {
-    title: 'Text persistence',
-    note: 'The contact book loads a plain text contact file, edits records in memory, then serializes the map back to disk on exit.',
-    file: 'Contact Book/book.cpp',
-    code: `std::ofstream file("contacts.txt");
-file << "|" << std::endl;
+        function drawFuselage(tCurrent) {
+            const W = fuselageCanvas.width;
+            const H = fuselageCanvas.height;
+            const dpr = window.devicePixelRatio || 1;
 
-for (auto [label, contacter] : contacts) {
-  file << ("name: " + label) << std::endl;
-  for (auto [tag, info] : contacter.information) {
-    if (tag == "name") continue;
-    file << (tag + ": " + info) << std::endl;
-  }
-  file << "|" << std::endl;
-}`
-  }
-};
+            // Handle HiDPI
+            fuselageCanvas.width = fuselageCanvas.clientWidth * dpr;
+            fuselageCanvas.height = fuselageCanvas.clientHeight * dpr;
+            const cW = fuselageCanvas.width;
+            const cH = fuselageCanvas.height;
+            ctx.scale(dpr, dpr);
+            const w = fuselageCanvas.clientWidth;
+            const h = fuselageCanvas.clientHeight;
 
-document.addEventListener('DOMContentLoaded', () => {
-  const title = document.getElementById('snippet-title');
-  const note = document.getElementById('snippet-note');
-  const code = document.getElementById('snippet-code');
-  const file = document.querySelector('.code-window-bar span');
-  const tabs = [...document.querySelectorAll('[data-snippet]')];
+            ctx.clearRect(0, 0, w, h);
 
-  const render = (key) => {
-    const snippet = SNIPPETS[key] || SNIPPETS.rooms;
-    if (title) title.textContent = snippet.title;
-    if (note) note.textContent = snippet.note;
-    if (code) code.textContent = snippet.code;
-    if (file) file.textContent = snippet.file;
-    tabs.forEach((tab) => {
-      const active = tab.dataset.snippet === key;
-      tab.classList.toggle('active', active);
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
-  };
+            // Grid
+            ctx.strokeStyle = 'rgba(255, 77, 0, 0.06)';
+            ctx.lineWidth = 1;
+            const gridSize = 30;
+            for (let x = 0; x < w; x += gridSize) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            for (let y = 0; y < h; y += gridSize) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
 
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => render(tab.dataset.snippet));
-  });
+            // Transform: center, scale
+            const cx = w * 0.5;
+            const cy = h * 0.5;
+            const scale = Math.min(w, h) / 32;
 
-  initWorkbenchTabs();
-  initRoomLab();
-  initCalculatorLab();
-  initEncoderLab();
-  initContactLab();
-});
+            // Axes
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
 
-function initWorkbenchTabs() {
-  const tabs = [...document.querySelectorAll('[data-lab]')];
-  const panels = [...document.querySelectorAll('[data-lab-panel]')];
-  const file = document.getElementById('lab-file');
-  const concept = document.getElementById('lab-concept');
+            // Axis labels
+            ctx.font = '11px "Space Mono", monospace';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.fillText('x', w - 16, cy - 8);
+            ctx.fillText('y', cx + 8, 16);
 
-  if (!tabs.length || !panels.length) return;
+            // Draw full curve (outline)
+            ctx.strokeStyle = 'rgba(255, 77, 0, 0.2)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let i = 0; i <= 200; i++) {
+                const t = (i / 200) * 2 * Math.PI;
+                const px = cx + fuselageX(t) * scale;
+                const py = cy - fuselageY(t) * scale;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.stroke();
 
-  const meta = {
-    rooms: ['Rooms/game.cpp', 'raw pointers'],
-    calculator: ['Calculator.cpp', 'lambda dispatch'],
-    encrypter: ['encrypter.cpp', 'base-128 blocks'],
-    contacts: ['Contact Book/book.cpp', 'text serialization']
-  };
+            // Fill the shape with gradient
+            const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 14 * scale);
+            grad.addColorStop(0, 'rgba(255, 77, 0, 0.08)');
+            grad.addColorStop(1, 'rgba(255, 77, 0, 0.01)');
+            ctx.fillStyle = grad;
+            ctx.fill();
 
-  const activate = (key) => {
-    tabs.forEach((tab) => {
-      const active = tab.dataset.lab === key;
-      tab.classList.toggle('active', active);
-      tab.setAttribute('aria-selected', active ? 'true' : 'false');
-      tab.tabIndex = active ? 0 : -1;
-    });
+            // Draw traced portion up to tCurrent
+            ctx.strokeStyle = '#ff4d00';
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = 'rgba(255, 77, 0, 0.5)';
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            const steps = Math.floor((tCurrent / (2 * Math.PI)) * 200);
+            for (let i = 0; i <= steps; i++) {
+                const t = (i / 200) * 2 * Math.PI;
+                const px = cx + fuselageX(t) * scale;
+                const py = cy - fuselageY(t) * scale;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
 
-    panels.forEach((panel) => {
-      const active = panel.dataset.labPanel === key;
-      panel.classList.toggle('active', active);
-      panel.hidden = !active;
-    });
+            // Current point marker
+            const curX = fuselageX(tCurrent);
+            const curY = fuselageY(tCurrent);
+            const px = cx + curX * scale;
+            const py = cy - curY * scale;
 
-    if (file && meta[key]) file.textContent = meta[key][0];
-    if (concept && meta[key]) concept.textContent = meta[key][1];
-    window.dispatchEvent(new CustomEvent('project9-lab-change', { detail: { key } }));
-  };
+            ctx.fillStyle = '#ff4d00';
+            ctx.beginPath();
+            ctx.arc(px, py, 6, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 77, 0, 0.5)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.arc(px, py, 12, 0, 2 * Math.PI);
+            ctx.stroke();
 
-  tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => activate(tab.dataset.lab));
-    tab.addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      event.preventDefault();
-      const direction = event.key === 'ArrowRight' ? 1 : -1;
-      const next = tabs[(index + direction + tabs.length) % tabs.length];
-      next.focus();
-      activate(next.dataset.lab);
-    });
-  });
+            // Cross-section circle (radius = x value at current t, representing the body-of-revolution)
+            if (showCross && Math.abs(curX) > 0.1) {
+                const r = Math.abs(curX) * scale;
+                // Draw on the right side
+                const crossCx = w - 80;
+                const crossCy = h * 0.5;
 
-  activate((tabs.find((tab) => tab.classList.contains('active')) || tabs[0]).dataset.lab);
-}
+                // Cross section background
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+                ctx.fillRect(crossCx - r - 15, crossCy - r - 25, r * 2 + 30, r * 2 + 40);
+                ctx.strokeStyle = 'rgba(255, 77, 0, 0.3)';
+                ctx.setLineDash([4, 4]);
+                ctx.strokeRect(crossCx - r - 15, crossCy - r - 25, r * 2 + 30, r * 2 + 40);
+                ctx.setLineDash([]);
 
-function initRoomLab() {
-  const canvas = document.getElementById('room-map');
-  const current = document.getElementById('room-current');
-  const moves = document.getElementById('room-moves');
-  const edges = document.getElementById('room-edges');
-  const log = document.getElementById('room-log');
-  const buttons = [...document.querySelectorAll('[data-move]')];
-  if (!canvas || !current || !moves || !edges || !log || !buttons.length) return;
+                // Label
+                ctx.font = '10px "Space Mono", monospace';
+                ctx.fillStyle = 'rgba(255, 77, 0, 0.6)';
+                ctx.fillText('CROSS SECTION', crossCx - 40, crossCy - r - 12);
 
-  const graph = {
-    atrium: {
-      label: 'Atrium',
-      x: 0.5,
-      y: 0.52,
-      exits: { n: 'archive', e: 'calculator', s: 'dock', w: 'encoder' }
-    },
-    archive: {
-      label: 'Archive',
-      x: 0.5,
-      y: 0.18,
-      exits: { s: 'atrium', e: 'contacts' }
-    },
-    calculator: {
-      label: 'Calculator',
-      x: 0.78,
-      y: 0.52,
-      exits: { w: 'atrium', n: 'contacts', s: 'terminal' }
-    },
-    encoder: {
-      label: 'Encoder',
-      x: 0.22,
-      y: 0.52,
-      exits: { e: 'atrium', s: 'terminal' }
-    },
-    contacts: {
-      label: 'Contacts',
-      x: 0.74,
-      y: 0.22,
-      exits: { w: 'archive', s: 'calculator' }
-    },
-    terminal: {
-      label: 'Terminal',
-      x: 0.38,
-      y: 0.82,
-      exits: { n: 'encoder', e: 'dock' }
-    },
-    dock: {
-      label: 'Build Dock',
-      x: 0.62,
-      y: 0.82,
-      exits: { n: 'atrium', w: 'terminal' }
-    }
-  };
+                // Circle
+                ctx.strokeStyle = '#ff8c00';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(crossCx, crossCy, r, 0, 2 * Math.PI);
+                ctx.stroke();
 
-  let room = 'atrium';
-  let moveCount = 0;
-  const path = [room];
-  const lines = [
-    '$ ./game rooms.txt',
-    'loaded 7 room nodes',
-    'loc = &Atrium'
-  ];
-  const directionLabels = { n: 'north', e: 'east', s: 'south', w: 'west' };
+                // Fill
+                ctx.fillStyle = 'rgba(255, 140, 0, 0.1)';
+                ctx.fill();
 
-  const edgeCount = Object.values(graph)
-    .reduce((sum, node) => sum + Object.keys(node.exits).length, 0) / 2;
-  edges.textContent = String(edgeCount);
+                // Radius line
+                ctx.strokeStyle = 'rgba(255, 140, 0, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.moveTo(crossCx, crossCy);
+                ctx.lineTo(crossCx + r, crossCy);
+                ctx.stroke();
+                ctx.setLineDash([]);
 
-  const append = (line) => {
-    lines.push(line);
-    while (lines.length > 9) lines.shift();
-    log.textContent = lines.join('\n');
-    log.scrollTop = log.scrollHeight;
-  };
+                // Radius label
+                ctx.fillStyle = '#ff8c00';
+                ctx.font = '10px "Space Mono", monospace';
+                ctx.fillText(`r=${Math.abs(curX).toFixed(1)}″`, crossCx + r / 2 - 15, crossCy - 5);
+            }
 
-  const scaleCanvas = () => {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    const width = Math.max(320, Math.floor(rect.width || canvas.clientWidth || 760));
-    const height = Math.max(300, Math.floor(rect.height || canvas.clientHeight || 420));
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return { ctx, width, height };
-  };
+            // Dimension annotations
+            ctx.font = '10px "Space Mono", monospace';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.fillText('24″ length', cx - 25, cy + 14 * scale + 20);
+            ctx.fillText('10″ max ⌀', cx + 6 * scale + 5, cy - 4);
 
-  const draw = () => {
-    if (document.getElementById('panel-rooms')?.hidden) return;
-    const { ctx, width, height } = scaleCanvas();
-    const point = (node) => ({
-      x: node.x * width,
-      y: node.y * height
-    });
+            // Update HUD
+            if (coordsEl) {
+                coordsEl.textContent = `t = ${tCurrent.toFixed(2)} | x = ${curX.toFixed(2)} | y = ${curY.toFixed(2)}`;
+            }
+            if (tValEl) {
+                tValEl.textContent = tCurrent.toFixed(2);
+            }
+        }
 
-    ctx.clearRect(0, 0, width, height);
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-    ctx.fillRect(0, 0, width, height);
+        // Slider control
+        slider.addEventListener('input', () => {
+            const t = (parseInt(slider.value) / 100) * Math.PI;
+            drawFuselage(t);
+        });
 
-    ctx.strokeStyle = 'rgba(243, 239, 231, 0.055)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < width; x += 38) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-      ctx.stroke();
-    }
-    for (let y = 0; y < height; y += 38) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
-      ctx.stroke();
+        // Toggle cross section
+        toggleCross.addEventListener('click', () => {
+            showCross = !showCross;
+            toggleCross.textContent = showCross ? 'ON' : 'OFF';
+            toggleCross.classList.toggle('active', showCross);
+            const t = (parseInt(slider.value) / 100) * Math.PI;
+            drawFuselage(t);
+        });
+
+        // Animate
+        animateBtn.addEventListener('click', () => {
+            if (animating) {
+                animating = false;
+                animateBtn.textContent = 'PLAY';
+                if (animId) cancelAnimationFrame(animId);
+                return;
+            }
+            animating = true;
+            animateBtn.textContent = 'STOP';
+            slider.value = 0;
+
+            const animate = () => {
+                if (!animating) return;
+                let val = parseInt(slider.value) + 1;
+                if (val > 628) { val = 0; animating = false; animateBtn.textContent = 'PLAY'; }
+                slider.value = val;
+                const t = (val / 100) * Math.PI;
+                drawFuselage(t);
+                if (animating) animId = requestAnimationFrame(animate);
+            };
+            animId = requestAnimationFrame(animate);
+        });
+
+        // Initial draw — animate on load
+        setTimeout(() => {
+            animateBtn.click();
+        }, 800);
+
+        // Redraw on resize
+        window.addEventListener('resize', () => {
+            const t = (parseInt(slider.value) / 100) * Math.PI;
+            drawFuselage(t);
+        });
     }
 
-    const seen = new Set();
-    Object.entries(graph).forEach(([key, node]) => {
-      Object.values(node.exits).forEach((target) => {
-        const pair = [key, target].sort().join(':');
-        if (seen.has(pair)) return;
-        seen.add(pair);
-        const a = point(node);
-        const b = point(graph[target]);
-        ctx.strokeStyle = 'rgba(107, 188, 255, 0.24)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      });
-    });
+    // ============================================================
+    //  2. DESIGN ITERATION VIEWER
+    // ============================================================
+    const iterCanvas = document.getElementById('iteration-canvas');
+    if (iterCanvas) {
+        const ictx = iterCanvas.getContext('2d');
+        const specsEl = document.getElementById('iter-specs');
+        const tabs = document.querySelectorAll('.iter-tab');
 
-    if (path.length > 1) {
-      ctx.strokeStyle = 'rgba(135, 211, 124, 0.78)';
-      ctx.lineWidth = 4;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      path.forEach((key, index) => {
-        const p = point(graph[key]);
-        if (index === 0) ctx.moveTo(p.x, p.y);
-        else ctx.lineTo(p.x, p.y);
-      });
-      ctx.stroke();
+        const iterations = [
+            {
+                name: 'V1 — Simple Glider',
+                desc: 'Initial concept: a basic rectangular fuselage with flat plate wings. Simple to build but aerodynamically inefficient.',
+                specs: [
+                    { label: 'Fuselage', value: 'Rectangular box', change: null },
+                    { label: 'Wing Type', value: 'Flat plate', change: null },
+                    { label: 'Sweep', value: '0°', change: null },
+                    { label: 'Dihedral', value: '0°', change: null },
+                    { label: 'Est. Weight', value: '~12 oz', change: null },
+                    { label: 'Wing Loading', value: '~18 oz/ft²', change: null },
+                    { label: 'Verdict', value: 'Too heavy, poor lift', change: null },
+                ],
+                draw: (ctx, w, h) => {
+                    const cx = w / 2, cy = h / 2;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                    ctx.lineWidth = 1;
+                    // Simple rectangular fuselage
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+                    ctx.strokeStyle = '#ff4d00';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.rect(cx - 120, cy - 20, 240, 40);
+                    ctx.fill(); ctx.stroke();
+                    // Flat wings
+                    ctx.beginPath();
+                    ctx.rect(cx - 40, cy - 80, 80, 60);
+                    ctx.fill(); ctx.stroke();
+                    ctx.beginPath();
+                    ctx.rect(cx - 40, cy + 20, 80, 60);
+                    ctx.fill(); ctx.stroke();
+                    // Tail
+                    ctx.beginPath();
+                    ctx.rect(cx + 100, cy - 40, 30, 80);
+                    ctx.fill(); ctx.stroke();
+                    // Annotations
+                    ctx.font = '10px "Space Mono", monospace';
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.fillText('RECTANGULAR', cx - 35, cy + 5);
+                    ctx.fillText('FLAT PLATE', cx - 70, cy - 45);
+                    ctx.fillText('TOP VIEW', 10, 20);
+                }
+            },
+            {
+                name: 'V2 — Swept Wing',
+                desc: 'Added sweep angle for stability and switched to KFm-2 airfoil. Tapered the fuselage for lower drag. Better, but still heavy.',
+                specs: [
+                    { label: 'Fuselage', value: 'Tapered cylinder', change: 'improved' },
+                    { label: 'Wing Type', value: 'KFm-2', change: 'new' },
+                    { label: 'Sweep', value: '6°', change: 'new' },
+                    { label: 'Dihedral', value: '4°', change: 'new' },
+                    { label: 'Est. Weight', value: '~10 oz', change: 'improved' },
+                    { label: 'Wing Loading', value: '~14 oz/ft²', change: 'improved' },
+                    { label: 'Verdict', value: 'Good but improvable', change: null },
+                ],
+                draw: (ctx, w, h) => {
+                    const cx = w / 2, cy = h / 2;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+                    ctx.strokeStyle = '#ff8c00';
+                    ctx.lineWidth = 2;
+                    // Tapered fuselage
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 130, cy - 10);
+                    ctx.lineTo(cx + 100, cy - 18);
+                    ctx.lineTo(cx + 130, cy);
+                    ctx.lineTo(cx + 100, cy + 18);
+                    ctx.lineTo(cx - 130, cy + 10);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    // Swept wings
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 20, cy - 10);
+                    ctx.lineTo(cx - 50, cy - 85);
+                    ctx.lineTo(cx + 20, cy - 75);
+                    ctx.lineTo(cx + 10, cy - 10);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 20, cy + 10);
+                    ctx.lineTo(cx - 50, cy + 85);
+                    ctx.lineTo(cx + 20, cy + 75);
+                    ctx.lineTo(cx + 10, cy + 10);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    // Tail
+                    ctx.beginPath();
+                    ctx.moveTo(cx + 110, cy - 30);
+                    ctx.lineTo(cx + 130, cy - 35);
+                    ctx.lineTo(cx + 130, cy + 35);
+                    ctx.lineTo(cx + 110, cy + 30);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    // Annotations
+                    ctx.font = '10px "Space Mono", monospace';
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.fillText('6° SWEEP', cx - 80, cy - 55);
+                    ctx.fillText('KFm-2', cx - 60, cy - 40);
+                    ctx.fillText('TAPERED', cx - 30, cy + 5);
+                    ctx.fillText('TOP VIEW', 10, 20);
+                }
+            },
+            {
+                name: 'V3 — Final Design',
+                desc: 'Parametric teardrop fuselage defined by equations, optimized winglets, full aero analysis. The actual aircraft design.',
+                specs: [
+                    { label: 'Fuselage', value: 'Parametric teardrop', change: 'improved' },
+                    { label: 'Wing Type', value: 'KFm-2 + Winglets', change: 'improved' },
+                    { label: 'Sweep', value: '6°', change: null },
+                    { label: 'Dihedral', value: '6°', change: 'improved' },
+                    { label: 'Total Weight', value: '8.64 oz', change: 'improved' },
+                    { label: 'Wing Loading', value: '~12 oz/ft²', change: 'improved' },
+                    { label: 'Verdict', value: '✓ Flight feasible!', change: 'improved' },
+                ],
+                draw: (ctx, w, h) => {
+                    const cx = w / 2, cy = h / 2;
+                    ctx.fillStyle = 'rgba(255, 77, 0, 0.06)';
+                    ctx.strokeStyle = '#ff4d00';
+                    ctx.lineWidth = 2.5;
+                    // Teardrop fuselage (top view — use the parametric shape projected)
+                    ctx.beginPath();
+                    for (let i = 0; i <= 100; i++) {
+                        const t = (i / 100) * 2 * Math.PI;
+                        const fy = 12 * Math.cos(t);
+                        const fx = 5 * Math.pow(Math.cos(t / 2), 2) * Math.sin(t);
+                        const px = cx + fy * 8;  // y becomes horizontal in top view
+                        const py = cy + fx * 5;  // x becomes the width
+                        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    // Wings with sweep and winglets
+                    ctx.strokeStyle = '#ff8c00';
+                    ctx.lineWidth = 2;
+                    ctx.fillStyle = 'rgba(255, 140, 0, 0.05)';
+                    // Top wing
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 15, cy - 22);
+                    ctx.lineTo(cx - 45, cy - 90);
+                    ctx.lineTo(cx - 40, cy - 95); // winglet
+                    ctx.lineTo(cx + 25, cy - 80);
+                    ctx.lineTo(cx + 15, cy - 22);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    // Bottom wing
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 15, cy + 22);
+                    ctx.lineTo(cx - 45, cy + 90);
+                    ctx.lineTo(cx - 40, cy + 95); // winglet
+                    ctx.lineTo(cx + 25, cy + 80);
+                    ctx.lineTo(cx + 15, cy + 22);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    // Tail
+                    ctx.strokeStyle = '#ff4d00';
+                    ctx.lineWidth = 1.5;
+                    // Horizontal stabilizer
+                    ctx.beginPath();
+                    ctx.moveTo(cx + 85, cy - 25);
+                    ctx.lineTo(cx + 95, cy - 30);
+                    ctx.lineTo(cx + 95, cy + 30);
+                    ctx.lineTo(cx + 85, cy + 25);
+                    ctx.closePath();
+                    ctx.stroke();
+                    // Annotations
+                    ctx.font = '10px "Space Mono", monospace';
+                    ctx.fillStyle = '#ff4d00';
+                    ctx.fillText('PARAMETRIC', cx - 25, cy + 5);
+                    ctx.fillStyle = 'rgba(255, 140, 0, 0.7)';
+                    ctx.fillText('WINGLET', cx - 62, cy - 90);
+                    ctx.fillText('6° SWEEP', cx - 70, cy - 55);
+                    ctx.fillText('KFm-2', cx - 60, cy - 42);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.fillText('TOP VIEW', 10, 20);
+                    // Dimension lines
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - 100, cy + 110);
+                    ctx.lineTo(cx + 100, cy + 110);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                    ctx.fillText('24″', cx - 8, cy + 125);
+                }
+            }
+        ];
+
+        let currentIter = 0;
+
+        function drawIteration(index) {
+            const dpr = window.devicePixelRatio || 1;
+            iterCanvas.width = iterCanvas.clientWidth * dpr;
+            iterCanvas.height = iterCanvas.clientHeight * dpr;
+            ictx.scale(dpr, dpr);
+            const w = iterCanvas.clientWidth;
+            const h = iterCanvas.clientHeight;
+            ictx.clearRect(0, 0, w, h);
+
+            // Grid
+            ictx.strokeStyle = 'rgba(255, 77, 0, 0.04)';
+            ictx.lineWidth = 1;
+            for (let x = 0; x < w; x += 25) {
+                ictx.beginPath(); ictx.moveTo(x, 0); ictx.lineTo(x, h); ictx.stroke();
+            }
+            for (let y = 0; y < h; y += 25) {
+                ictx.beginPath(); ictx.moveTo(0, y); ictx.lineTo(w, y); ictx.stroke();
+            }
+
+            iterations[index].draw(ictx, w, h);
+
+            // Update specs
+            const iter = iterations[index];
+            let html = '';
+            iter.specs.forEach(s => {
+                const changeHtml = s.change
+                    ? `<span class="iter-change ${s.change}">${s.change === 'improved' ? '↑' : '★'}</span>`
+                    : '';
+                html += `<div class="iter-spec-row">
+          <span class="iter-spec-label">${s.label}</span>
+          <span class="iter-spec-value">${s.value}${changeHtml}</span>
+        </div>`;
+            });
+            html += `<div class="iter-desc">${iter.desc}</div>`;
+            specsEl.innerHTML = html;
+        }
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                currentIter = parseInt(tab.dataset.iter) - 1;
+                drawIteration(currentIter);
+            });
+        });
+
+        // Initial
+        setTimeout(() => drawIteration(0), 200);
+        window.addEventListener('resize', () => drawIteration(currentIter));
     }
 
-    Object.entries(graph).forEach(([key, node]) => {
-      const p = point(node);
-      const isActive = key === room;
-      const isVisited = path.includes(key);
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, isActive ? 17 : 13, 0, Math.PI * 2);
-      ctx.fillStyle = isActive
-        ? 'rgba(255, 77, 0, 0.92)'
-        : isVisited ? 'rgba(135, 211, 124, 0.72)' : 'rgba(13, 13, 12, 0.96)';
-      ctx.fill();
-      ctx.strokeStyle = isActive ? 'rgba(255, 205, 150, 0.9)' : 'rgba(243, 239, 231, 0.28)';
-      ctx.lineWidth = 2;
-      ctx.stroke();
+    // ============================================================
+    //  3. AERODYNAMIC CALCULATOR
+    // ============================================================
+    const calcInputs = ['calc-wing-area', 'calc-weight', 'calc-density', 'calc-wingspan', 'calc-fuse-vol'];
+    const calcEls = {};
+    calcInputs.forEach(id => { calcEls[id] = document.getElementById(id); });
 
-      ctx.fillStyle = isActive ? '#f3efe7' : 'rgba(243, 239, 231, 0.8)';
-      ctx.font = '12px "Space Mono", monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(node.label, p.x, p.y + 34);
-    });
-  };
+    function updateCalc() {
+        const wingArea = parseFloat(calcEls['calc-wing-area']?.value) || 108;
+        const weight = parseFloat(calcEls['calc-weight']?.value) || 8.64;
+        const density = parseFloat(calcEls['calc-density']?.value) || 1.55;
+        const wingspan = parseFloat(calcEls['calc-wingspan']?.value) || 18;
+        const fuseVol = parseFloat(calcEls['calc-fuse-vol']?.value) || 377;
 
-  const render = () => {
-    const node = graph[room];
-    current.textContent = node.label;
-    moves.textContent = String(moveCount);
-    buttons.forEach((button) => {
-      const available = Boolean(node.exits[button.dataset.move]);
-      button.classList.toggle('is-unavailable', !available);
-      button.setAttribute('aria-label', available ? `${button.textContent} exit` : `${button.textContent} null pointer`);
-    });
-    draw();
-  };
+        // Wing loading: oz/ft²
+        const wingAreaFt2 = wingArea / 144;
+        const wingLoading = weight / wingAreaFt2;
 
-  buttons.forEach((button) => {
-    button.addEventListener('click', () => {
-      const direction = button.dataset.move;
-      const target = graph[room].exits[direction];
-      if (!target) {
-        append(`> ${directionLabels[direction]} == nullptr`);
-        return;
-      }
-      room = target;
-      moveCount += 1;
-      path.push(room);
-      if (path.length > 12) path.shift();
-      append(`> loc = loc->${directionLabels[direction]} // ${graph[room].label}`);
-      render();
-    });
-  });
+        // Aspect ratio
+        const aspectRatio = (wingspan * wingspan) / wingArea;
 
-  window.addEventListener('resize', draw);
-  window.addEventListener('project9-lab-change', (event) => {
-    if (event.detail?.key === 'rooms') requestAnimationFrame(draw);
-  });
-  append('available: north east south west');
-  render();
-}
+        // Fuselage weight from density and volume
+        const fuseVolFt3 = fuseVol / 1728;
+        const fuseWeightLbs = fuseVolFt3 * density;
+        const fuseWeightOz = fuseWeightLbs * 16;
 
-function initCalculatorLab() {
-  const total = document.getElementById('calc-total');
-  const input = document.getElementById('calc-input');
-  const operation = document.getElementById('calc-operation');
-  const run = document.getElementById('calc-run');
-  const reset = document.getElementById('calc-reset');
-  const log = document.getElementById('calc-log');
-  const canvas = document.getElementById('calc-spark');
-  if (!total || !input || !operation || !run || !reset || !log || !canvas) return;
+        // Stall speed estimate (simplified): V_stall ≈ sqrt(2W / (ρ * S * Cl_max))
+        // Using simplified empirical: V ≈ 4 * sqrt(wing_loading_oz_per_ft2)
+        const stallSpeed = 4 * Math.sqrt(wingLoading);
 
-  let value = 0;
-  let history = [0];
-  const lines = [
-    'std::map<string, function<void(float)>> operations;',
-    'num = 0.00'
-  ];
+        // Update DOM
+        const set = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        };
 
-  const operations = {
-    add: (n) => { value += n; },
-    sub: (n) => { value -= n; },
-    mult: (n) => { value *= n; },
-    div: (n) => {
-      if (n === 0) throw new Error('division by zero');
-      value /= n;
-    }
-  };
+        set('res-wing-loading', wingLoading.toFixed(2) + ' oz/ft²');
+        set('res-aspect-ratio', aspectRatio.toFixed(2));
+        set('res-fuse-weight', fuseWeightOz.toFixed(2) + ' oz');
+        set('res-stall-speed', stallSpeed.toFixed(1) + ' ft/s');
 
-  const draw = () => {
-    if (document.getElementById('panel-calculator')?.hidden) return;
-    const rect = canvas.getBoundingClientRect();
-    const dpr = window.devicePixelRatio || 1;
-    const width = Math.max(260, Math.floor(rect.width || 520));
-    const height = Math.max(140, Math.floor(rect.height || 180));
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    const ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, width, height);
-
-    ctx.strokeStyle = 'rgba(243, 239, 231, 0.08)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x <= width; x += 36) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
-      ctx.stroke();
+        // Verdict
+        const verdict = document.getElementById('calc-verdict');
+        if (verdict) {
+            const feasible = wingLoading < 20 && stallSpeed < 40;
+            verdict.className = 'calc-verdict ' + (feasible ? 'good' : 'bad');
+            verdict.querySelector('.verdict-icon').textContent = feasible ? '✓' : '✗';
+            verdict.querySelector('.verdict-text').textContent = feasible ? 'FLIGHT FEASIBLE' : 'FLIGHT UNLIKELY';
+        }
     }
 
-    const maxAbs = Math.max(10, ...history.map((item) => Math.abs(item)));
-    const zero = height / 2;
-    ctx.strokeStyle = 'rgba(242, 193, 78, 0.28)';
-    ctx.beginPath();
-    ctx.moveTo(0, zero);
-    ctx.lineTo(width, zero);
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(135, 211, 124, 0.88)';
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    history.forEach((item, index) => {
-      const x = history.length === 1 ? width / 2 : (index / (history.length - 1)) * width;
-      const y = zero - (item / maxAbs) * (height * 0.38);
-      if (index === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    calcInputs.forEach(id => {
+        const el = calcEls[id];
+        if (el) el.addEventListener('input', updateCalc);
     });
-    ctx.stroke();
-  };
 
-  const render = () => {
-    total.textContent = value.toFixed(2);
-    log.textContent = lines.slice(-8).join('\n');
-    log.scrollTop = log.scrollHeight;
-    draw();
-  };
+    // Initial calc
+    updateCalc();
 
-  run.addEventListener('click', () => {
-    const op = operation.value;
-    const n = Number(input.value);
-    if (!Number.isFinite(n)) return;
-    try {
-      operations[op](n);
-      history.push(value);
-      if (history.length > 28) history.shift();
-      lines.push(`operations["${op}"](${n}) -> ${value.toFixed(2)}`);
-    } catch (error) {
-      lines.push(`operations["${op}"](${n}) -> ${error.message}`);
-    }
-    render();
-  });
-
-  reset.addEventListener('click', () => {
-    value = 0;
-    history = [0];
-    lines.length = 0;
-    lines.push('num = 0.00');
-    render();
-  });
-
-  window.addEventListener('resize', draw);
-  window.addEventListener('project9-lab-change', (event) => {
-    if (event.detail?.key === 'calculator') requestAnimationFrame(draw);
-  });
-  render();
-}
-
-function initEncoderLab() {
-  const plain = document.getElementById('plain-text');
-  const encoded = document.getElementById('encoded-text');
-  const encode = document.getElementById('encode-text');
-  const decode = document.getElementById('decode-text');
-  const blocksPreview = document.getElementById('encoded-blocks');
-  if (!plain || !encoded || !encode || !decode || !blocksPreview) return;
-
-  const key = 333959070;
-  const pad = String.fromCharCode(31);
-
-  const toAscii = (text) => [...text].map((char) => {
-    const code = char.charCodeAt(0);
-    return code < 128 ? char : '?';
-  }).join('');
-
-  const pack = (text) => {
-    let safe = toAscii(text);
-    while (safe.length % 4 !== 0) safe += pad;
-    const blocks = [];
-    for (let i = 0; i < safe.length; i += 4) {
-      let value = 0;
-      for (let j = 0; j < 4; j += 1) {
-        value = value * 128 + safe.charCodeAt(i + j);
-      }
-      blocks.push(key - value);
-    }
-    return blocks.reverse();
-  };
-
-  const unpack = (blocks) => blocks.slice().reverse().map((block) => {
-    let value = key - block;
-    const chars = new Array(4);
-    for (let i = 3; i >= 0; i -= 1) {
-      chars[i] = String.fromCharCode(value % 128);
-      value = Math.floor(value / 128);
-    }
-    return chars.join('');
-  }).join('').replace(/\x1f+$/g, '');
-
-  const parseBlocks = (text) => text
-    .split(/[\s,]+/)
-    .map((item) => Number(item.trim()))
-    .filter((item) => Number.isFinite(item));
-
-  const renderBlocks = (blocks) => {
-    blocksPreview.innerHTML = '';
-    blocks.slice(0, 12).forEach((block) => {
-      const span = document.createElement('span');
-      span.textContent = block.toString(16).toUpperCase();
-      blocksPreview.appendChild(span);
-    });
-    if (blocks.length > 12) {
-      const span = document.createElement('span');
-      span.textContent = `+${blocks.length - 12}`;
-      blocksPreview.appendChild(span);
-    }
-  };
-
-  encode.addEventListener('click', () => {
-    const blocks = pack(plain.value);
-    encoded.value = blocks.join(', ');
-    renderBlocks(blocks);
-  });
-
-  decode.addEventListener('click', () => {
-    const blocks = parseBlocks(encoded.value);
-    if (!blocks.length) return;
-    plain.value = unpack(blocks);
-    renderBlocks(blocks);
-  });
-
-  const initialBlocks = pack(plain.value);
-  encoded.value = initialBlocks.join(', ');
-  renderBlocks(initialBlocks);
-}
-
-function initContactLab() {
-  const nameInput = document.getElementById('contact-name');
-  const tagInput = document.getElementById('contact-tag');
-  const infoInput = document.getElementById('contact-info');
-  const save = document.getElementById('contact-save');
-  const reset = document.getElementById('contact-reset');
-  const list = document.getElementById('contact-list');
-  const file = document.getElementById('contact-file');
-  if (!nameInput || !tagInput || !infoInput || !save || !reset || !list || !file) return;
-
-  const seed = () => ({
-    'Ada Lovelace': {
-      language: 'analytical engine notes',
-      role: 'first programmer'
-    },
-    'Katherine Johnson': {
-      math: 'orbital mechanics',
-      status: 'mission critical'
-    }
-  });
-
-  let contacts = seed();
-
-  const serialize = () => {
-    const rows = ['|'];
-    Object.entries(contacts).forEach(([name, fields]) => {
-      rows.push(`name: ${name}`);
-      Object.entries(fields).forEach(([tag, info]) => {
-        rows.push(`${tag}: ${info}`);
-      });
-      rows.push('|');
-    });
-    return rows.join('\n');
-  };
-
-  const render = () => {
-    list.innerHTML = '';
-    Object.entries(contacts).forEach(([name, fields]) => {
-      const record = document.createElement('div');
-      record.className = 'contact-record';
-      const body = document.createElement('div');
-      const title = document.createElement('strong');
-      title.textContent = name;
-      const detail = document.createElement('span');
-      detail.textContent = Object.entries(fields).map(([tag, info]) => `${tag}: ${info}`).join(' / ');
-      body.append(title, detail);
-
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.textContent = 'DEL';
-      remove.addEventListener('click', () => {
-        delete contacts[name];
-        render();
-      });
-
-      record.append(body, remove);
-      list.appendChild(record);
-    });
-    file.textContent = serialize();
-  };
-
-  save.addEventListener('click', () => {
-    const name = nameInput.value.trim();
-    const tag = tagInput.value.trim() || 'note';
-    const info = infoInput.value.trim();
-    if (!name || !info) return;
-    contacts[name] = contacts[name] || {};
-    contacts[name][tag] = info;
-    render();
-  });
-
-  reset.addEventListener('click', () => {
-    contacts = seed();
-    render();
-  });
-
-  render();
-}
+})();

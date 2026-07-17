@@ -4,14 +4,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="description" content="Wi-Fi Detector - RF Signal Analysis Project">
-  <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PROJECT_02 // WI-FI DETECTOR | Jack Lambert</title>
-  <link rel="icon" type="image/png" href="../MainSite/images/logo.png">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet">
+
+  <!-- AOS CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Shared Styles -->
-  <link rel="stylesheet" href="../shared-styles.css?v=20260701">
-  <link rel="stylesheet" href="Project2.css?v=20260618">
+  <link rel="stylesheet" href="../shared-styles.css">
+  <link rel="stylesheet" href="Project2.css">
 </head>
 
 <body>
@@ -29,29 +39,32 @@
   <div id="scroll-progress"></div>
 
   <!-- Navigation -->
-  <nav class="site-nav hud-nav" aria-label="Project navigation">
-    <a class="hud-brand" href="../index.html#projects">Jack Lambert</a>
+  <nav class="hud-nav">
+    <div class="hud-brand">[ JL ] // PROJ_02</div>
     <ul class="hud-links">
-      <li><a href="../index.html#hero" class="hud-link">Home</a></li>
-      <li><a href="../index.html#about" class="hud-link">About</a></li>
-      <li><a href="../index.html#experience" class="hud-link">Notes</a></li>
-      <li><a href="../index.html#projects" class="hud-link active">Work</a></li>
-      <li><a href="../index.html#achievements" class="hud-link">Data</a></li>
-      <li><a href="../index.html#contact" class="hud-link">Contact</a></li>
+      <li><a href="../index.html#hero" class="hud-link">HOME</a></li>
+      <li><a href="../index.html#about" class="hud-link">SPECS</a></li>
+      <li><a href="../index.html#projects" class="hud-link active">PROJECTS</a></li>
+      <li><a href="../index.html#contact" class="hud-link">RELAY</a></li>
     </ul>
+    <div class="hud-status">
+      <div class="hud-indicator">
+        <span class="label">SCROLL</span>
+        <span class="value" id="hud-scroll">0%</span>
+      </div>
+    </div>
     <div class="hud-toggle">
-      <button class="archive-toggle" id="view-toggle" type="button" aria-label="Toggle archive x-ray mode"></button>
+      <span class="toggle-label">MODE</span>
+      <div class="toggle-switch render" id="view-toggle" title="Toggle Blueprint/Render mode"></div>
+    </div>
+    <div class="hud-coords" id="hud-coords">
+      X:<span class="coord">0</span> Y:<span class="coord">0</span>
     </div>
   </nav>
 
   <!-- Hero Section -->
   <header class="project-hero">
     <div class="container">
-      <p class="section-intro" style="margin-bottom: 1rem;">
-        This archive page was merged into
-        <a class="archive-link" href="../Project1/Project1.html">Theremin&nbsp;+&nbsp;Wi-Fi&nbsp;Detector</a>,
-        which carries the full paired study.
-      </p>
       <div class="outcome-badge" data-aos="fade-up">GTRI Internship Project</div>
       <h1 data-aos="fade-up" data-aos-delay="50">WI-FI DETECTOR</h1>
       <p class="lead" data-aos="fade-up" data-aos-delay="100">
@@ -67,7 +80,7 @@
   </header>
 
   <!-- Project Overview & Specs -->
-  <section class="project-section project-section--tight">
+  <section class="project-section" style="padding-top: 40px;">
     <div class="container project-overview-grid">
       <!-- Left Column -->
       <div class="column left" data-aos="fade-right">
@@ -84,18 +97,19 @@
       <!-- Right Column -->
       <div class="column right" data-aos="fade-left">
         <h2 class="section-header">// TECHNOLOGIES</h2>
-        <div class="tech-stack stack-start">
+        <div class="tech-stack" style="justify-content: flex-start;">
           <span class="tech-tag">Germanium Diodes</span>
           <span class="tech-tag">LT Spice Simulation</span>
           <span class="tech-tag">Signal Processing</span>
           <span class="tech-tag">Antenna Design</span>
         </div>
 
-        <h3 class="feature-heading">// KEY FEATURES</h3>
-        <ul class="feature-list">
-          <li>&gt; Portable &amp; battery powered</li>
-          <li>&gt; Real-time analog feedback</li>
-          <li>&gt; Dual-band detection (2.4/5GHz)</li>
+        <h3 style="color:var(--primary-color); font-family:var(--font-tech); margin-top:20px; margin-bottom:10px;">//
+          KEY FEATURES</h3>
+        <ul style="list-style:none; padding:0; color:var(--text-muted);">
+          <li style="margin-bottom:5px;">> Portable & Battery Powered</li>
+          <li style="margin-bottom:5px;">> Real-time Analog Feedback</li>
+          <li style="margin-bottom:5px;">> Dual Band Detection (2.4/5GHz)</li>
         </ul>
       </div>
     </div>
@@ -136,7 +150,7 @@
   <footer class="project-footer">
     <div class="container">
       <a href="../index.html" class="btn-tech" data-aos="fade-up">← RETURN_TO_SCHEMATICS</a>
-      <p class="project-footer-meta">SYSTEM DESIGN: JACK LAMBERT // 2024</p>
+      <p style="margin-top: var(--spacing-lg);">SYSTEM DESIGN: JACK LAMBERT // 2024</p>
     </div>
   </footer>
 
@@ -146,7 +160,26 @@
   </a>
 
   <!-- Scripts -->
-  <script src="../shared-interactions.js?v=20260701"></script>
+  <script src="https://unpkg.com/@studio-freight/lenis@1.0.29/dist/lenis.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic' });
+
+    window.addEventListener('scroll', () => {
+      const scrollProgress = document.getElementById('scroll-progress');
+      const totalHeight = document.body.scrollHeight - window.innerHeight;
+      const progress = (window.scrollY / totalHeight) * 100;
+      scrollProgress.style.width = `${progress}%`;
+
+      const backToTop = document.querySelector('.back-to-top');
+      if (window.scrollY > 300) {
+        backToTop.classList.add('show');
+      } else {
+        backToTop.classList.remove('show');
+      }
+    });
+  </script>
+  <script src="../shared-interactions.js"></script>
 </body>
 
 </html>

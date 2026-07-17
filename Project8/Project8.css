@@ -508,28 +508,6 @@ pre.code {
 }
 
 @media (max-width: 720px) {
-  .two-col {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .column,
-  .project-writeup,
-  .key-features,
-  .technical-specs,
-  .tech-panel {
-    min-width: 0;
-    width: auto;
-  }
-
-  pre,
-  code {
-    max-width: 100%;
-  }
-
-  pre {
-    overflow-x: auto;
-  }
-
   .project-hero {
     padding-top: 96px;
     padding-bottom: 72px;
@@ -762,19 +740,4 @@ pre.code {
   position: absolute;
   left: 0;
   color: var(--accent-color);
-}
-
-@media (max-width: 720px) {
-  .two-col {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .column,
-  .project-writeup,
-  .key-features,
-  .technical-specs,
-  .tech-panel {
-    min-width: 0;
-    width: auto;
-  }
 }

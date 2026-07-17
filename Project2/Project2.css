@@ -36,6 +36,17 @@ body {
   cursor: none;
 }
 
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 4px;
+  background: var(--primary-color);
+  width: 0%;
+  z-index: 10000;
+  transition: width 0.25s ease;
+}
+
 /* =====================================================
      Hero Section
 ===================================================== */

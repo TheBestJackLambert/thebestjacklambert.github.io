@@ -4,223 +4,202 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Planar 2-DOF arm using analytical inverse kinematics on a VEX microcontroller (RobotC).">
+  <meta name="description"
+    content="Planar 2-DOF arm using analytical inverse kinematics on a VEX microcontroller (RobotC).">
   <title>PROJECT_08 // ROBOT ARM | Jack Lambert</title>
-  <link rel="icon" type="image/png" href="../MainSite/images/logo.png">
 
-  <link rel="stylesheet" href="../shared-styles.css?v=20260701">
-  <link rel="stylesheet" href="Project8.css?v=20260618b">
-  <link rel="stylesheet" href="../project-polish.css?v=20260701">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
+    rel="stylesheet">
+
+  <!-- AOS CSS -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
+
+  <!-- Shared Styles -->
+  <link rel="stylesheet" href="../shared-styles.css">
+  <link rel="stylesheet" href="Project8.css">
+
+  <!-- Local Styles moved to Project8.css -->
 </head>
 
-<body class="system-project">
-  <div id="scroll-progress"></div>
-  <div class="blueprint-overlay" aria-hidden="true"></div>
+<body>
 
-  <nav class="site-nav hud-nav" aria-label="Project navigation">
-    <a class="hud-brand" href="../index.html#projects">Jack Lambert</a>
+  <!-- Loading Screen Removed -->
+
+  <!-- Floating Orbs -->
+  <div class="floating-orb orb-1"></div>
+  <div class="floating-orb orb-2"></div>
+  <div class="floating-orb orb-3"></div>
+
+
+  <!-- Blueprint Background -->
+  <div class="blueprint-overlay"></div>
+  <div class="scanline"></div>
+
+  <!-- Scroll Progress Bar -->
+  <div id="scroll-progress"></div>
+
+  <!-- Navigation -->
+  <nav class="hud-nav">
+    <div class="hud-brand">[ JL ] // PROJ_08</div>
     <ul class="hud-links">
-      <li><a href="../index.html#hero" class="hud-link">Home</a></li>
-      <li><a href="../index.html#about" class="hud-link">About</a></li>
-      <li><a href="../index.html#experience" class="hud-link">Notes</a></li>
-      <li><a href="../index.html#projects" class="hud-link active">Work</a></li>
-      <li><a href="../index.html#achievements" class="hud-link">Data</a></li>
-      <li><a href="../index.html#contact" class="hud-link">Contact</a></li>
+      <li><a href="../index.html#hero" class="hud-link">HOME</a></li>
+      <li><a href="../index.html#about" class="hud-link">SPECS</a></li>
+      <li><a href="../index.html#projects" class="hud-link active">PROJECTS</a></li>
+      <li><a href="../index.html#contact" class="hud-link">RELAY</a></li>
     </ul>
+    <div class="hud-status">
+      <div class="hud-indicator">
+        <span class="label">SCROLL</span>
+        <span class="value" id="hud-scroll">0%</span>
+      </div>
+    </div>
     <div class="hud-toggle">
-      <button class="archive-toggle" id="view-toggle" type="button" aria-label="Toggle archive x-ray mode"></button>
+      <span class="toggle-label">MODE</span>
+      <div class="toggle-switch render" id="view-toggle" title="Toggle Blueprint/Render mode"></div>
+    </div>
+    <div class="hud-coords" id="hud-coords">
+      X:<span class="coord">0</span> Y:<span class="coord">0</span>
     </div>
   </nav>
 
-  <header class="project-hero system-hero">
-    <div class="container system-hero-grid">
-      <div>
-        <span class="system-kicker">VEX V5 / analytical IK / physical calibration</span>
-        <h1>Geometry Meets Plastic</h1>
-        <p class="system-lead">
-          A planar 2-DOF VEX arm using analytical inverse kinematics and servo calibration. The project tests what
-          survives when clean equations meet gears, chains, and physical limits.
-        </p>
-        <div class="tech-stack">
-          <span class="authority-tag">VEX V5</span>
-          <span class="tech-tag">Robotics</span>
-          <span class="tech-tag">Kinematics</span>
-          <span class="tech-tag">Python</span>
-          <span class="tech-tag">RobotC</span>
-        </div>
-      </div>
-
-      <div class="system-instrument" aria-label="Ideal and physical arm comparison">
-        <canvas id="ideal-arm-canvas" class="instrument-canvas"></canvas>
-        <div class="instrument-caption">
-          <span id="arm-comparison-readout">Reachability waiting</span>
-          <span>Ideal solver vs servo limits</span>
-        </div>
+  <!-- Project Hero -->
+  <header class="project-hero">
+    <div class="container">
+      <div class="outcome-badge" data-aos="fade-up">Analytical Kinematics Implementation</div>
+      <h1 data-aos="fade-up" data-aos-delay="50">2-DOF ROBOT ARM</h1>
+      <p class="lead" data-aos="fade-up" data-aos-delay="100">
+        Analytical Inverse Kinematics driven VEX arm with servo calibration. Built to test workspace theories.
+      </p>
+      <div class="tech-stack" data-aos="fade-up" data-aos-delay="150">
+        <span class="authority-tag">VEX V5</span>
+        <span class="tech-tag">ROBOTICS</span>
+        <span class="tech-tag">KINEMATICS</span>
+        <span class="tech-tag">PYTHON</span>
       </div>
     </div>
   </header>
 
-  <main>
-    <section class="system-section">
-      <div class="container">
-        <div class="metric-strip" aria-label="Robot arm outcomes">
-          <div class="metric-cell">
-            <span class="metric-value">2-DOF</span>
-            <span class="metric-label">Planar control</span>
-          </div>
-          <div class="metric-cell">
-            <span class="metric-value">Analytical</span>
-            <span class="metric-label">IK solver</span>
-          </div>
-          <div class="metric-cell">
-            <span class="metric-value">Real-time</span>
-            <span class="metric-label">Trajectory calc</span>
-          </div>
-          <div class="metric-cell">
-            <span class="metric-value">V5</span>
-            <span class="metric-label">VEX platform</span>
-          </div>
+  <!-- Project Outcomes - Quantified Impact -->
+  <section class="project-section" style="padding-top: 40px;">
+    <div class="container">
+      <div class="project-outcome" data-aos="fade-up">
+        <div class="project-outcome-item">
+          <div class="project-outcome-value">2-DOF</div>
+          <div class="project-outcome-label">Planar Control</div>
+        </div>
+        <div class="project-outcome-item">
+          <div class="project-outcome-value">Analytical</div>
+          <div class="project-outcome-label">IK Solver</div>
+        </div>
+        <div class="project-outcome-item">
+          <div class="project-outcome-value">Real-time</div>
+          <div class="project-outcome-label">Trajectory Calc</div>
+        </div>
+        <div class="project-outcome-item">
+          <div class="project-outcome-value">v5</div>
+          <div class="project-outcome-label">VEX Platform</div>
         </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="system-section">
-      <div class="container">
-        <div class="system-section-head">
-          <div>
-            <span class="section-kicker">Calibration Surface</span>
-            <h2>Equations are clean. Machines are not.</h2>
-          </div>
-          <p>
-            The controls below expose the translation layer: a reachable mathematical target can still become clipped
-            once servo ranges and mechanism limits enter the system.
-          </p>
+  <!-- Gallery Section -->
+  <section class="project-section">
+    <div class="container">
+      <h2 class="section-header" data-aos="fade-right">// GALLERY</h2>
+      <div class="gallery-grid">
+        <div class="gallery-item" data-aos="fade-up" data-aos-delay="0">
+          <img src="IMG_3094.jpeg" alt="Back view of robot arm" loading="lazy">
         </div>
+        <div class="gallery-item" data-aos="fade-up" data-aos-delay="100">
+          <img src="IMG_3095.jpeg" alt="Top view of robot arm" loading="lazy">
+        </div>
+        <div class="gallery-item" data-aos="fade-up" data-aos-delay="200">
+          <img src="IMG_3096.jpeg" alt="Side view of robot arm" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="section-grid">
-          <div class="constraint-panel">
-            <h3>Target And Servo Limit</h3>
-            <div class="meter-stack">
-              <label class="meter">
-                <div class="meter-head"><span>Target X</span><strong id="target-x-label">1.0</strong></div>
-                <input id="arm-target-x" class="styled-slider" type="range" min="-1.8" max="1.8" step="0.1" value="1.0"
-                  oninput="document.getElementById('target-x-label').textContent = Number(this.value).toFixed(1)">
-              </label>
-              <label class="meter">
-                <div class="meter-head"><span>Target Y</span><strong id="target-y-label">1.0</strong></div>
-                <input id="arm-target-y" class="styled-slider" type="range" min="0" max="1.9" step="0.1" value="1.0"
-                  oninput="document.getElementById('target-y-label').textContent = Number(this.value).toFixed(1)">
-              </label>
-              <label class="meter">
-                <div class="meter-head"><span>Servo limit</span><strong id="servo-limit-label">120°</strong></div>
-                <input id="arm-servo-limit" class="styled-slider" type="range" min="45" max="150" step="5" value="120"
-                  oninput="document.getElementById('servo-limit-label').textContent = this.value + '°'">
-              </label>
+  <!-- Quick Facts -->
+  <section class="project-section">
+    <div class="container">
+      <h2 class="section-header" data-aos="fade-right">// QUICK_FACTS</h2>
+      <dl class="stats-list">
+        <div class="stat-item" data-aos="fade-up">
+          <dt>DEGREES OF FREEDOM</dt>
+          <dd>2 (planar)</dd>
+        </div>
+        <div class="stat-item" data-aos="fade-up" data-aos-delay="50">
+          <dt>LINK LENGTHS</dt>
+          <dd>L₁ = L₂ = 1 (normalized)</dd>
+        </div>
+        <div class="stat-item" data-aos="fade-up" data-aos-delay="100">
+          <dt>ACTUATION</dt>
+          <dd>Two VEX servos</dd>
+        </div>
+        <div class="stat-item" data-aos="fade-up" data-aos-delay="150">
+          <dt>CONTROLLER</dt>
+          <dd>VEX (RobotC)</dd>
+        </div>
+        <div class="stat-item" data-aos="fade-up" data-aos-delay="200">
+          <dt>WORKSPACE</dt>
+          <dd>≤ 2 link lengths from origin</dd>
+        </div>
+        <div class="stat-item" data-aos="fade-up" data-aos-delay="250">
+          <dt>HARDWARE</dt>
+          <dd>VEX servos, gear + chain drive</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- Narrative & Code -->
+  <section class="project-section">
+    <div class="container">
+      <div class="two-col">
+        <!-- Left Column -->
+        <div class="column left" data-aos="fade-right">
+          <div class="project-writeup">
+            <h3>// GOAL</h3>
+            <p>Create a robot arm with 2 degrees of freedom that can reliably reach any coordinate within two
+              popsicle-stick lengths of the base.</p>
+
+            <div class="technical-specs" style="margin-top: 30px;">
+              <h3>// APPROACH</h3>
+              <p>A horizontal two-link arm uses gear and chain to drive the elbow and a standard servo on the shoulder.
+                I modeled the links with equal length (<code>L₁ = L₂ = 1</code>) so the analytical IK routine stays
+                compact, then ported that solver into RobotC.</p>
+
+              <ul>
+                <li>Originally planned upper servo at second stick, switched to chain and gear for stability</li>
+                <li>Changed from numerical to analytical approach after seeing RobotC runtime</li>
+              </ul>
             </div>
-          </div>
 
-          <div class="system-panel">
-            <h3>Goal</h3>
-            <p>
-              Create a robot arm with 2 degrees of freedom that can reliably reach any coordinate within two
-              popsicle-stick lengths of the base.
-            </p>
-            <p>
-              The mathematical solver uses equal link lengths, while the physical arm uses VEX servos, gear and chain
-              drive, and RobotC command limits.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
+            <div class="technical-specs" style="margin-top: 30px;">
+              <h3>// KINEMATICS</h3>
 
-    <section class="system-section">
-      <div class="container">
-        <div class="system-section-head">
-          <div>
-            <span class="section-kicker">Physical Evidence</span>
-            <h2>The mechanism in the open.</h2>
-          </div>
-          <p>
-            The gallery stays close to the design question: where are the joints, what transmits motion, and where do
-            the clean assumptions meet the build?
-          </p>
-        </div>
-
-        <div class="evidence-grid">
-          <figure class="evidence-card">
-            <img class="artifact-image" src="IMG_3094.jpeg" alt="Back view of robot arm" loading="lazy">
-            <figcaption>Back view of the robot arm</figcaption>
-          </figure>
-          <figure class="evidence-card">
-            <img class="artifact-image" src="IMG_3095.jpeg" alt="Top view of robot arm" loading="lazy">
-            <figcaption>Top view of the mechanism</figcaption>
-          </figure>
-          <figure class="evidence-card">
-            <img class="artifact-image" src="IMG_3096.jpeg" alt="Side view of robot arm" loading="lazy">
-            <figcaption>Side view of the physical arm</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="system-section">
-      <div class="container">
-        <div class="section-grid">
-          <article class="system-panel">
-            <h3>Quick Facts</h3>
-            <dl class="stats-list">
-              <div class="stat-item"><dt>Degrees of freedom</dt><dd>2 (planar)</dd></div>
-              <div class="stat-item"><dt>Link lengths</dt><dd>L1 = L2 = 1 (normalized)</dd></div>
-              <div class="stat-item"><dt>Actuation</dt><dd>Two VEX servos</dd></div>
-              <div class="stat-item"><dt>Controller</dt><dd>VEX (RobotC)</dd></div>
-              <div class="stat-item"><dt>Workspace</dt><dd>Less than or equal to 2 link lengths from origin</dd></div>
-              <div class="stat-item"><dt>Hardware</dt><dd>VEX servos, gear + chain drive</dd></div>
-            </dl>
-          </article>
-
-          <article class="system-panel">
-            <h3>Approach</h3>
-            <p>
-              A horizontal two-link arm uses gear and chain to drive the elbow and a standard servo on the shoulder.
-              I modeled the links with equal length (<code>L1 = L2 = 1</code>) so the analytical IK routine stays
-              compact, then ported that solver into RobotC.
-            </p>
-            <ul class="callout-list">
-              <li>Originally planned upper servo at second stick, then switched to chain and gear for stability.</li>
-              <li>Changed from numerical to analytical approach after seeing RobotC runtime.</li>
-            </ul>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section class="system-section">
-      <div class="container">
-        <div class="system-section-head">
-          <div>
-            <span class="section-kicker">Kinematics And Code</span>
-            <h2>The translation layer.</h2>
-          </div>
-          <p>
-            The source code remains visible because the page is about the conversion from target coordinate to servo command.
-          </p>
-        </div>
-
-        <div class="section-grid">
-          <article class="system-panel">
-            <h3>Forward Kinematics</h3>
-            <pre class="equation-block"><code>q1 = angle 1,  q2 = angle 2
+              <h4>// FORWARD_KINEMATICS</h4>
+              <pre class="equation-block"><code>q1 = angle 1,  q2 = angle 2
 x  = cos(q1) + cos(q1 + q2)
 y  = sin(q1) + sin(q1 + q2)</code></pre>
 
-            <h3>Inverse Kinematics</h3>
-            <pre class="equation-block"><code>r  = x^2 + y^2
+              <h4>// INVERSE_KINEMATICS</h4>
+              <pre class="equation-block"><code>r  = x² + y²
 q1 = acos(r/2 - 1)</code></pre>
-          </article>
+            </div>
+          </div>
+        </div>
 
-          <article class="system-panel">
-            <h3>Source Code</h3>
+        <!-- Right Column -->
+        <div class="column right" data-aos="fade-left">
+          <div class="key-features tech-panel">
+            <h3>// SOURCE_CODE</h3>
             <pre class="source-code"><code><span class="comment">// IK Controller for 2-DOF Arm</span>
 <span class="keyword">#pragma</span> config (Motor, port2, shoulder)
 <span class="keyword">#pragma</span> config (Motor, port3, elbow)
@@ -252,25 +231,45 @@ q1 = acos(r/2 - 1)</code></pre>
   motor[elbow] = toCmd(elbo(k,l)*gorp);
   <span class="keyword">while</span>(<span class="keyword">true</span>) wait1Msec(<span class="number">20</span>);
 }</code></pre>
-          </article>
+          </div>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
+  <!-- Footer -->
   <footer class="project-footer">
     <div class="container">
-      <a href="../index.html#projects" class="btn-tech">Back to work</a>
-      <a href="../Project10/Project10.html" class="btn-tech">Next: DSP Engine</a>
-      <p class="project-footer-meta">Jack Lambert / Engineering Archive / <span id="current-year">2026</span></p>
+      <a href="../index.html" class="btn-tech" data-aos="fade-up">← RETURN_TO_SCHEMATICS</a>
+      <p style="margin-top: var(--spacing-lg);">SYSTEM DESIGN: JACK LAMBERT // 2024</p>
     </div>
   </footer>
 
+  <!-- Back to Top Button -->
   <a href="#" class="back-to-top" aria-label="Back to Top">
     <span class="arrow"></span>
   </a>
 
-  <script src="../shared-interactions.js?v=20260701"></script>
+  <!-- Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
+  <script>
+    AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic' });
+
+    window.addEventListener('scroll', () => {
+      const scrollProgress = document.getElementById('scroll-progress');
+      const totalHeight = document.body.scrollHeight - window.innerHeight;
+      const progress = (window.scrollY / totalHeight) * 100;
+      scrollProgress.style.width = `${progress}%`;
+
+      const backToTop = document.querySelector('.back-to-top');
+      if (window.scrollY > 300) {
+        backToTop.classList.add('show');
+      } else {
+        backToTop.classList.remove('show');
+      }
+    });
+  </script>
+  <script src="../shared-interactions.js"></script>
 </body>
 
 </html>
