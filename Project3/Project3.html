@@ -1,258 +1,374 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8">
-  <meta name="description" content="High Altitude Signal Detector - NASA Mini Payload Competition 1st Place">
-  <meta name="author" content="Jack Lambert">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PROJECT_03 // NASA PAYLOAD | Jack Lambert</title>
+  <title>High-altitude signal payload — Jack Lambert</title>
+  <meta name="description" content="First place in Georgia in the Georgia Tech / NASA Mini Payload challenge: a 0.75 lb payload sampling at 1 MHz to map GPS and Wi-Fi interference at altitude.">
+  <meta name="author" content="Jack Lambert">
+  <link rel="canonical" href="https://thebestjacklambert.github.io/Project3/Project3.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="High-altitude signal payload — Jack Lambert">
+  <meta property="og:description" content="First place in Georgia in the Georgia Tech / NASA Mini Payload challenge: a 0.75 lb payload sampling at 1 MHz to map GPS and Wi-Fi interference at altitude.">
+  <meta property="og:url" content="https://thebestjacklambert.github.io/Project3/Project3.html">
+  <meta property="og:image" content="https://thebestjacklambert.github.io/MainSite/images/payload.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="High-altitude signal payload — Jack Lambert">
+  <meta name="twitter:description" content="First place in Georgia in the Georgia Tech / NASA Mini Payload challenge: a 0.75 lb payload sampling at 1 MHz to map GPS and Wi-Fi interference at altitude.">
+  <meta name="twitter:image" content="https://thebestjacklambert.github.io/MainSite/images/payload.png">
+  <meta name="theme-color" content="#0e0d0c">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 
-  <!-- Google Fonts -->
+  <!-- Resolve theme before first paint so there is no flash of the wrong ground. -->
+  <script>
+    (function () {
+      var d = document.documentElement, t = null;
+      try { t = localStorage.getItem('jl-theme'); } catch (e) { }
+      d.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+      d.setAttribute('data-js', '');
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
-    rel="stylesheet">
-
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-
-  <!-- AOS CSS -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
-
-  <!-- Model Viewer -->
-  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
-
-  <!-- Shared Styles -->
-  <link rel="stylesheet" href="../shared-styles.css">
-
-  <!-- Project Specific Styles -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="Project3.css">
+  <!-- model.glb is packed with gltfpack -cc, so it needs the meshopt decoder.
+       model-viewer ships the decoder but only enables it once this location is
+       set, and it is left unset by default. -->
+  <script type="module">
+    import { ModelViewerElement } from '../assets/model-viewer.min.js';
+    ModelViewerElement.meshoptDecoderLocation = '../assets/meshopt_decoder.js';
+  </script>
 </head>
 
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Floating Orbs -->
-  <div class="floating-orb orb-1"></div>
-  <div class="floating-orb orb-2"></div>
-  <div class="floating-orb orb-3"></div>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="../index.html">
+        <span class="brand__mark" aria-hidden="true">JL</span>
+        <span>Jack Lambert</span>
+        <span class="brand__sub">/ Payload</span>
+      </a>
 
-  <!-- Blueprint Background -->
-  <div class="blueprint-overlay"></div>
-  <div class="scanline"></div>
+      <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
+        aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 7h18M3 12h18M3 17h18" />
+        </svg>
+      </button>
 
-  <!-- Scroll Progress Bar -->
-  <div id="scroll-progress"></div>
-
-  <!-- Navigation -->
-  <nav class="hud-nav">
-    <div class="hud-brand">[ JL ] // PROJ_03</div>
-    <ul class="hud-links">
-      <li><a href="../index.html#hero" class="hud-link">HOME</a></li>
-      <li><a href="../index.html#about" class="hud-link">SPECS</a></li>
-      <li><a href="../index.html#projects" class="hud-link active">PROJECTS</a></li>
-      <li><a href="../index.html#contact" class="hud-link">RELAY</a></li>
-    </ul>
-    <div class="hud-status">
-      <div class="hud-indicator">
-        <span class="label">SCROLL</span>
-        <span class="value" id="hud-scroll">0%</span>
-      </div>
-    </div>
-    <div class="hud-toggle">
-      <span class="toggle-label">MODE</span>
-      <div class="toggle-switch render" id="view-toggle" title="Toggle Blueprint/Render mode"></div>
-    </div>
-    <div class="hud-coords" id="hud-coords">
-      X:<span class="coord">0</span> Y:<span class="coord">0</span>
-    </div>
-  </nav>
-
-  <!-- Project Hero -->
-  <header class="project-hero">
-    <div class="container">
-      <div class="outcome-badge" data-aos="fade-up">1st Place — Georgia State Winner</div>
-      <h1 data-aos="fade-up" data-aos-delay="50">HIGH ALTITUDE SIGNAL DETECTOR</h1>
-      <p class="lead" data-aos="fade-up" data-aos-delay="100">
-        GPS Signal Analysis and Interference Detection Payload.
-      </p>
-      <div class="tech-stack" data-aos="fade-up" data-aos-delay="150">
-        <span class="authority-tag">NASA</span>
-        <span class="authority-tag">GEORGIA TECH</span>
-        <span class="tech-tag">PYTHON</span>
-        <span class="tech-tag">SIGNAL PROCESSING</span>
-      </div>
+      <nav id="nav-links" class="nav__links" aria-label="Sections">
+        <a class="nav__link" href="../index.html#work" aria-current="true">Work</a>
+        <a class="nav__link" href="../index.html#about">About</a>
+        <a class="nav__link" href="../index.html#experience">Experience</a>
+        <a class="nav__link" href="../index.html#contact">Contact</a>
+        <div class="nav__tools">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+            </svg>
+          </button>
+        </div>
+      </nav>
     </div>
   </header>
 
-  <!-- Project Outcomes - Quantified Impact -->
-  <section class="project-section" style="padding-top: 40px;">
-    <div class="container">
-      <div class="project-outcome" data-aos="fade-up">
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">1st</div>
-          <div class="project-outcome-label">State Ranking</div>
-        </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">$100</div>
-          <div class="project-outcome-label">Stipend Awarded</div>
-        </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">1 MHz</div>
-          <div class="project-outcome-label">Sampling Rate</div>
-        </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">5+</div>
-          <div class="project-outcome-label">Hours Battery Life</div>
-        </div>
-      </div>
-    </div>
-  </section>
+  <main id="main">
 
-  <!-- 3D Model Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// 3D_MODEL_DESIGN</h2>
-      <div class="model-viewer-container" data-aos="fade-up">
-        <model-viewer src="model.glb" alt="High Altitude Signal Detector 3D Model" auto-rotate camera-controls
-          exposure="0.95" shadow-intensity="0.7">
-        </model-viewer>
-      </div>
-    </div>
-  </section>
-
-  <!-- Specs & Overview -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header">// MISSION_OVERVIEW</h2>
-      <p style="color: var(--text-muted); font-size: 1.1rem; line-height: 1.6;">
-        This project was developed for the Georgia Tech NASA Mini Payload competition. The objective was to design a
-        self-contained payload capable of detecting GPS signal interference and analyzing frequency spectrums at high
-        altitudes. Our team secured 1st Place in the state competition.
+    <header class="phero page">
+      <p class="phero__crumb">
+        <a href="../index.html#work">Work</a>
+        <span aria-hidden="true">/</span>
+        <span>Aerospace / RF</span>
       </p>
+      <h1>Finding dead zones in the stratosphere</h1>
+      <p class="lead">I was engineering lead on a 10-person team building a self-contained payload that samples at 1&nbsp;MHz and runs an FFT on board to find GPS and Wi-Fi blind spots at altitude. It took first place in the state.</p>
+      <div class="phero__chips chips">
+        <span class="chip chip--accent">1st in state</span>
+        <span class="chip chip--accent">NASA</span>
+        <span class="chip">Georgia Tech</span>
+        <span class="chip">FFT</span>
+        <span class="chip">Python</span>
+        <span class="chip">RF sensing</span>
+      </div>
+      <div class="phero__actions btn-row">
+        <a class="btn btn--quiet" href="GT-NASA-Payload-Challenge-main/README.md" data-code>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Zm0 0v5h5M9 13h6M9 17h4"/></svg>
+          Read the repo notes
+        </a>
+      </div>
+    </header>
 
-      <div class="specs-grid">
-        <!-- Card 1: Criteria -->
-        <div class="spec-card" data-aos="fade-up" data-aos-delay="100">
-          <h3>// CONSTRAINTS & CRITERIA</h3>
-          <ul>
-            <li><i class="fas fa-weight-hanging"></i> Max Weight: 0.75 lb</li>
-            <li><i class="fas fa-ruler-combined"></i> Max Dimentions: 3.7" x 3"</li>
-            <li><i class="fas fa-battery-full"></i> Battery Life: > 5 Hours</li>
-            <li><i class="fas fa-bullseye"></i> COG Tolerance: < 0.3" from center</li>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">01</span>
+          <span class="rail__label">Outcome</span>
+        </div>
+        <div class="section__body">
+          <dl class="metrics reveal">
+            <div>
+              <dt>State ranking</dt>
+              <dd>1st</dd>
+            </div>
+            <div>
+              <dt>Sampling rate</dt>
+              <dd>1<span class="unit">MHz</span></dd>
+            </div>
+            <div>
+              <dt>Mass budget</dt>
+              <dd>0.75<span class="unit">lb max</span></dd>
+            </div>
+            <div>
+              <dt>Battery life</dt>
+              <dd>5+<span class="unit">hours</span></dd>
+            </div>
+          </dl>
+
+          <div class="prose reveal">
+            <h2>What we were asked to build</h2>
+            <p>The Georgia Tech NASA Mini Payload challenge gives you a volume, a mass limit and a
+              centre-of-gravity tolerance, then flies your hardware on a high-altitude balloon. Every
+              design decision trades against those three numbers.</p>
+            <p>We chose to measure something nobody on the team had data for: where GPS starts to
+              become unreliable on the way up, and whether Wi-Fi interference follows the same
+              pattern. Answering that meant capturing raw spectrum rather than parsed positions, so
+              the sample rate is 1&nbsp;MHz and the analysis runs on board. There is nowhere near
+              enough downlink bandwidth to send raw samples to the ground.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">02</span>
+          <span class="rail__label">The payload</span>
+        </div>
+        <div class="section__body">
+          <div class="model model--gated reveal">
+            <model-viewer id="payload-model" src="model.glb" reveal="manual" loading="lazy"
+              alt="Interactive 3D model of the high-altitude signal detector payload"
+              auto-rotate camera-controls touch-action="pan-y" exposure="0.95" shadow-intensity="0.7"></model-viewer>
+            <div class="model__gate" data-model-gate>
+              <p class="model__gate-text">The CAD export is 3.7&nbsp;MB, so it only downloads if you
+                ask for it.</p>
+              <button class="btn" type="button" data-model-load>Load the 3D model</button>
+            </div>
+          </div>
+          <p class="model__hint">Drag to orbit, scroll to zoom.</p>
+
+          <div class="pbody">
+            <div class="prose reveal">
+              <h3>Constraints we designed against</h3>
+              <ul>
+                <li><strong>Mass</strong>, 0.75&nbsp;lb including everything.</li>
+                <li><strong>Envelope</strong>, 3.7&nbsp;&times;&nbsp;3&nbsp;in.</li>
+                <li><strong>Endurance</strong>, more than 5 hours on battery, in the cold.</li>
+                <li><strong>Balance</strong>, centre of gravity within 0.3&nbsp;in of centre. Outside
+                  that the payload spins and the antenna pattern smears.</li>
+              </ul>
+              <p>The mass and centre-of-gravity limits shaped the whole build. The battery is the
+                heaviest single item, so its position sets the centre of gravity, which then sets
+                where everything else has to go. We laid the board out around the battery rather than
+                the other way round.</p>
+            </div>
+
+            <aside class="pbody__aside reveal">
+              <div class="panel">
+                <h3 class="panel__title">Applications</h3>
+                <ul class="prose">
+                  <li>Identifying GPS dead zones along flight corridors</li>
+                  <li>In-flight Wi-Fi coverage planning</li>
+                  <li>Interference and jamming analysis</li>
+                  <li>Reliability data for GPS-dependent navigation</li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">03</span>
+          <span class="rail__label">The capture</span>
+        </div>
+        <div class="section__body">
+          <div class="prose reveal">
+            <h2>What the analysis actually sees</h2>
+            <p>Below is <code>raw_data.txt</code>, fetched from the repository and plotted by this
+              page rather than pasted into it. It is the bench vector rather than flight data:
+              <code>data_store.py</code> builds a 50&nbsp;kHz tone and a 120&nbsp;kHz tone, adds a
+              450&nbsp;kHz interferer and Gaussian noise, and writes 10,000 samples at
+              1&nbsp;MHz. We tested the analysis against it long before there was anything to fly.</p>
+            <p>The left figure is the first 400&nbsp;microseconds of that record. Nothing in it is
+              legible as a frequency. The right figure is the same buffer through a 4096-point
+              FFT, and the three tones lift straight out of the noise floor. The labels on the
+              peaks are read off the transform at draw time, so they are whatever the data says
+              they are.</p>
+            <p>This is the argument for doing the work on board. Ten thousand samples is 200&nbsp;kB
+              and buys 10&nbsp;milliseconds of record. The answer is three frequencies and their
+              amplitudes, which is a few dozen bytes, and a balloon downlink can carry that.</p>
+          </div>
+
+          <div class="capture reveal" data-capture>
+            <figure class="plot">
+              <figcaption class="plot__label">Time domain &mdash; first 400 microseconds</figcaption>
+              <canvas id="cap-time" width="600" height="250"
+                aria-label="Time-domain plot of the first 400 microseconds of raw_data.txt. The trace is a dense composite waveform with no single frequency visible by eye."></canvas>
+            </figure>
+            <figure class="plot">
+              <figcaption class="plot__label">Frequency domain &mdash; |X[k]|</figcaption>
+              <canvas id="cap-freq" width="600" height="250"
+                aria-label="Magnitude spectrum of the same buffer, showing three peaks above the noise floor. The frequencies and amplitudes are listed in the table below."></canvas>
+            </figure>
+          </div>
+          <p class="capture__status" data-capture-status role="status">Loading the capture&hellip;</p>
+
+          <details class="peaks">
+            <summary>The peaks as numbers</summary>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Frequency (kHz)</th>
+                  <th scope="col">Amplitude</th>
+                </tr>
+              </thead>
+              <tbody data-peak-rows></tbody>
+            </table>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">04</span>
+          <span class="rail__label">Code</span>
+        </div>
+        <div class="section__body">
+          <div class="prose reveal">
+            <p>Three files do the work. Acquisition is kept separate from analysis so we could replay
+              a captured buffer on the bench as often as we needed without flying anything.</p>
+          </div>
+
+          <ul class="files reveal">
+            <li>
+              <a class="file" href="GT-NASA-Payload-Challenge-main/data_store.py" data-code>
+                <span class="file__name">data_store.py</span>
+                <span class="file__desc">Acquisition at 1&nbsp;MHz, and synthetic signal generation mixed with noise so the pipeline could be tested before launch.</span>
+                <span class="file__go" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+            <li>
+              <a class="file" href="GT-NASA-Payload-Challenge-main/fft_test.py" data-code>
+                <span class="file__name">fft_test.py</span>
+                <span class="file__desc">The FFT stage. Decomposes a captured buffer into frequency components to locate interference.</span>
+                <span class="file__go" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+            <li>
+              <a class="file" href="GT-NASA-Payload-Challenge-main/raw_data.txt" data-code>
+                <span class="file__name">raw_data.txt</span>
+                <span class="file__desc">A captured buffer from flight simulation, kept for post-flight analysis and for testing changes against.</span>
+                <span class="file__go" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
           </ul>
         </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">05</span>
+          <span class="rail__label">Design review</span>
+        </div>
+        <div class="section__body">
+          <div class="prose reveal">
+            <p>Three slides from the Critical Design Review, which is where the numbers at the top
+              of this page came from. The full deck runs to twenty slides and most of them are
+              schedule and team structure.</p>
+            <p>The block diagram is the whole architecture: an antenna into the software-defined
+              radio, the radio into the Raspberry&nbsp;Pi, and a second rail from four AA cells
+              through a 5&nbsp;V regulator. Only the antenna and the radio had to be chosen for the
+              band. The packaging slide is where the mass budget was settled at 250&nbsp;g without
+              cables, against a 0.75&nbsp;lb limit, with the margin left over for the counterweights
+              that pull the centre of mass back to the middle. The battery table is where the
+              five-hour figure comes from, and it shows why the Raspberry&nbsp;Pi sleeps between
+              captures: at 350&nbsp;mA average it is the largest single draw on the budget.</p>
+          </div>
 
-        <!-- Card 2: Applications -->
-        <div class="spec-card" data-aos="fade-up" data-aos-delay="200">
-          <h3>// REAL_WORLD_APPLICATIONS</h3>
-          <p>
-            The findings from this mission have broad applications in:
-          </p>
-          <ul>
-            <li><i class="fas fa-broadcast-tower"></i> Dead Zone Identification</li>
-            <li><i class="fas fa-wifi"></i> In-flight Wi-Fi Optimization</li>
-            <li><i class="fas fa-shield-alt"></i> Defense Signal Analysis</li>
-            <li><i class="fas fa-satellite"></i> GPS Network Reliability</li>
-          </ul>
+          <div class="gallery">
+            <figure class="reveal">
+              <a class="shot" data-lb href="slides/cdr-block-diagram.png" data-caption="CDR: component interactions">
+                <img src="slides/cdr-block-diagram.png" width="1600" height="900"
+                  alt="Block diagram from the design review. An antenna feeds a software-defined radio, which feeds a Raspberry Pi. Batteries feed a 5 volt regulator, which also feeds the Raspberry Pi." loading="lazy" decoding="async">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Component interactions</figcaption>
+            </figure>
+            <figure class="reveal">
+              <a class="shot" data-lb href="slides/cdr-packaging.png" data-caption="CDR: packaging and mass">
+                <img src="slides/cdr-packaging.png" width="1600" height="900"
+                  alt="Packaging slide from the design review, with a CAD render of the payload stack inside its cylindrical envelope. Estimated weight 250 grams, or 0.55 pounds, without cables." loading="lazy" decoding="async">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Packaging and mass budget</figcaption>
+            </figure>
+            <figure class="reveal">
+              <a class="shot" data-lb href="slides/cdr-battery.png" data-caption="CDR: battery budget">
+                <img src="slides/cdr-battery.png" width="1600" height="900"
+                  alt="Battery budget table from the design review, listing average and peak current for each component. Total average current 1605 milliamps, and 8025 milliamp hours over a five hour run time." loading="lazy" decoding="async">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Battery current budget</figcaption>
+            </figure>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Source Code / Technical Implementation -->
-  <section class="project-section source-code-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// SOURCE_CODE</h2>
-      <div class="specs-grid">
-        <!-- File 1 -->
-        <div class="file-block" data-aos="fade-up">
-          <h4><i class="fab fa-python"></i> data_store.py</h4>
-          <p class="file-desc">
-            Handles high-speed data acquisition at 1 MHz sampling rate. Generates synthetic test signals mixed with
-            noise.
-          </p>
-          <a href="GT-NASA-Payload-Challenge-main/data_store.py" class="btn-tech"
-            style="margin-top:15px; display:inline-flex;">
-            <i class="fas fa-code"></i> VIEW CODE
-          </a>
-        </div>
+    <nav class="pager" aria-label="Project navigation">
+      <a class="pager__link" href="../index.html#work">
+        <span class="eyebrow">&larr; Back</span>
+        <span class="pager__title">All work</span>
+      </a>
+      <a class="pager__link pager__link--next" href="../Project11/Project11.html">
+        <span class="eyebrow">Next &rarr;</span>
+        <span class="pager__title">Neural network that denoises signals</span>
+      </a>
+    </nav>
+  </main>
 
-        <!-- File 2 -->
-        <div class="file-block" data-aos="fade-up" data-aos-delay="100">
-          <h4><i class="fab fa-python"></i> fft_test.py</h4>
-          <p class="file-desc">
-            Performs signal analysis using Fast Fourier Transform. Decomposes signals into frequency components.
-          </p>
-          <a href="GT-NASA-Payload-Challenge-main/fft_test.py" class="btn-tech"
-            style="margin-top:15px; display:inline-flex;">
-            <i class="fas fa-code"></i> VIEW CODE
-          </a>
-        </div>
-
-        <!-- File 3 -->
-        <div class="file-block" data-aos="fade-up" data-aos-delay="200">
-          <h4><i class="fas fa-file-alt"></i> raw_data.txt</h4>
-          <p class="file-desc">
-            The collected signal data dump from flight simulation. Used for post-flight analysis.
-          </p>
-          <a href="GT-NASA-Payload-Challenge-main/raw_data.txt" class="btn-tech"
-            style="margin-top:15px; display:inline-flex;">
-            <i class="fas fa-file-download"></i> VIEW DATA
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Presentation Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// PROJECT_PRESENTATIONS</h2>
-
-      <!-- Slide 1: New One -->
-      <h3 style="color:var(--accent-color); margin-bottom:15px;">Construction Design Report (CDR)</h3>
-      <div class="presentation-wrapper" data-aos="fade-up" style="margin-bottom: 40px;">
-        <iframe
-          src="https://docs.google.com/presentation/d/1fJVaLsN-qUyQVqWqvnXaSyywIhS3toG_tlwB0xHYVXY/embed?start=false&loop=true&delayms=60000"
-          allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true">
-        </iframe>
-      </div>
-
-      <!-- Slide 2: Original One -->
-      <h3 style="color:var(--accent-color); margin-bottom:15px;">Presentation Design Report (PDR)</h3>
-      <div class="presentation-wrapper" data-aos="fade-up" data-aos-delay="100">
-        <iframe
-          src="https://docs.google.com/presentation/d/e/2PACX-1vQDHuZ_g73Qz9liDTU-jn8C-pDwMJq3VkBcSy9pxNfUxxQ7dI7zsDuA40DdBsvvP5RFHXUpMS9AjNzB/embed?start=false&loop=true&delayms=60000"
-          allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true">
-        </iframe>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="project-footer">
-    <div class="container">
-      <a href="../index.html" class="btn-tech" data-aos="fade-up">← RETURN_TO_SCHEMATICS</a>
-      <p style="margin-top: var(--spacing-lg);">SYSTEM DESIGN: JACK LAMBERT // 2024</p>
+  <footer class="site-footer">
+    <div class="page site-footer__inner">
+      <span>Jack Lambert &mdash; built by hand, <span data-year>2026</span></span>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#about">About</a>
+        <a href="mailto:thebestjacklambert@gmail.com">Email</a>
+        <a href="https://github.com/thebestjacklambert">GitHub</a>
+      </nav>
+      <span class="hint">press <kbd>jl</kbd></span>
     </div>
   </footer>
 
-  <!-- Scripts -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-  <script>
-    AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic' });
-
-    window.addEventListener('scroll', () => {
-      const scrollProgress = document.getElementById('scroll-progress');
-      const totalHeight = document.body.scrollHeight - window.innerHeight;
-      const progress = (window.scrollY / totalHeight) * 100;
-      scrollProgress.style.width = `${progress}%`;
-    });
-  </script>
-  <script src="../shared-interactions.js"></script>
+  <script src="../assets/site.js" defer></script>
+  <script src="Project3.js" defer></script>
 </body>
 
 </html>

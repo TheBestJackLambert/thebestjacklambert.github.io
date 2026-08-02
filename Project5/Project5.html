@@ -1,248 +1,306 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PROJECT_05 // WATER GAME | Jack Lambert</title>
+  <title>Water-game robot — Jack Lambert</title>
+  <meta name="description" content="A floating VEX robot with 1:48 chain-driven propellers on an MIT propeller profile, trimmed for pitch with bottle buoyancy and steered differentially.">
+  <meta name="author" content="Jack Lambert">
+  <link rel="canonical" href="https://thebestjacklambert.github.io/Project5/Project5.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Water-game robot — Jack Lambert">
+  <meta property="og:description" content="A floating VEX robot with 1:48 chain-driven propellers on an MIT propeller profile, trimmed for pitch with bottle buoyancy and steered differentially.">
+  <meta property="og:url" content="https://thebestjacklambert.github.io/Project5/Project5.html">
+  <meta property="og:image" content="https://thebestjacklambert.github.io/Project5/Online%20Notepad%20Download%20(1).jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Water-game robot — Jack Lambert">
+  <meta name="twitter:description" content="A floating VEX robot with 1:48 chain-driven propellers on an MIT propeller profile, trimmed for pitch with bottle buoyancy and steered differentially.">
+  <meta name="twitter:image" content="https://thebestjacklambert.github.io/Project5/Online%20Notepad%20Download%20(1).jpg">
+  <meta name="theme-color" content="#0e0d0c">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 
-  <!-- Google Fonts -->
+  <!-- Resolve theme before first paint so there is no flash of the wrong ground. -->
+  <script>
+    (function () {
+      var d = document.documentElement, t = null;
+      try { t = localStorage.getItem('jl-theme'); } catch (e) { }
+      d.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+      d.setAttribute('data-js', '');
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
-    rel="stylesheet">
-
-  <!-- AOS CSS -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
-
-  <!-- Model Viewer -->
-  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
-
-  <!-- Shared Styles -->
-  <link rel="stylesheet" href="../shared-styles.css">
-  <link rel="stylesheet" href="Project5.css?v=2">
-
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="Project5.css">
+  <script type="module" src="../assets/model-viewer.min.js"></script>
 </head>
 
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Loading Screen Removed -->
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="../index.html">
+        <span class="brand__mark" aria-hidden="true">JL</span>
+        <span>Jack Lambert</span>
+        <span class="brand__sub">/ Water robot</span>
+      </a>
 
-  <!-- Floating Orbs -->
-  <div class="floating-orb orb-1"></div>
-  <div class="floating-orb orb-2"></div>
-  <div class="floating-orb orb-3"></div>
+      <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
+        aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 7h18M3 12h18M3 17h18" />
+        </svg>
+      </button>
 
-
-  <!-- Blueprint Background -->
-  <div class="blueprint-overlay"></div>
-  <div class="scanline"></div>
-
-  <!-- Scroll Progress Bar -->
-  <div id="scroll-progress"></div>
-
-  <!-- Navigation -->
-  <nav class="hud-nav">
-    <div class="hud-brand">[ JL ] // PROJ_05</div>
-    <ul class="hud-links">
-      <li><a href="../index.html#hero" class="hud-link">HOME</a></li>
-      <li><a href="../index.html#about" class="hud-link">SPECS</a></li>
-      <li><a href="../index.html#projects" class="hud-link active">PROJECTS</a></li>
-      <li><a href="../index.html#contact" class="hud-link">RELAY</a></li>
-    </ul>
-    <div class="hud-status">
-      <div class="hud-indicator">
-        <span class="label">SCROLL</span>
-        <span class="value" id="hud-scroll">0%</span>
-      </div>
-    </div>
-    <div class="hud-toggle">
-      <span class="toggle-label">MODE</span>
-      <div class="toggle-switch render" id="view-toggle" title="Toggle Blueprint/Render mode"></div>
-    </div>
-    <div class="hud-coords" id="hud-coords">
-      X:<span class="coord">0</span> Y:<span class="coord">0</span>
-    </div>
-  </nav>
-
-  <!-- Project Hero -->
-  <header class="project-hero">
-    <div class="container">
-      <div class="outcome-badge" data-aos="fade-up">High-Efficiency Marine Engineering</div>
-      <h1 data-aos="fade-up" data-aos-delay="50">WATER GAME ROBOT</h1>
-      <p class="lead" data-aos="fade-up" data-aos-delay="100">
-        VEX motor powered floating robot involving gear ratios and circuits.
-      </p>
-      <div class="tech-stack" data-aos="fade-up" data-aos-delay="150">
-        <span class="authority-tag">MIT DESIGN</span>
-        <span class="tech-tag">VEX</span>
-        <span class="tech-tag">ROBOTC</span>
-      </div>
+      <nav id="nav-links" class="nav__links" aria-label="Sections">
+        <a class="nav__link" href="../index.html#work" aria-current="true">Work</a>
+        <a class="nav__link" href="../index.html#about">About</a>
+        <a class="nav__link" href="../index.html#experience">Experience</a>
+        <a class="nav__link" href="../index.html#contact">Contact</a>
+        <div class="nav__tools">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+            </svg>
+          </button>
+        </div>
+      </nav>
     </div>
   </header>
 
-  <!-- Project Outcomes - Quantified Impact -->
-  <section class="project-section" style="padding-top: 40px;">
-    <div class="container">
-      <div class="project-outcome" data-aos="fade-up">
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">1:48</div>
-          <div class="project-outcome-label">High-Torque Ratio</div>
+  <main id="main">
+
+    <header class="phero page">
+      <p class="phero__crumb">
+        <a href="../index.html#work">Work</a>
+        <span aria-hidden="true">/</span>
+        <span>Mechanical</span>
+      </p>
+      <h1>A robot built to win a shoving match</h1>
+      <p class="lead">The task was to float, manoeuvre, and push the other robot into a wall before it pushed us. One cubic foot, electronics at least an inch and a half above the waterline, and thrust decides the match.</p>
+      <div class="phero__chips chips">
+        <span class="chip chip--accent">VEX</span>
+        <span class="chip">Gear trains</span>
+        <span class="chip">Buoyancy</span>
+        <span class="chip">RobotC</span>
+        <span class="chip">MIT propeller profile</span>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">01</span>
+          <span class="rail__label">The drivetrain</span>
         </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">MIT</div>
-          <div class="project-outcome-label">Propeller Profile</div>
-        </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">1ft³</div>
-          <div class="project-outcome-label">Compact Frame</div>
-        </div>
-        <div class="project-outcome-item">
-          <div class="project-outcome-value">360°</div>
-          <div class="project-outcome-label">Vector Control</div>
+        <div class="section__body">
+          <div class="prose reveal">
+            <h2>Getting thrust out of a VEX motor</h2>
+            <p>A pushing contest in water rewards thrust, and thrust from a small propeller comes from
+              spinning it fast. VEX motors are geared for torque, so the drivetrain runs the other
+              way: a 1:48 step-up from motor clusters through chain to two in-water propellers. Chain
+              rather than direct drive, so the motors stay high and dry and only the prop shafts get
+              wet.</p>
+            <p>The propeller profile came from published MIT work rather than guesswork, because blade
+              geometry decides whether you move water backwards or just stir it.</p>
+            <p>Buoyancy ended up mattering more than either. The first hull sat nose-down, which
+              lifted the propellers towards the surface where they cavitated and produced almost no
+              thrust. An aft bottle fixed the trim, and a hot-glued enclosure added enough sealed air
+              volume to keep the electronics above the line.</p>
+          </div>
+
+          <figure class="plot reveal">
+            <figcaption class="plot__label">What a step-up ratio buys and what it costs</figcaption>
+            <canvas id="scaling-plot" width="600" height="250"
+              aria-label="Two curves against step-up ratio on logarithmic axes, both as a multiple of direct drive. Thrust rises as the square of the ratio and reaches about 2300 times at 1 to 48. Required power rises as the cube and reaches about 110,000 times at the same point."></canvas>
+            <ul class="plot__key">
+              <li><i style="--key: var(--series-1)"></i>Thrust, as R&sup2;</li>
+              <li><i data-dash style="--key: var(--series-3)"></i>Power demanded, as R&sup3;</li>
+            </ul>
+          </figure>
+
+          <p class="plot__derived"><strong>Calculated, not measured.</strong> Propeller thrust goes
+            as <span class="mono">&rho;n&sup2;D&#8308;</span> and the power to drive it goes as
+            <span class="mono">&rho;n&sup3;D&#8309;</span>. Diameter and blade coefficients are
+            fixed by the hull and the MIT profile, so against a step-up ratio the two reduce to
+            R&sup2; and R&sup3;, which is why both belong on one axis: they are multiples of the
+            same direct-drive baseline. We never put a load cell on the robot, so there is no
+            before-and-after thrust figure to plot here. The gap between the two curves is the part
+            that matters, and it is the whole design in one picture: the step-up is the only way to
+            get thrust out of a motor geared for torque, and the same ratio asks for power the motor
+            does not have. The propeller never reaches 48 times motor speed. The gear train carries
+            the difference, and that is the gear that cracked.</p>
+
+          <dl class="spec">
+            <div>
+              <dt>Drivetrain</dt>
+              <dd>1:48 step-up, chain from geared motor clusters</dd>
+            </div>
+            <div>
+              <dt>Propulsion</dt>
+              <dd>Two in-water propellers, MIT blade profile</dd>
+            </div>
+            <div>
+              <dt>Steering</dt>
+              <dd>Differential thrust, independent direction per propeller</dd>
+            </div>
+            <div>
+              <dt>Envelope</dt>
+              <dd>Fits inside a 1&nbsp;ft cube</dd>
+            </div>
+            <div>
+              <dt>Freeboard</dt>
+              <dd>Electronics at least 1.5&nbsp;in above the waterline</dd>
+            </div>
+            <div>
+              <dt>Control</dt>
+              <dd>RobotC on a VEX controller</dd>
+            </div>
+          </dl>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- 3D Model Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// 3D_MODEL</h2>
-      <div class="model-tabs" data-aos="fade-up">
-        <button class="model-tab active" data-model="Assembly">Assembly</button>
-        <button class="model-tab" data-model="Motor">Motor</button>
-        <button class="model-tab" data-model="Plates">Plates</button>
-        <button class="model-tab" data-model="Propeller">Propeller</button>
-      </div>
-      <div class="model-host" data-aos="fade-up">
-        <model-viewer id="mv" src="Assembly.gltf" alt="Water Game Robot 3D Model" auto-rotate camera-controls>
-        </model-viewer>
-      </div>
-    </div>
-  </section>
-
-  <!-- Gallery Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// GALLERY</h2>
-      <div class="gallery-grid">
-        <div class="gallery-item" data-aos="fade-up" data-aos-delay="0">
-          <img src="Online Notepad Download (1).png" alt="Prototype front view" loading="lazy">
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">02</span>
+          <span class="rail__label">Assembly</span>
         </div>
-        <div class="gallery-item" data-aos="fade-up" data-aos-delay="100">
-          <img src="Online Notepad Download (2).png" alt="Buoyancy bottle mounts" loading="lazy">
-        </div>
-        <div class="gallery-item" data-aos="fade-up" data-aos-delay="200">
-          <img src="Online Notepad Download.png" alt="Chain drive close-up" loading="lazy">
-        </div>
-        <div class="gallery-item" data-aos="fade-up" data-aos-delay="300">
-          <img src="Online Notepad Download (3).png" alt="Code" loading="lazy">
+        <div class="section__body">
+          <div class="model-tabs reveal" role="tablist" aria-label="Model views">
+            <button class="model-tab" type="button" role="tab" aria-selected="true" data-model="Assembly">Assembly</button>
+            <button class="model-tab" type="button" role="tab" aria-selected="false" data-model="Motor">Motor</button>
+            <button class="model-tab" type="button" role="tab" aria-selected="false" data-model="Plates">Plates</button>
+            <button class="model-tab" type="button" role="tab" aria-selected="false" data-model="Propeller">Propeller</button>
+          </div>
+          <div class="model reveal">
+            <model-viewer id="mv" src="Assembly.gltf" loading="lazy"
+              alt="Interactive 3D model of the floating robot"
+              auto-rotate camera-controls touch-action="pan-y"></model-viewer>
+          </div>
+          <p class="model__hint">Drag to orbit, scroll to zoom. Switch tabs for sub-assemblies.</p>
+          <p class="model__status" data-model-status role="status"></p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- Writeup Section -->
-  <section class="project-section">
-    <div class="container">
-      <div class="two-col">
-        <!-- Left Column -->
-        <div class="column left" data-aos="fade-right">
-          <div class="project-writeup">
-            <h3>// GOAL</h3>
-            <p>Create a robot that floats, maneuvers in water, and pushes an opponent into a wall before being pushed
-              into one. Build fits within a 1-foot cube; electronics are ≥1.5" above the water.</p>
-
-            <div class="technical-specs" style="margin-top: 30px;">
-              <h3>// DESIGN_HIGHLIGHTS</h3>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">03</span>
+          <span class="rail__label">Design notes</span>
+        </div>
+        <div class="section__body">
+          <div class="pbody">
+            <div class="prose reveal">
+              <h3>What worked</h3>
               <ul>
-                <li>Two in-water props driven via chain from geared motor clusters</li>
-                <li>High gear ratio (1:48) for prop RPM</li>
-                <li>Lightweight frame + bottle buoyancy</li>
-                <li>Differential control for tight turning</li>
-                <li>High efficiency propeller design from MIT</li>
-                <li>Variable speed for each propeller including direction changes</li>
+                <li>Two in-water propellers, chain-driven from geared motor clusters</li>
+                <li>1:48 step-up for propeller RPM</li>
+                <li>A lightweight frame with bottle buoyancy for trim</li>
+                <li>Differential thrust for tight turning, with independent direction per propeller</li>
+                <li>Propeller geometry taken from published MIT work</li>
               </ul>
             </div>
-          </div>
-        </div>
 
-        <!-- Right Column -->
-        <div class="column right" data-aos="fade-left">
-          <div class="key-features">
-            <h3>// ITERATION_NOTES</h3>
-            <ul>
-              <li>Buoyancy trim with an aft bottle solved pitch issues</li>
-              <li>Hot-glued enclosure added sealed air volume</li>
-              <li>Gear cracked due to high torque</li>
-              <li>High tension on chain leading to gears getting stuck on axles</li>
-            </ul>
+            <aside class="pbody__aside reveal">
+              <div class="panel">
+                <h3 class="panel__title">What broke</h3>
+                <ul class="prose">
+                  <li>A gear cracked under the torque of the step-up train</li>
+                  <li>Chain tension was high enough to seize gears on their axles</li>
+                  <li>The initial pitch trim lifted the propellers towards the surface</li>
+                  <li>The hot-glued enclosure held. It also looks hot-glued.</li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+
+          <div class="gallery">
+            <figure class="reveal">
+              <a class="shot" data-lb href="Online Notepad Download (1).jpg" data-caption="Front view">
+                <img src="Online Notepad Download (1).jpg" alt="Front view of the floating robot prototype" loading="lazy">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Front view</figcaption>
+            </figure>
+            <figure class="reveal">
+              <a class="shot" data-lb href="Online Notepad Download (2).jpg" data-caption="Buoyancy mounts">
+                <img src="Online Notepad Download (2).jpg" alt="Buoyancy bottle mounts on the frame" loading="lazy">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Buoyancy mounts</figcaption>
+            </figure>
+            <figure class="reveal">
+              <a class="shot" data-lb href="Online Notepad Download.jpg" data-caption="Chain drive">
+                <img src="Online Notepad Download.jpg" alt="Close-up of the chain drive" loading="lazy">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Chain drive</figcaption>
+            </figure>
+            <figure class="reveal">
+              <a class="shot" data-lb href="Online Notepad Download (3).png" data-caption="Control code">
+                <img src="Online Notepad Download (3).png" alt="RobotC control code listing" loading="lazy">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Control code</figcaption>
+            </figure>
           </div>
         </div>
       </div>
-  </section>
-
-  <!-- Slides Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// SLIDES</h2>
-      <div class="presentation-wrapper" data-aos="fade-up">
-        <iframe
-          src="https://docs.google.com/presentation/d/1kqcFaH4-RByNgUd3dTbGq8fI1MQDOD9O3xGTA3IuvDs/embed?start=false&loop=false&delayms=3000"
-          allowfullscreen>
-        </iframe>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">04</span>
+          <span class="rail__label">Presentation</span>
+        </div>
+        <div class="section__body">
+          <div class="embed embed--slides reveal">
+            <iframe src="https://docs.google.com/presentation/d/1kqcFaH4-RByNgUd3dTbGq8fI1MQDOD9O3xGTA3IuvDs/embed?start=false&loop=false&delayms=3000" title="Project slide deck" loading="lazy" allowfullscreen></iframe>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Footer -->
-  <footer class="project-footer">
-    <div class="container">
-      <a href="../index.html" class="btn-tech" data-aos="fade-up">← RETURN_TO_SCHEMATICS</a>
-      <p style="margin-top: var(--spacing-lg);">SYSTEM DESIGN: JACK LAMBERT // 2024</p>
+    <nav class="pager" aria-label="Project navigation">
+      <a class="pager__link" href="../Project2/Project2.html">
+        <span class="eyebrow">&larr; Previous</span>
+        <span class="pager__title">Wi-Fi field detector</span>
+      </a>
+      <a class="pager__link pager__link--next" href="../Project4/Project4.html">
+        <span class="eyebrow">Next &rarr;</span>
+        <span class="pager__title">Market arbitrage bot</span>
+      </a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page site-footer__inner">
+      <span>Jack Lambert &mdash; built by hand, <span data-year>2026</span></span>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#about">About</a>
+        <a href="mailto:thebestjacklambert@gmail.com">Email</a>
+        <a href="https://github.com/thebestjacklambert">GitHub</a>
+      </nav>
+      <span class="hint">press <kbd>jl</kbd></span>
     </div>
   </footer>
 
-  <!-- Back to Top Button -->
-  <a href="#" class="back-to-top" aria-label="Back to Top">
-    <span class="arrow"></span>
-  </a>
-
-  <!-- Scripts -->
-  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.1.1/model-viewer.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-  <script>
-    AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic' });
-
-    // Model tab switching
-    const tabs = document.querySelectorAll('.model-tab');
-    const mv = document.getElementById('mv');
-
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        mv.src = tab.dataset.model + '.gltf';
-      });
-    });
-
-    window.addEventListener('scroll', () => {
-      const scrollProgress = document.getElementById('scroll-progress');
-      const totalHeight = document.body.scrollHeight - window.innerHeight;
-      const progress = (window.scrollY / totalHeight) * 100;
-      scrollProgress.style.width = `${progress}%`;
-
-      const backToTop = document.querySelector('.back-to-top');
-      if (window.scrollY > 300) {
-        backToTop.classList.add('show');
-      } else {
-        backToTop.classList.remove('show');
-      }
-    });
-  </script>
-  <script src="../shared-interactions.js"></script>
+  <script src="../assets/site.js" defer></script>
+  <script src="../assets/plot.js" defer></script>
+  <script src="Project5.js" defer></script>
+  <script src="Project5-scaling.js" defer></script>
 </body>
 
 </html>

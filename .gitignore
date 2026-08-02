@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+._*
+
+# Python bytecode (project source folders)
+__pycache__/
+*.py[cod]
+
+# Editor
+.vscode/*
+!.vscode/settings.json
