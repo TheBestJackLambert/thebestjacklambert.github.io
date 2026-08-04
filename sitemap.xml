@@ -5,10 +5,6 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://thebestjacklambert.github.io/Project3/Project3.html</loc>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://thebestjacklambert.github.io/Project11/Project11.html</loc>
     <priority>0.8</priority>
   </url>
@@ -21,11 +17,15 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://thebestjacklambert.github.io/Project7/Project7.html</loc>
+    <loc>https://thebestjacklambert.github.io/Project8/Project8.html</loc>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://thebestjacklambert.github.io/Project8/Project8.html</loc>
+    <loc>https://thebestjacklambert.github.io/Project3/Project3.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://thebestjacklambert.github.io/Project7/Project7.html</loc>
     <priority>0.8</priority>
   </url>
   <url>

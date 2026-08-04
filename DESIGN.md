@@ -347,6 +347,32 @@ the file's own URL, so a network failure degrades to the link it replaced rather
 The DSP page previously carried around 400 lines of hand-pasted, hand-highlighted Python inside its own
 JavaScript. That is exactly the copy that drifts, and it has been deleted.
 
+### Live card previews (`.fn-card__preview`)
+
+A card that links to a function also shows a few lines of it. Those lines are **read out of the file at
+`data-code-mark`**, not typed into the HTML, using the same fetch, URL rewriting and highlighter as the viewer.
+
+They used to be typed in, and the drift the code viewer exists to prevent had already happened twice: the card
+marked `def sine` was displaying `def square`, and the one marked `def fft` was displaying `fftorganize`. A
+preview maintained separately from the thing it previews is a preview that lies.
+
+How it behaves:
+
+- **The hand-written lines stay in the markup** and are what a reader sees until real ones arrive. No network,
+  a private repo, a rate limit — the card still reads sensibly. `data-preview` on the card records which
+  happened: `live`, `offline`, or `stale`.
+- **Blank and comment-only lines are skipped.** Three consecutive lines from a `def` usually gives a signature,
+  a blank, and `# defines variables`, which tells a reader nothing. Three *meaningful* lines is the signature
+  plus its first two statements.
+- **A mark that no longer matches logs to the console and changes nothing on screen.** The author needs to know
+  the bookkeeping broke; a reader does not need to be told, and would only see a warning about someone else's
+  repository.
+- One fetch per file per page, shared with the viewer, `IntersectionObserver`-gated. The DSP page has ten cards
+  over three files and issues three requests.
+
+This only works because those files are in a public repo. Do not add a card pointing at a private one; it will
+sit on the hand-written fallback forever and look fine while doing it.
+
 ### Spec table (`.spec`)
 
 `<dl>` or `<table>`; rows separated by `1px var(--line)`; term in mono `--fg-faint` uppercase label size,
@@ -603,3 +629,34 @@ Touch targets ≥ 44×44px. Because the index thumbnail is part of the layout ra
 section needs no `(hover: hover)` branch at all — it behaves identically with a mouse, a finger and a keyboard.
 No element may cause horizontal overflow at 320px; wide tables and code blocks scroll inside their own
 `overflow-x: auto` container.
+
+---
+
+## 10. Things that must not be edited by hand
+
+Three things on this site are copies of something that lives elsewhere. Every one of them had already gone
+stale before it was automated, which is the argument for all of it.
+
+| What | Source of truth | Kept current by |
+|---|---|---|
+| `MainSite/resume.pdf` | `main.pdf` in the Resume repo | `tools/sync-resume.sh`, off the pre-commit hook |
+| `.fn-card__preview` code | the real `.py` files on GitHub | fetched at `data-code-mark`, see §4 |
+| The payload capture plots | `raw_data.txt` in the repo | fetched and transformed in the browser |
+
+**The résumé.** Pages serves this repo and nothing else, so the PDF has to physically live here. The Resume
+repo is private, so a workflow in this repo cannot fetch it — the raw URL 404s without credentials, and one
+PDF is not worth a personal access token sitting in CI. So the sync is local:
+
+```sh
+git config core.hooksPath tools/hooks   # once per clone
+```
+
+`tools/hooks/pre-commit` runs `tools/sync-resume.sh`, which copies `../Resume/main.pdf` in if the bytes differ
+and stages it. Override the location with `RESUME_PDF=/path/to.pdf`. It exits 0 when the résumé repo is not on
+the machine, so it can never block a commit. If the Resume repo is ever made public, delete all of this and
+replace it with a scheduled Action that curls the raw URL.
+
+**The ordering of the work index is not arbitrary either.** It matches the Projects section of the résumé, so
+the two documents cannot tell a visitor different stories about what matters. `sitemap.xml` and the prev/next
+pager chain follow the index. If you reorder the index, regenerate both rather than editing eleven pages by
+hand — the pager chain is a linked list, and hand-editing it is how you get a project no one can reach.

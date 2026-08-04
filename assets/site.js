@@ -801,6 +801,32 @@
     var elTitle, elMeta, elBody, elSrc, btnCopy, btnRaw, btnWrap, btnClose;
     var currentText = '';
     var cache = {};
+    var inflight = {};
+
+    /* One fetch per file per page, shared by the viewer and by the live card
+       previews. The DSP page has ten cards drawn from three files, so without
+       the in-flight map opening the page would fire ten requests for three
+       resources. */
+    function load(url) {
+      if (cache[url]) return Promise.resolve(cache[url]);
+      if (inflight[url]) return inflight[url];
+
+      inflight[url] = fetch(url, { cache: 'no-cache' })
+        .then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(function (text) {
+          cache[url] = text;
+          delete inflight[url];
+          return text;
+        }, function (err) {
+          delete inflight[url];
+          throw err;
+        });
+
+      return inflight[url];
+    }
 
     function build() {
       box = document.createElement('div');
@@ -976,16 +1002,8 @@
       currentText = '';
       state('loading', 'Loading …');
 
-      var pending = cache[url]
-        ? Promise.resolve(cache[url])
-        : fetch(url, { cache: 'no-cache' }).then(function (res) {
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            return res.text();
-          });
-
-      pending.then(
+      load(url).then(
         function (text) {
-          cache[url] = text;
           if (!dialog.isOpen()) return;
           paint(text, lang, opts.mark);
         },
@@ -1023,10 +1041,125 @@
       });
     });
 
-    return { open: open, close: close };
+    return {
+      open: open,
+      close: close,
+      /* exposed so the live card previews below reuse this file's fetching,
+         URL rewriting and highlighting instead of growing a second copy */
+      load: load,
+      rawUrl: rawUrl,
+      langFor: langFor,
+      highlight: highlight
+    };
   })();
 
   window.JLCode = JLCode;
+
+  /* ------------------------------------------------------------------------
+     Live code previews
+
+     A card that links to a function shows a few lines of that function. Those
+     lines used to be typed into the HTML by hand, which is the same mistake
+     the code viewer exists to avoid, and it had already gone wrong: the card
+     marked `def sine` was showing `def square`, and the one marked `def fft`
+     was showing `fftorganize`. A preview that is maintained separately from
+     the thing it previews is a preview that lies.
+
+     So the preview is now read out of the file at the mark the card already
+     carries. The markup keeps its hand-written lines and they stay visible
+     until real ones arrive, so a reader with no network, or a moved function,
+     sees the old preview rather than an empty box.
+     ------------------------------------------------------------------------ */
+  (function () {
+    var cards = list(document, '[data-code-src][data-code-mark]').filter(function (el) {
+      return el.querySelector('.fn-card__preview code');
+    });
+    if (!cards.length || typeof fetch !== 'function') return;
+
+    var LINES = 3; // the signature plus two statements, which is what fits
+
+    /* Blank lines and comment-only lines are skipped. Taking three consecutive
+       lines from a mark mostly yields a signature followed by a blank and a
+       `# defines variables`, which tells a reader nothing. */
+    function excerpt(text, mark) {
+      var lines = text.replace(/\r\n?/g, '\n').split('\n');
+      var start = -1;
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].indexOf(mark) !== -1) { start = i; break; }
+      }
+      if (start === -1) return null;
+
+      var out = [lines[start].replace(/\s+$/, '')];
+      for (var j = start + 1; j < lines.length && out.length < LINES; j++) {
+        var trimmed = lines[j].trim();
+        if (!trimmed) continue;
+        if (trimmed.charAt(0) === '#' || trimmed.slice(0, 2) === '//') continue;
+        out.push(lines[j].replace(/\s+$/, ''));
+      }
+      if (out.length < 2) return null;
+
+      /* Drop the indentation the body shares so a nested function does not
+         arrive pinned to the right-hand side of a narrow card. */
+      var pad = Infinity;
+      for (var k = 1; k < out.length; k++) {
+        if (!out[k].trim()) continue;
+        pad = Math.min(pad, out[k].length - out[k].replace(/^\s+/, '').length);
+      }
+      if (pad === Infinity) pad = 0;
+      for (var m = 1; m < out.length; m++) out[m] = out[m].slice(pad);
+
+      return out;
+    }
+
+    function fill(card) {
+      var host = card.querySelector('.fn-card__preview code');
+      var src = card.getAttribute('data-code-src');
+      var mark = card.getAttribute('data-code-mark');
+      if (!host || !src || !mark) return;
+
+      var url = JLCode.rawUrl(src);
+
+      JLCode.load(url).then(function (text) {
+        var lines = excerpt(text, mark);
+        if (!lines) {
+          /* The function was renamed or removed, so the card's mark no longer
+             finds anything. A reader should not be shown a warning about the
+             author's bookkeeping, and the hand-written lines are still there,
+             so this goes to the console where the author will see it. */
+          card.setAttribute('data-preview', 'stale');
+          if (window.console && console.warn) {
+            console.warn('live preview: mark ' + JSON.stringify(mark) + ' not found in ' + url);
+          }
+          return;
+        }
+        var painted = JLCode.highlight(lines.join('\n'), JLCode.langFor(src, card.getAttribute('data-code-lang')));
+        host.innerHTML = painted.join('\n');
+        card.setAttribute('data-preview', 'live');
+      }, function () {
+        /* offline, rate-limited, or the repo went private. The hand-written
+           lines are still sitting in the markup, so leave them there. */
+        card.setAttribute('data-preview', 'offline');
+      });
+    }
+
+    if (!('IntersectionObserver' in window)) {
+      cards.forEach(fill);
+      return;
+    }
+
+    var remaining = cards.length;
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        remaining -= 1;
+        fill(entry.target);
+        if (remaining <= 0) observer.disconnect();
+      });
+    }, { rootMargin: '300px' });
+
+    cards.forEach(function (el) { observer.observe(el); });
+  })();
 
   /* ------------------------------------------------------------------------
      Prev / next project by arrow key

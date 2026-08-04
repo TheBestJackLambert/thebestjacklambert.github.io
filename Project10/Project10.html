@@ -132,10 +132,12 @@
 
           <div class="prose reveal">
             <h2>Why build it this way</h2>
-            <p>A Fourier transform is easy to call and harder to picture. Writing one from the
-              definition means you have to decide what a frequency bin actually is, how phase is
-              stored, and what happens at the edges of the buffer.</p>
-            <p>Starting at the trigonometric functions is where it clicked.
+            <p>Most of the time we use Fourier Transforms in our code is from an external library. 
+              You just give it your data and it spits out an output.
+              It's very easy to call, but a lot harder to understand what's actually happening</p>
+            <p>Writing it from the definition up means that I have to actually understand each part, 
+              I have to learn what a frequency bin is, how I should store my phase shifts, and how
+              to make sure I have enough bins so I don't lose any frequencies.
               Once <code>sin</code> and <code>cos</code> are 25 terms of a Taylor series you wrote,
               the transform above them is no longer a black box, and neither is the denoising
               sitting on top of it.</p>
@@ -151,8 +153,8 @@
         </div>
         <div class="section__body">
           <div class="section__head reveal">
-            <h2>Build a signal, watch it decompose</h2>
-            <p class="lead">Add waveforms on the left and the Discrete Fourier Transform on the right
+            <h2>What does a Fourier Transform do? </h2>
+            <p class="lead">Add waveforms on the top and the Discrete Fourier Transform on the right
               updates as you go. Both are computed in the browser by the same algorithm as the Python
               version.</p>
           </div>
@@ -160,10 +162,6 @@
           <div class="rig reveal">
             <div class="rig__head">
               <h3>Signal builder</h3>
-              <p class="rig__meta">
-                <span>N = <strong id="sample-count">128</strong> samples</span>
-                <span>F<sub>s</sub> = <strong>128</strong> Hz</span>
-              </p>
             </div>
 
             <div class="wave-row" id="wave-rows">
@@ -193,8 +191,8 @@
             </div>
 
             <div class="rig__actions">
-              <button id="add-wave" class="control-btn" type="button">Add harmonic</button>
-              <button id="add-noise" class="control-btn" type="button">Add noise</button>
+              <button id="add-wave" class="control-btn" type="button">Add Wave</button>
+              <button id="add-noise" class="control-btn" type="button">Add Noise</button>
               <button id="reset-waves" class="control-btn" type="button">Reset</button>
             </div>
 
@@ -225,9 +223,8 @@
         </div>
         <div class="section__body">
           <div class="section__head reveal">
-            <h2>Three ways to pull a signal out of noise</h2>
-            <p class="lead">Build a waveform, turn the noise up, then compare how each algorithm
-              recovers the original. The score is R&#178; against the clean signal.</p>
+            <h2>Removing noise from a signal</h2>
+            <p class="lead">Build a signal, add some noise, and see for yourself which algorithm works the best.</p>
           </div>
 
           <div class="rig reveal">
@@ -328,8 +325,7 @@
                 <canvas id="compare-spectrum-spectral" class="compare-spectrum" width="400" height="50"
                   aria-label="Which frequency bins the spectral filter kept"></canvas>
               </div>
-              <p class="compare-card__desc">Iterative threshold. Zeros weak bins and subtracts the
-                noise floor.</p>
+              <p class="compare-card__desc">Defines what the noise magnitude is recursively, and zeroes everything below the noise floor.</p>
             </article>
 
             <article class="compare-card" data-algo="confidence">
@@ -344,8 +340,7 @@
                 <canvas id="compare-spectrum-confidence" class="compare-spectrum" width="400" height="50"
                   aria-label="Which frequency bins the confidence filter kept"></canvas>
               </div>
-              <p class="compare-card__desc">Logistic curve. Soft probability gating per frequency
-                bin.</p>
+              <p class="compare-card__desc">Recursively defines noise magnitude and logistically shrinks all signal magnitudes.</p>
             </article>
 
             <article class="compare-card" data-algo="sort">
@@ -360,8 +355,8 @@
                 <canvas id="compare-spectrum-sort" class="compare-spectrum" width="400" height="50"
                   aria-label="Which frequency bins the sort filter kept"></canvas>
               </div>
-              <p class="compare-card__desc">Magnitude cliff. Sorts the frequencies and cuts below the
-                drop-off.</p>
+              <p class="compare-card__desc">Sorts frequencies from strongest to weakest, finds the greatest drop
+                 off in magnitude, and zeroes everything after that.</p>
             </article>
           </div>
         </div>
@@ -375,7 +370,7 @@
         </div>
         <div class="section__body">
           <div class="section__head reveal">
-            <h2>Everything above runs on this</h2>
+            <h2>The code</h2>
             <p class="lead">No NumPy, no SciPy, and no <code>Math.sin</code>. Each layer only depends
               on the one below it. Click a card to read the source.</p>
           </div>
@@ -399,7 +394,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">trig.py</span>
                 <span class="fn-card__name">sin() / cos() / tan()</span>
               </span>
-              <span class="fn-card__desc">Core trig via Taylor series, 25 terms, no built-in math</span>
+              <span class="fn-card__desc">Basic trig functions defined by a 25 term Taylor series</span>
               <span class="fn-card__preview"><code>def cos(x):
   for i in range(iterations):
     y += 1/(fac(2*i)) * x**(2*i) * (-1)**i</code></span>
@@ -409,21 +404,21 @@ iterations = 25</code></span>
                 <span class="fn-card__file">trig.py</span>
                 <span class="fn-card__name">Signal generators</span>
               </span>
-              <span class="fn-card__desc">sine, cosine, square (Fourier series) and sawtooth builders</span>
+              <span class="fn-card__desc">Uses trig functions to make signal generators</span>
               <span class="fn-card__preview"><code>def square(x, freq, N, phase, amp):
   for i in range(1, 10 * iterations):
     a += sin(...) / (2*i - 1)</code></span>
             </button>
             <div class="fn-layer fn-layer--signals">
               <span class="fn-layer__name">signals.py</span>
-              <span class="fn-layer__desc">DFT, FFT, IFT and noise, imports trig.py</span>
+              <span class="fn-layer__desc">Basic signal processing tools, noise generation, FFT, etc.</span>
             </div>
             <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/signals.py" data-code-title="signals.py — noise()" data-code-mark="def noise(signal">
               <span class="fn-card__head">
                 <span class="fn-card__file">signals.py</span>
                 <span class="fn-card__name">noise()</span>
               </span>
-              <span class="fn-card__desc">LCG pseudorandom noise, normalised to the signal amplitude</span>
+              <span class="fn-card__desc">LCG random noise that uses mean and SD to normalize noise magnitude to the signal.</span>
               <span class="fn-card__preview"><code>def noise(signal, loudness):
     seed = 51925
     a = 987325234; c = 40871212; m = 1767174</code></span>
@@ -433,7 +428,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">signals.py</span>
                 <span class="fn-card__name">dft()</span>
               </span>
-              <span class="fn-card__desc">O(N&#178;) Discrete Fourier Transform by real-valued sin/cos correlation</span>
+              <span class="fn-card__desc">O(N&#178;) Discrete Fourier Transform</span>
               <span class="fn-card__preview"><code>def dft(x):
     for j in range(N):
         a += x[j] * trig.cos(2*pi*j*i/N)</code></span>
@@ -453,14 +448,14 @@ iterations = 25</code></span>
                 <span class="fn-card__file">signals.py</span>
                 <span class="fn-card__name">ift()</span>
               </span>
-              <span class="fn-card__desc">Inverse Fourier Transform, rebuilds the time domain from magnitude and phase</span>
+              <span class="fn-card__desc">Uses an IFT to rebuild signals from teh frequency and phase components</span>
               <span class="fn-card__preview"><code>def ift(mag, phase):
     for j in range(length):
         x += mag[i] * cos(i*j*2&#960;/N + &#966;[i])</code></span>
             </button>
             <div class="fn-layer fn-layer--denoise">
               <span class="fn-layer__name">denoising.py</span>
-              <span class="fn-layer__desc">Three competing strategies, imports signals.py</span>
+              <span class="fn-layer__desc">Three denoising strategies, imports signals.py</span>
             </div>
             <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/denoising.py" data-code-title="denoising.py — spectral()" data-code-mark="def spectral(x):">
               <span class="fn-card__head">
@@ -487,7 +482,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">denoising.py</span>
                 <span class="fn-card__name">sort()</span>
               </span>
-              <span class="fn-card__desc">Magnitude drop-off detector. Sorts the frequencies, finds the cliff, cuts below it</span>
+              <span class="fn-card__desc">Sorts the frequencies, finds the cliff, and cuts below it</span>
               <span class="fn-card__preview"><code>def sort(x):
     mag = sorted(mag, reverse=True)
     if differences[i] > 2*sd: remove = i</code></span>
@@ -512,15 +507,15 @@ iterations = 25</code></span>
                 themselves up to full spectral denoising.</p>
 
               <h3>Architecture</h3>
-              <p>Three files with strict layering. Each layer only depends on the one below it, and
-                the JavaScript port mirrors the Python one to one.</p>
+              <p>Three files where each layer only depends on the one below it.
+                The JavaScript on this site shows the python's capabilities.</p>
               <div class="code code--eq">
                 <div class="code__head">
                   <span>Import chain</span>
                 </div>
                 <pre><code>denoising.py   from signals import fft, ift, noise
 signals.py     import trig
-trig.py        pi, sin, cos, tan  &mdash; Taylor series, no builtins</code></pre>
+trig.py        pi, sin, cos, tan </code></pre>
               </div>
 
               <h3>Why three denoisers</h3>
@@ -529,19 +524,19 @@ trig.py        pi, sin, cos, tan  &mdash; Taylor series, no builtins</code></pre
                 per frequency bin, and <strong>sort</strong> exploits the cliff in the magnitude
                 distribution. The R&#178; comparison shows that none of them wins everywhere. The
                 signal shape and the noise level decide which one comes out ahead, which is why all
-                three are here.</p>
+                three are useful.</p>
             </div>
 
             <aside class="pbody__aside reveal">
               <div class="panel">
                 <h3 class="panel__title">Stack</h3>
                 <dl class="spec spec--stack">
-                  <div><dt>Language</dt><dd>Python, with a 1:1 JavaScript port</dd></div>
-                  <div><dt>Trig</dt><dd>25-term Taylor series, no builtins</dd></div>
-                  <div><dt>DFT</dt><dd>O(N&#178;) brute-force correlation</dd></div>
+                  <div><dt>Language</dt><dd>Python</dd></div>
+                  <div><dt>Trig</dt><dd>25-term Taylor series</dd></div>
+                  <div><dt>DFT</dt><dd>O(N&#178;)</dd></div>
                   <div><dt>FFT</dt><dd>Cooley-Tukey radix-2, O(N log N)</dd></div>
-                  <div><dt>Noise</dt><dd>LCG pseudorandom, auto-normalised</dd></div>
-                  <div><dt>Denoise</dt><dd>Spectral, confidence and sort</dd></div>
+                  <div><dt>Noise</dt><dd>LCG pseudorandom normalized noise</dd></div>
+                  <div><dt>Denoising</dt><dd>Spectral, confidence and sort</dd></div>
                   <div><dt>Metric</dt><dd>R&#178; correlation between recovered and clean</dd></div>
                 </dl>
               </div>
