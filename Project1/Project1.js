@@ -1,69 +1,81 @@
-// Project1.js
+/* ==========================================================================
+   Project 01 — theremin.
 
-document.addEventListener('DOMContentLoaded', () => {
-  // Initialize AOS
-  AOS.init({
-    duration: 1000,
-    once: true,
-  });
+   One figure, worked out from the tank relation rather than measured. It
+   answers the question the page raises and does not otherwise show: what
+   does the drift actually do to the instrument while you are holding still?
 
-  // Initialize Typed.js with cursor disabled
-  const typed = new Typed('#typed-text', {
-    strings: ['Project 1', 'Theremin', 'Made at GTRI'],
-    typeSpeed: 100,
-    backSpeed: 50,
-    loop: true,
-    showCursor: false, // Disable default Typed.js cursor
-  });
+     f = 1 / (2*pi*sqrt(L*C))
 
-  // Inline Particles.js Configuration
-  particlesJS('particles-js', {
-    particles: {
-      number: { value: 80, density: { enable: true, value_area: 800 } },
-      color: { value: '#ff4d00' },
-      shape: { type: 'circle' },
-      opacity: { value: 0.5 },
-      size: { value: 3, random: true },
-      line_linked: { enable: true, distance: 150, color: '#ff4d00', opacity: 0.4, width: 1 },
-      move: { enable: true, speed: 6, direction: 'none', random: false, straight: false, out_mode: 'out', bounce: false },
-    },
-    interactivity: {
-      detect_on: 'canvas',
-      events: {
-        onhover: { enable: true, mode: 'repulse' },
-        onclick: { enable: true, mode: 'push' }
-      },
-    },
-    retina_detect: true,
-  });
+   The reference oscillator sits at 400 kHz. The variable oscillator shares
+   the same topology, so its frequency moves with its own tank capacitance:
 
-  console.log('Particles.js initialized successfully.');
+     f_var(x) = f0 * (1 + x)^(-1/2)      x = fractional change in tank C
 
-  // Custom Cursor Logic handled by shared-interactions.js
+   Your hand is that x. The beat note you hear is the difference between the
+   two oscillators, which is why a shift of a fraction of a percent at
+   400 kHz lands in the audio band.
 
-  // Back to Top Button Functionality
-  const backToTop = document.querySelector('.back-to-top');
+   The second curve is the same instrument after the reference oscillator has
+   drifted by 0.05%, which is what warming up does to it. Nothing is measured
+   here: this is the equation, plotted.
+   ========================================================================== */
+(function () {
+  'use strict';
 
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 300) {
-      backToTop.classList.add('show');
-    } else {
-      backToTop.classList.remove('show');
-    }
-  });
+  var canvas = document.getElementById('drift-plot');
+  if (!canvas || !window.JLPlot) return;
 
-  // Scroll Progress Bar Functionality
-  window.addEventListener('scroll', () => {
-    const scrollProgress = document.getElementById('scroll-progress');
-    const totalHeight = document.body.scrollHeight - window.innerHeight;
-    const progress = (window.scrollY / totalHeight) * 100;
-    scrollProgress.style.width = `${progress}%`;
-  });
+  var F0 = 400e3;      // reference oscillator, from the page copy
+  var DRIFT = 0.0005;  // 0.05% differential drift between the two tanks
 
-  // Set Current Year in Footer
-  const currentYearElement = document.getElementById('current-year');
-  if (currentYearElement) {
-    const currentYear = new Date().getFullYear();
-    currentYearElement.textContent = currentYear;
+  /* variable oscillator frequency for a fractional tank capacitance change */
+  function fVar(x) {
+    return F0 * Math.pow(1 + x, -0.5);
   }
-});
+
+  /* The axes stop at 0.6% rather than running the tank all the way out. The
+     whole point of the figure is the gap between the two curves at the left
+     edge, and on a range wide enough to reach a few kilohertz that gap is a
+     couple of pixels tall. */
+  var x = { min: 0, max: 0.006, log: false, label: 'tank C change (%)',
+    ticks: [
+      { v: 0, label: '0' },
+      { v: 0.002, label: '0.2' },
+      { v: 0.004, label: '0.4' },
+      { v: 0.006, label: '0.6' }
+    ] };
+
+  /* 1500 Hz of headroom keeps the drifted curve inside the frame all the way
+     to the right edge; it reaches 1395 Hz there. */
+  var y = { min: 0, max: 1500, log: false, label: 'beat (Hz)',
+    ticks: [
+      { v: 0, label: '0' },
+      { v: 500, label: '500' },
+      { v: 1000, label: '1000' },
+      { v: 1500, label: '1500' }
+    ] };
+
+  window.JLPlot.attach(canvas, {
+    x: x,
+    y: y,
+    series: [
+      {
+        /* in tune: hands away is silence, and the note rises from there */
+        color: window.JLPlot.INK.s1,
+        points: window.JLPlot.sample(x, 160, function (v) {
+          return F0 - fVar(v);
+        })
+      },
+      {
+        /* after warm-up: the reference has moved, so hands away is a tone */
+        color: window.JLPlot.INK.s3,
+        dash: true,
+        points: window.JLPlot.sample(x, 160, function (v) {
+          return Math.abs(F0 * (1 + DRIFT) - fVar(v));
+        })
+      }
+    ],
+    marks: [{ x: 0.002, label: 'hand at the antenna' }]
+  });
+})();

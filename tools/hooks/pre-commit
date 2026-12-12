@@ -1,0 +1,25 @@
+#!/bin/sh
+# Pull the current résumé in before every commit, so the published PDF cannot
+# fall behind the one being written in the Resume repo.
+#
+# Active because .git/config sets core.hooksPath to tools/hooks. On a fresh
+# clone that setting does not come with the repo, so run:
+#
+#   git config core.hooksPath tools/hooks
+#
+# The sync exits 0 when the résumé repo is not on this machine, so a commit
+# never fails on account of it.
+
+set -eu
+
+root=$(git rev-parse --show-toplevel)
+"$root/tools/sync-resume.sh"
+
+# Stage it only if the sync actually changed something, so an unrelated commit
+# does not silently grow a résumé update it did not ask for... except that a
+# stale PDF is worse than a surprising diff, so it goes in either way and the
+# hook says so.
+if ! git diff --quiet -- MainSite/resume.pdf 2>/dev/null; then
+  git add MainSite/resume.pdf
+  echo "pre-commit: staged the updated MainSite/resume.pdf"
+fi

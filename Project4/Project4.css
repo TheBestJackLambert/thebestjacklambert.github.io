@@ -1,284 +1,119 @@
-/* Project4.css */
+/* Project 04 — market arbitrage bot. Signal-feed panel. */
 
-/* =====================================================
-   Reset and Base Styles (Tech Theme)
-===================================================== */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-:root {
-  --bg-color: #0d0d0d;
-  --primary-color: #ff4d00;
-  /* Orange */
-  --secondary-color: #1a1a1a;
-  /* Near-black */
-  --accent-color: #ff8c00;
-  /* Dark Orange */
-  --text-main: #ffffff;
-  --text-muted: #cfcfcf;
-  --card-bg: #141414;
-  --line-color: #262626;
-  --font-family: 'Inter', sans-serif;
-  --font-tech: 'Space Mono', monospace;
-  --spacing-sm: 8px;
-  --spacing-md: 16px;
-  --spacing-lg: 24px;
-}
-
-body {
-  background: var(--bg-color);
-  color: var(--text-main);
-  font-family: var(--font-family);
-  overflow-x: hidden;
-  cursor: none;
-  /* Fallback */
-}
-
-/* =====================================================
-     Scroll Progress
-  ===================================================== */
-#scroll-progress {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 4px;
-  background: var(--primary-color);
-  width: 0%;
-  z-index: 10000;
-  transition: width 0.25s ease;
-}
-
-/* =====================================================
-     Hero Section
-  ===================================================== */
-#hero {
-  position: relative;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: none;
+.log {
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-sunken);
   overflow: hidden;
 }
 
-.background-particles {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  pointer-events: auto;
-}
-
-.hero-content {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-}
-
-#main-title {
-  color: var(--primary-color);
-  /* font-family: var(--font-tech); Removed to match P8 design */
-  font-size: 4rem;
-  letter-spacing: -2px;
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-#sub-title {
-  color: var(--accent-color);
-  font-family: var(--font-family);
-  font-size: 1.2rem;
-  font-weight: 300;
-  letter-spacing: 1px;
-  display: block;
-}
-
-/* =====================================================
-     Project Layout
-  ===================================================== */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
-}
-
-.project-overview {
+.log__head {
   display: flex;
   flex-wrap: wrap;
-  gap: 40px;
-  margin-top: 40px;
-}
-
-/* =====================================================
-     Left Column (Bot Interface)
-  ===================================================== */
-.column.left {
-  flex: 1;
-  min-width: 300px;
-}
-
-.bot-messages-box {
-  background: rgba(26, 26, 26, 0.8);
-  border: 1px solid var(--primary-color);
-  padding: 20px;
-  border-radius: 0;
-  box-shadow: 0 0 20px rgba(255, 77, 0, 0.15);
-  margin-bottom: 30px;
-  backdrop-filter: blur(10px);
-}
-
-.bot-messages-box h3 {
-  color: var(--primary-color);
-  font-family: var(--font-tech);
-  font-size: 1.2em;
-  margin-bottom: 15px;
-  text-align: center;
-  letter-spacing: 2px;
-}
-
-#bot-output {
-  background-color: #000;
-  padding: 15px;
-  border-radius: 0;
-  height: 350px;
-  overflow-y: auto;
-  border: 1px solid rgba(255, 77, 0, 0.3);
-  color: #00ff00;
-  /* Classic Terminal Green */
-  font-family: 'Space Mono', monospace;
-  font-size: 0.85rem;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
-/* Scrollbar for logs */
-#bot-output::-webkit-scrollbar {
-  width: 6px;
-}
-
-#bot-output::-webkit-scrollbar-track {
-  background: #111;
-}
-
-#bot-output::-webkit-scrollbar-thumb {
-  background: var(--primary-color);
-  border-radius: 0;
-}
-
-/* Log Messages */
-.log-msg {
-  color: #888;
-}
-
-.system-msg {
-  color: #fff;
-  border-left: 2px solid var(--primary-color);
-  padding-left: 8px;
-}
-
-.success-msg {
-  color: #00ffaa;
-}
-
-.info-msg {
-  color: #00ccff;
-}
-
-.action-msg {
-  color: #ffaa00;
-  font-weight: bold;
-}
-
-.error-msg {
-  color: #ff4444;
-}
-
-.message {
-  padding: 5px 0;
-  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
-}
-
-
-/* =====================================================
-     Right Column (Info)
-  ===================================================== */
-.column.right {
-  flex: 1.5;
-  min-width: 300px;
-}
-
-.key-features h3,
-.technical-specs h3,
-.github-link h3 {
-  color: var(--primary-color);
-  font-family: var(--font-tech);
-  font-size: 1.2em;
-  margin-bottom: 20px;
-  margin-top: 30px;
-  border-left: 3px solid var(--primary-color);
-  padding-left: 15px;
-}
-
-.key-features p,
-.key-features li,
-.technical-specs li {
-  color: var(--text-muted);
-  font-size: 1rem;
-  line-height: 1.6;
-  margin-bottom: 10px;
-}
-
-.key-features strong {
-  color: var(--text-main);
-  font-family: var(--font-tech);
-}
-
-/* Buttons */
-.btn-tech {
-  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  background: transparent;
-  border: 1px solid var(--primary-color);
-  color: var(--primary-color);
-  font-family: var(--font-tech);
-  padding: 12px 24px;
-  text-decoration: none;
-  font-size: 0.9rem;
-  letter-spacing: 1px;
-  transition: all 0.3s ease;
-  cursor: pointer;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s3) var(--s5);
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  color: var(--fg-faint);
 }
 
-.btn-tech:hover {
-  background: rgba(255, 77, 0, 0.1);
-  box-shadow: 0 0 15px rgba(255, 77, 0, 0.4);
-  transform: translateY(-2px);
-  color: #fff;
+.log__badge {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid rgba(var(--accent-rgb), 0.35);
+  border-radius: var(--r);
+  background: var(--accent-wash);
+  color: var(--accent);
+  letter-spacing: 0.08em;
 }
 
-.btn-tech.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  pointer-events: none;
+.log__body {
+  height: clamp(280px, 44vh, 440px);
+  padding: var(--s4) var(--s5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  color: var(--fg-muted);
+  scrollbar-width: thin;
 }
 
+/* One entry, as written by Project4.js */
+.log__line {
+  display: grid;
+  grid-template-columns: 4.5rem auto minmax(0, 1fr);
+  gap: var(--s3);
+  padding-block: 2px;
+  animation: log-in 260ms var(--ease) both;
+}
 
-/* =====================================================
-     Responsive
-  ===================================================== */
-@media (max-width: 900px) {
-  .project-overview {
-    flex-direction: column;
+@keyframes log-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
   }
 
-  #main-title {
-    font-size: 2.5rem;
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.log__t {
+  color: var(--fg-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.log__tag {
+  min-width: 5.5rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.log__line--buy .log__tag {
+  color: var(--accent);
+}
+
+.log__line--sell .log__tag,
+.log__line--recovery .log__tag {
+  color: var(--fg);
+}
+
+.log__line--margin .log__tag {
+  color: var(--fg-muted);
+}
+
+.log__line--sys {
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  color: var(--fg-faint);
+}
+
+.log__line--sys .log__tag {
+  min-width: 0;
+}
+
+.log__note {
+  margin-top: var(--s3);
+  max-width: 62ch;
+  font-size: 0.875rem;
+  color: var(--fg-faint);
+}
+
+@media (max-width: 600px) {
+  .log__line,
+  .log__line--sys {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .log__t {
+    display: none;
   }
 }

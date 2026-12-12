@@ -1,3 +1,31 @@
+/* ---------------------------------------------------------------------------
+   Theme bridge: SVG paint pulled from the CSS tokens in assets/site.css.
+   --------------------------------------------------------------------------- */
+const INK = (function () {
+  var c = {};
+  function read() {
+    var s = getComputedStyle(document.documentElement);
+    c.fg = (s.getPropertyValue('--fg') || '#f4f1ec').trim();
+    c.muted = (s.getPropertyValue('--fg-muted') || '#a5a09a').trim();
+    c.faint = (s.getPropertyValue('--fg-faint') || '#847f78').trim();
+    c.accent = (s.getPropertyValue('--accent') || '#ff5a1f').trim();
+    c.sunken = (s.getPropertyValue('--bg-sunken') || '#080807').trim();
+    c.accentRGB = (s.getPropertyValue('--accent-rgb') || '255, 90, 31').trim();
+    c.fgRGB = (s.getPropertyValue('--fg-rgb') || '244, 241, 236').trim();
+  }
+  read();
+  document.documentElement.addEventListener('themechange', read);
+  return {
+    get fg() { return c.fg; },
+    get muted() { return c.muted; },
+    get faint() { return c.faint; },
+    get accent() { return c.accent; },
+    get sunken() { return c.sunken; },
+    a: function (n) { return 'rgba(' + c.accentRGB + ',' + n + ')'; },
+    f: function (n) { return 'rgba(' + c.fgRGB + ',' + n + ')'; }
+  };
+})();
+
 
 // ============================================================================
 // PROJECT 7: ADVANCED KINEMATICS VISUALIZER
@@ -268,7 +296,7 @@ class App {
     const bg = document.createElementNS(this.svgNS, 'rect');
     bg.setAttribute('width', '100%');
     bg.setAttribute('height', '100%');
-    bg.setAttribute('fill', '#0a0a0a'); // Match theme
+    bg.setAttribute('fill', INK.sunken);
     this.svg.appendChild(bg);
 
     // Create groups in order
@@ -399,20 +427,19 @@ class App {
     // HEADER
     const headerRow = document.createElement('div');
     headerRow.className = 'control-row header';
-    headerRow.style.cssText = 'justify-content:space-between; margin-bottom:10px; border-bottom:1px dashed #333; padding-bottom:5px';
 
     const label = document.createElement('span');
     label.innerText = `LINKS: ${this.arm.getJoints().length}`;
-    label.style.cssText = 'font-family:var(--font-tech); font-size:0.75rem; color:var(--text-muted)';
+    label.className = 'control-row__count';
 
     const btnGroup = document.createElement('div');
     btnGroup.style.display = 'flex';
     btnGroup.style.gap = '5px';
 
-    const minus = document.createElement('button'); minus.className = 'btn-xs'; minus.innerText = '-';
+    const minus = document.createElement('button'); minus.className = 'control-btn control-btn--xs'; minus.innerText = '-';
     minus.onclick = () => this.setLinkCount(this.arm.getJoints().length - 1);
 
-    const plus = document.createElement('button'); plus.className = 'btn-xs'; plus.innerText = '+';
+    const plus = document.createElement('button'); plus.className = 'control-btn control-btn--xs'; plus.innerText = '+';
     plus.onclick = () => this.setLinkCount(this.arm.getJoints().length + 1);
 
     btnGroup.append(minus, plus);
@@ -452,7 +479,7 @@ class App {
       const tInp = document.createElement('input'); tInp.type = 'number';
       tInp.value = Math.round(Math3D.toDeg(j.theta)); tInp.step = 5;
       if (this.mode.includes('IK')) {
-        tInp.readOnly = true; tInp.style.opacity = '0.6'; tInp.style.borderStyle = 'dashed';
+        tInp.readOnly = true;
         j._domInput = tInp;
       } else {
         tInp.oninput = e => j.theta = Math3D.toRad(parseFloat(e.target.value));
@@ -481,7 +508,7 @@ class App {
   createInput(labelName, val, callback) {
     const label = document.createElement('label');
     label.textContent = labelName;
-    label.style.color = 'var(--primary-color)';
+    
 
     const input = document.createElement('input');
     input.type = 'number';
@@ -568,7 +595,7 @@ class App {
     let path = group.firstElementChild;
     if (!path) {
       path = document.createElementNS(this.svgNS, 'path');
-      path.setAttribute('stroke', '#1a1a1a');
+      path.setAttribute('stroke', INK.f(0.08));
       path.setAttribute('stroke-width', '1');
       path.setAttribute('fill', 'none');
       group.appendChild(path);
@@ -578,7 +605,7 @@ class App {
     let axesPath = group.children[1];
     if (!axesPath) {
       axesPath = document.createElementNS(this.svgNS, 'path');
-      axesPath.setAttribute('stroke', '#333');
+      axesPath.setAttribute('stroke', INK.f(0.2));
       axesPath.setAttribute('stroke-width', '2');
       axesPath.setAttribute('fill', 'none');
       group.appendChild(axesPath);
@@ -612,7 +639,7 @@ class App {
     let circle = group.firstElementChild;
     if (!circle) {
       circle = document.createElementNS(this.svgNS, 'circle');
-      circle.setAttribute('stroke', 'rgba(255, 77, 0, 0.15)');
+      circle.setAttribute('stroke', INK.a(0.18));
       circle.setAttribute('fill', 'none');
       circle.setAttribute('stroke-dasharray', '5,5');
       group.appendChild(circle);
@@ -637,13 +664,13 @@ class App {
       const halo = document.createElementNS(this.svgNS, 'circle');
       halo.setAttribute('cx', tScreen.x); halo.setAttribute('cy', tScreen.y);
       halo.setAttribute('r', 8 * this.camera.zoom);
-      halo.setAttribute('fill', 'rgba(0, 255, 255, 0.3)');
+      halo.setAttribute('fill', INK.a(0.22));
       group.appendChild(halo);
 
       const dot = document.createElementNS(this.svgNS, 'circle');
       dot.setAttribute('cx', tScreen.x); dot.setAttribute('cy', tScreen.y);
       dot.setAttribute('r', 3);
-      dot.setAttribute('fill', '#0ff');
+      dot.setAttribute('fill', INK.accent);
       group.appendChild(dot);
     }
   }
@@ -669,7 +696,7 @@ class App {
       const line = document.createElementNS(this.svgNS, 'line');
       line.setAttribute('x1', start.x); line.setAttribute('y1', start.y);
       line.setAttribute('x2', end.x); line.setAttribute('y2', end.y);
-      line.setAttribute('stroke', `rgba(255, 77, 0, ${alpha})`);
+      line.setAttribute('stroke', INK.a(alpha));
       line.setAttribute('stroke-width', 5 * this.camera.zoom);
       line.setAttribute('stroke-linecap', 'round');
       group.appendChild(line);
@@ -677,7 +704,7 @@ class App {
       const joint = document.createElementNS(this.svgNS, 'circle');
       joint.setAttribute('cx', start.x); joint.setAttribute('cy', start.y);
       joint.setAttribute('r', 3 * this.camera.zoom);
-      joint.setAttribute('fill', '#fff');
+      joint.setAttribute('fill', INK.fg);
       group.appendChild(joint);
     }
   }

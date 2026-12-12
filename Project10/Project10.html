@@ -1,514 +1,578 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description"
-        content="Interactive DFT calculator, three denoising algorithms, and digital signal processing tools built from scratch — no libraries.">
-    <title>PROJECT_10 // DSP ENGINE | Jack Lambert</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DSP engine — Jack Lambert</title>
+  <meta name="description" content="An interactive DFT calculator, three denoising algorithms and a full DSP toolkit built from scratch in Python and JavaScript, with no libraries.">
+  <meta name="author" content="Jack Lambert">
+  <link rel="canonical" href="https://thebestjacklambert.github.io/Project10/Project10.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="DSP engine — Jack Lambert">
+  <meta property="og:description" content="An interactive DFT calculator, three denoising algorithms and a full DSP toolkit built from scratch in Python and JavaScript, with no libraries.">
+  <meta property="og:url" content="https://thebestjacklambert.github.io/Project10/Project10.html">
+  <meta property="og:image" content="https://thebestjacklambert.github.io/assets/og-dsp.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="DSP engine — Jack Lambert">
+  <meta name="twitter:description" content="An interactive DFT calculator, three denoising algorithms and a full DSP toolkit built from scratch in Python and JavaScript, with no libraries.">
+  <meta name="twitter:image" content="https://thebestjacklambert.github.io/assets/og-dsp.png">
+  <meta name="theme-color" content="#0e0d0c">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
-        rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="../shared-styles.css">
-    <link rel="stylesheet" href="Project10.css">
+  <!-- Resolve theme before first paint so there is no flash of the wrong ground. -->
+  <script>
+    (function () {
+      var d = document.documentElement, t = null;
+      try { t = localStorage.getItem('jl-theme'); } catch (e) { }
+      d.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+      d.setAttribute('data-js', '');
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+  <link rel="stylesheet" href="Project10.css">
 </head>
 
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
-    <div class="floating-orb orb-1"></div>
-    <div class="floating-orb orb-2"></div>
-    <div class="floating-orb orb-3"></div>
-    <div class="blueprint-overlay"></div>
-    <div class="scanline"></div>
-    <div id="scroll-progress"></div>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="../index.html">
+        <span class="brand__mark" aria-hidden="true">JL</span>
+        <span>Jack Lambert</span>
+        <span class="brand__sub">/ DSP</span>
+      </a>
 
-    <!-- Navigation -->
-    <nav class="hud-nav">
-        <div class="hud-brand">[ JL ] // PROJ_10</div>
-        <ul class="hud-links">
-            <li><a href="../index.html#hero" class="hud-link">HOME</a></li>
-            <li><a href="../index.html#about" class="hud-link">SPECS</a></li>
-            <li><a href="../index.html#projects" class="hud-link active">PROJECTS</a></li>
-            <li><a href="../index.html#contact" class="hud-link">RELAY</a></li>
-        </ul>
-        <div class="hud-status">
-            <div class="hud-indicator">
-                <span class="label">SCROLL</span>
-                <span class="value" id="hud-scroll">0%</span>
-            </div>
-        </div>
-        <div class="hud-toggle">
-            <span class="toggle-label">MODE</span>
-            <div class="toggle-switch render" id="view-toggle" title="Toggle Blueprint/Render mode"></div>
-        </div>
-        <div class="hud-coords" id="hud-coords">
-            X:<span class="coord">0</span> Y:<span class="coord">0</span>
-        </div>
-    </nav>
+      <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
+        aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 7h18M3 12h18M3 17h18" />
+        </svg>
+      </button>
 
-    <!-- Oscilloscope Hero Canvas -->
-    <div class="scope-bg">
-        <canvas id="scope-canvas"></canvas>
+      <nav id="nav-links" class="nav__links" aria-label="Sections">
+        <a class="nav__link" href="../index.html#work" aria-current="true">Work</a>
+        <a class="nav__link" href="../index.html#about">About</a>
+        <a class="nav__link" href="../index.html#experience">Experience</a>
+        <a class="nav__link" href="../index.html#contact">Contact</a>
+        <div class="nav__tools">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+            </svg>
+          </button>
+        </div>
+      </nav>
     </div>
+  </header>
 
-    <!-- Project Hero -->
-    <header class="project-hero">
-        <div class="container">
-            <h1 data-aos="fade-up" data-aos-delay="50">DSP ENGINE</h1>
-            <p class="lead" data-aos="fade-up" data-aos-delay="100">
-                Custom digital signal processing algorithms built from scratch — no external libraries.
-            </p>
-            <div class="tech-stack" data-aos="fade-up" data-aos-delay="150">
-                <span class="authority-tag">PERSONAL PROJECT</span>
-                <span class="tech-tag">DSP</span>
-                <span class="tech-tag">FFT</span>
-                <span class="tech-tag">DENOISING</span>
-                <span class="tech-tag">ALGORITHMS</span>
-                <span class="tech-tag">PYTHON</span>
-                <span class="tech-tag">JAVASCRIPT</span>
-            </div>
-            <div class="hero-actions" data-aos="fade-up" data-aos-delay="200">
-                <a href="https://github.com/thebestjacklambert" target="_blank" class="btn-tech">
-                    <i class="fab fa-github"></i>&nbsp; VIEW ON GITHUB
-                </a>
-            </div>
-        </div>
+  <main id="main">
+
+    <header class="phero page">
+      <p class="phero__crumb">
+        <a href="../index.html#work">Work</a>
+        <span aria-hidden="true">/</span>
+        <span>Signal processing</span>
+      </p>
+      <h1>Signal processing, written from the definition up</h1>
+      <p class="lead">An FFT, an inverse transform and three denoising algorithms, all written from their definitions. The trigonometry underneath them is a Taylor series, because importing <code>math.sin</code> would have skipped the part I wanted to understand.</p>
+      <div class="phero__chips chips">
+        <span class="chip chip--accent">Interactive</span>
+        <span class="chip">Python</span>
+        <span class="chip">JavaScript</span>
+        <span class="chip">FFT</span>
+        <span class="chip">Denoising</span>
+        <span class="chip">No libraries</span>
+      </div>
+      <div class="phero__actions btn-row">
+        <a class="btn btn--quiet" href="https://github.com/thebestjacklambert/DSP" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .83-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+          DSP on GitHub
+        </a>
+        <a class="btn btn--quiet" href="#dft">Try it below</a>
+      </div>
     </header>
 
-    <!-- ==================== INTERACTIVE: DFT Calculator ==================== -->
-    <section class="project-section dft-section" data-aos="fade-up">
-        <div class="container">
-            <h2 class="section-header">// DFT_CALCULATOR <span class="interactive-badge">INTERACTIVE</span></h2>
-            <p class="section-intro">Build a signal from waveforms, then watch the Discrete Fourier Transform decompose
-                it
-                into frequency components — computed in real-time using a from-scratch algorithm.</p>
-
-            <!-- Signal Builder Controls -->
-            <div class="dft-controls">
-                <div class="signal-builder">
-                    <h3>// SIGNAL BUILDER</h3>
-                    <div class="wave-row" id="wave-rows">
-                        <div class="wave-entry" data-index="0">
-                            <select class="wave-type">
-                                <option value="sine">Sine</option>
-                                <option value="cosine">Cosine</option>
-                                <option value="square">Square</option>
-                                <option value="sawtooth">Sawtooth</option>
-                                <option value="triangle">Triangle</option>
-                            </select>
-                            <div class="wave-param">
-                                <label>Freq (Hz)</label>
-                                <input type="range" class="wave-freq styled-slider" min="1" max="32" value="5">
-                                <span class="wave-freq-val">5</span>
-                            </div>
-                            <div class="wave-param">
-                                <label>Amp</label>
-                                <input type="range" class="wave-amp styled-slider" min="0" max="100" value="80">
-                                <span class="wave-amp-val">0.80</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="builder-actions">
-                        <button id="add-wave" class="control-btn"><i class="fas fa-plus"></i> ADD HARMONIC</button>
-                        <button id="add-noise" class="control-btn"><i class="fas fa-random"></i> ADD NOISE</button>
-                        <button id="reset-waves" class="control-btn"><i class="fas fa-redo"></i> RESET</button>
-                    </div>
-                    <div class="sample-info">
-                        <span>N = <strong id="sample-count">128</strong> samples</span>
-                        <span>Fs = <strong>128</strong> Hz</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Dual Canvas Display -->
-            <div class="dft-display">
-                <div class="dft-canvas-wrap">
-                    <div class="canvas-label">TIME DOMAIN — x[n]</div>
-                    <canvas id="time-canvas" width="600" height="250"></canvas>
-                </div>
-                <div class="dft-arrow">
-                    <span>DFT</span>
-                    <i class="fas fa-arrow-right"></i>
-                </div>
-                <div class="dft-canvas-wrap">
-                    <div class="canvas-label">FREQUENCY DOMAIN — |X[k]|</div>
-                    <canvas id="freq-canvas" width="600" height="250"></canvas>
-                </div>
-            </div>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">01</span>
+          <span class="rail__label">Outcome</span>
         </div>
-    </section>
-
-    <!-- ==================== INTERACTIVE: Signal Denoiser ==================== -->
-    <section class="project-section denoise-section" data-aos="fade-up">
-        <div class="container">
-            <h2 class="section-header">// SIGNAL_DENOISER <span class="interactive-badge">INTERACTIVE</span></h2>
-            <p class="section-intro">Three denoising algorithms, one noisy signal. Build a waveform, crank the noise,
-                then compare how each algorithm recovers the original — measured by R&#178; correlation.</p>
-
-            <!-- Signal Builder — full width, same pattern as DFT -->
-            <div class="dft-controls">
-                <div class="signal-builder">
-                    <h3>// SIGNAL BUILDER</h3>
-                    <div class="wave-row" id="denoise-wave-rows">
-                        <div class="wave-entry denoise-wave" data-index="0">
-                            <select class="wave-type">
-                                <option value="sine">Sine</option>
-                                <option value="cosine">Cosine</option>
-                                <option value="square">Square</option>
-                                <option value="sawtooth">Sawtooth</option>
-                                <option value="triangle">Triangle</option>
-                            </select>
-                            <div class="wave-param">
-                                <label>Freq (Hz)</label>
-                                <input type="range" class="wave-freq styled-slider" min="1" max="30" value="3">
-                                <span class="wave-freq-val">3</span>
-                            </div>
-                            <div class="wave-param">
-                                <label>Amp</label>
-                                <input type="range" class="wave-amp styled-slider" min="0" max="100" value="80">
-                                <span class="wave-amp-val">0.80</span>
-                            </div>
-                        </div>
-                        <div class="wave-entry denoise-wave" data-index="1">
-                            <select class="wave-type">
-                                <option value="sine">Sine</option>
-                                <option value="cosine" selected>Cosine</option>
-                                <option value="square">Square</option>
-                                <option value="sawtooth">Sawtooth</option>
-                                <option value="triangle">Triangle</option>
-                            </select>
-                            <div class="wave-param">
-                                <label>Freq (Hz)</label>
-                                <input type="range" class="wave-freq styled-slider" min="1" max="30" value="7">
-                                <span class="wave-freq-val">7</span>
-                            </div>
-                            <div class="wave-param">
-                                <label>Amp</label>
-                                <input type="range" class="wave-amp styled-slider" min="0" max="100" value="60">
-                                <span class="wave-amp-val">0.60</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="builder-actions">
-                        <button id="denoise-add-wave" class="control-btn"><i class="fas fa-plus"></i> ADD HARMONIC</button>
-                        <button id="denoise-reset" class="control-btn"><i class="fas fa-redo"></i> RESET</button>
-                    </div>
-                    <div class="denoise-noise-row">
-                        <div class="wave-param">
-                            <label>Noise</label>
-                            <input type="range" class="styled-slider" id="denoise-noise-level" min="5" max="100"
-                                value="40">
-                            <span id="denoise-noise-val">0.40</span>
-                        </div>
-                        <button id="run-denoise" class="control-btn denoise-run-btn"><i class="fas fa-broom"></i>
-                            DENOISE</button>
-                    </div>
-                    <div class="sample-info">
-                        <span>N = <strong>200</strong> samples</span>
-                    </div>
-                </div>
+        <div class="section__body">
+          <dl class="metrics reveal">
+            <div>
+              <dt>FFT complexity</dt>
+              <dd>O(N log N)</dd>
             </div>
-
-            <!-- Original vs Noisy — side by side like DFT display -->
-            <div class="dft-display denoise-display">
-                <div class="dft-canvas-wrap">
-                    <div class="canvas-label">ORIGINAL SIGNAL</div>
-                    <canvas id="denoise-original" width="600" height="200"></canvas>
-                </div>
-                <div class="dft-arrow">
-                    <span>NOISE</span>
-                    <i class="fas fa-arrow-right"></i>
-                </div>
-                <div class="dft-canvas-wrap">
-                    <div class="canvas-label">NOISY SIGNAL</div>
-                    <canvas id="denoise-noisy" width="600" height="200"></canvas>
-                </div>
+            <div>
+              <dt>Denoising algorithms</dt>
+              <dd data-count>3</dd>
             </div>
-
-            <!-- Three algorithm results -->
-            <div class="compare-grid" id="compare-grid">
-                <div class="compare-card">
-                    <div class="compare-header">
-                        <span class="compare-title">SPECTRAL</span>
-                        <span class="compare-r2" id="compare-r2-spectral">--</span>
-                    </div>
-                    <canvas id="compare-canvas-spectral" width="400" height="140"></canvas>
-                    <p class="compare-desc">Iterative threshold — zeros weak bins, subtracts noise floor</p>
-                </div>
-                <div class="compare-card">
-                    <div class="compare-header">
-                        <span class="compare-title">CONFIDENCE</span>
-                        <span class="compare-r2" id="compare-r2-confidence">--</span>
-                    </div>
-                    <canvas id="compare-canvas-confidence" width="400" height="140"></canvas>
-                    <p class="compare-desc">Logistic curve — soft probability gating per frequency bin</p>
-                </div>
-                <div class="compare-card">
-                    <div class="compare-header">
-                        <span class="compare-title">SORT</span>
-                        <span class="compare-r2" id="compare-r2-sort">--</span>
-                    </div>
-                    <canvas id="compare-canvas-sort" width="400" height="140"></canvas>
-                    <p class="compare-desc">Magnitude cliff — sorts frequencies, cuts below the drop-off</p>
-                </div>
+            <div>
+              <dt>Taylor series terms</dt>
+              <dd data-count>25</dd>
             </div>
+            <div>
+              <dt>External libraries</dt>
+              <dd>0</dd>
+            </div>
+          </dl>
+
+          <div class="prose reveal">
+            <h2>Why build it this way</h2>
+            <p>Most of the time we use Fourier Transforms in our code is from an external library. 
+              You just give it your data and it spits out an output.
+              It's very easy to call, but a lot harder to understand what's actually happening</p>
+            <p>Writing it from the definition up means that I have to actually understand each part, 
+              I have to learn what a frequency bin is, how I should store my phase shifts, and how
+              to make sure I have enough bins so I don't lose any frequencies.
+              Once <code>sin</code> and <code>cos</code> are 25 terms of a Taylor series you wrote,
+              the transform above them is no longer a black box, and neither is the denoising
+              sitting on top of it.</p>
+          </div>
         </div>
+      </div>
     </section>
+    <section class="section" id="dft">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">02</span>
+          <span class="rail__label">DFT calculator</span>
+        </div>
+        <div class="section__body">
+          <div class="section__head reveal">
+            <h2>What does a Fourier Transform do? </h2>
+            <p class="lead">Add waveforms on the top and the Discrete Fourier Transform on the right
+              updates as you go. Both are computed in the browser by the same algorithm as the Python
+              version.</p>
+          </div>
 
-    <!-- ==================== Under the Hood ==================== -->
-    <section class="project-section" data-aos="fade-up">
-        <div class="container">
-            <h2 class="section-header">// UNDER_THE_HOOD</h2>
-            <p class="section-intro">Everything above runs on code written from scratch — no NumPy, no SciPy, not even
-                <code>Math.sin</code>. Click any card to inspect the full source.</p>
+          <div class="rig reveal">
+            <div class="rig__head">
+              <h3>Signal builder</h3>
+            </div>
 
-            <div class="fn-card-grid">
-                <div class="fn-card" data-fn="trig-constants">
-                    <div class="fn-card-header">
-                        <span class="fn-file">trig.py</span>
-                        <span class="fn-name">Constants & Helpers</span>
-                    </div>
-                    <div class="fn-card-desc">Pi constant, iteration config, factorial, and angle wrapping</div>
-                    <div class="fn-card-preview"><code>pi = 3.14159265359159
-iterations = 25</code></div>
+            <div class="wave-row" id="wave-rows">
+              <div class="wave-entry" data-index="0">
+                <div class="wave-pick" data-wave="sine">
+                  <select class="wave-type" aria-label="Waveform 1 type">
+                    <option value="sine" selected>Sine</option>
+                    <option value="cosine">Cosine</option>
+                    <option value="square">Square</option>
+                    <option value="sawtooth">Sawtooth</option>
+                    <option value="triangle">Triangle</option>
+                  </select>
                 </div>
+                <div class="wave-param">
+                  <label>Freq (Hz)</label>
+                  <input type="range" class="wave-freq styled-slider" min="1" max="32" value="5"
+                    aria-label="Waveform 1 frequency">
+                  <span class="wave-freq-val">5</span>
+                </div>
+                <div class="wave-param">
+                  <label>Amp</label>
+                  <input type="range" class="wave-amp styled-slider" min="0" max="100" value="80"
+                    aria-label="Waveform 1 amplitude">
+                  <span class="wave-amp-val">0.80</span>
+                </div>
+              </div>
+            </div>
 
-                <div class="fn-card" data-fn="trig-sincos">
-                    <div class="fn-card-header">
-                        <span class="fn-file">trig.py</span>
-                        <span class="fn-name">sin() / cos() / tan()</span>
-                    </div>
-                    <div class="fn-card-desc">Core trig via Taylor series — 25 terms, no built-in math</div>
-                    <div class="fn-card-preview"><code>def cos(x):
+            <div class="rig__actions">
+              <button id="add-wave" class="control-btn" type="button">Add Wave</button>
+              <button id="add-noise" class="control-btn" type="button">Add Noise</button>
+              <button id="reset-waves" class="control-btn" type="button">Reset</button>
+            </div>
+
+            <p class="formula" id="signal-formula">x(t) = 0.80 &middot; sin(2&pi; &middot; 5t)</p>
+
+            <div class="rig__io">
+              <figure class="plot">
+                <figcaption class="plot__label">Time domain &mdash; x[n]</figcaption>
+                <canvas id="time-canvas" width="600" height="250"
+                  aria-label="Time-domain plot of the built signal"></canvas>
+              </figure>
+              <p class="rig__arrow" aria-hidden="true"><span>DFT</span>&rarr;</p>
+              <figure class="plot">
+                <figcaption class="plot__label">Frequency domain &mdash; |X[k]|</figcaption>
+                <canvas id="freq-canvas" width="600" height="250"
+                  aria-label="Frequency-domain magnitude plot"></canvas>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">03</span>
+          <span class="rail__label">Signal denoiser</span>
+        </div>
+        <div class="section__body">
+          <div class="section__head reveal">
+            <h2>Removing noise from a signal</h2>
+            <p class="lead">Build a signal, add some noise, and see for yourself which algorithm works the best.</p>
+          </div>
+
+          <div class="rig reveal">
+            <div class="rig__head">
+              <h3>Signal builder</h3>
+              <p class="rig__meta"><span>N = <strong>200</strong> samples</span></p>
+            </div>
+
+            <div class="wave-row" id="denoise-wave-rows">
+              <div class="wave-entry denoise-wave" data-index="0">
+                <div class="wave-pick" data-wave="sine">
+                  <select class="wave-type" aria-label="Waveform 1 type">
+                    <option value="sine" selected>Sine</option>
+                    <option value="cosine">Cosine</option>
+                    <option value="square">Square</option>
+                    <option value="sawtooth">Sawtooth</option>
+                    <option value="triangle">Triangle</option>
+                  </select>
+                </div>
+                <div class="wave-param">
+                  <label>Freq (Hz)</label>
+                  <input type="range" class="wave-freq styled-slider" min="1" max="30" value="3"
+                    aria-label="Waveform 1 frequency">
+                  <span class="wave-freq-val">3</span>
+                </div>
+                <div class="wave-param">
+                  <label>Amp</label>
+                  <input type="range" class="wave-amp styled-slider" min="0" max="100" value="80"
+                    aria-label="Waveform 1 amplitude">
+                  <span class="wave-amp-val">0.80</span>
+                </div>
+              </div>
+              <div class="wave-entry denoise-wave" data-index="1">
+                <div class="wave-pick" data-wave="cosine">
+                  <select class="wave-type" aria-label="Waveform 2 type">
+                    <option value="sine">Sine</option>
+                    <option value="cosine" selected>Cosine</option>
+                    <option value="square">Square</option>
+                    <option value="sawtooth">Sawtooth</option>
+                    <option value="triangle">Triangle</option>
+                  </select>
+                </div>
+                <div class="wave-param">
+                  <label>Freq (Hz)</label>
+                  <input type="range" class="wave-freq styled-slider" min="1" max="30" value="7"
+                    aria-label="Waveform 2 frequency">
+                  <span class="wave-freq-val">7</span>
+                </div>
+                <div class="wave-param">
+                  <label>Amp</label>
+                  <input type="range" class="wave-amp styled-slider" min="0" max="100" value="60"
+                    aria-label="Waveform 2 amplitude">
+                  <span class="wave-amp-val">0.60</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rig__actions">
+              <button id="denoise-add-wave" class="control-btn" type="button">Add harmonic</button>
+              <button id="denoise-reset" class="control-btn" type="button">Reset</button>
+            </div>
+
+            <div class="rig__noise">
+              <div class="wave-param">
+                <label for="denoise-noise-level">Noise</label>
+                <input type="range" class="styled-slider" id="denoise-noise-level" min="5" max="100" value="40">
+                <span id="denoise-noise-val">0.40</span>
+              </div>
+            </div>
+
+            <p class="formula" id="denoise-formula">x(t) = 0.80 &middot; sin(2&pi; &middot; 3t) + 0.60 &middot; cos(2&pi; &middot; 7t)</p>
+
+            <div class="rig__io">
+              <figure class="plot">
+                <figcaption class="plot__label">Original signal</figcaption>
+                <canvas id="denoise-original" width="600" height="200"
+                  aria-label="The clean signal before noise"></canvas>
+              </figure>
+              <p class="rig__arrow" aria-hidden="true"><span>Noise</span>&rarr;</p>
+              <figure class="plot">
+                <figcaption class="plot__label">Noisy signal</figcaption>
+                <canvas id="denoise-noisy" width="600" height="200"
+                  aria-label="The signal with noise added"></canvas>
+              </figure>
+            </div>
+          </div>
+
+          <div class="compare-grid reveal" id="compare-grid">
+            <article class="compare-card" data-algo="spectral">
+              <header class="compare-card__head">
+                <h3 class="compare-card__title">Spectral</h3>
+                <span class="compare-card__r2" id="compare-r2-spectral">&mdash;</span>
+              </header>
+              <canvas id="compare-canvas-spectral" width="400" height="140"
+                aria-label="Signal recovered by the spectral algorithm"></canvas>
+              <div class="compare-card__spectrum">
+                <span class="compare-card__spectrum-label">Filter retention</span>
+                <canvas id="compare-spectrum-spectral" class="compare-spectrum" width="400" height="50"
+                  aria-label="Which frequency bins the spectral filter kept"></canvas>
+              </div>
+              <p class="compare-card__desc">Defines what the noise magnitude is recursively, and zeroes everything below the noise floor.</p>
+            </article>
+
+            <article class="compare-card" data-algo="confidence">
+              <header class="compare-card__head">
+                <h3 class="compare-card__title">Confidence</h3>
+                <span class="compare-card__r2" id="compare-r2-confidence">&mdash;</span>
+              </header>
+              <canvas id="compare-canvas-confidence" width="400" height="140"
+                aria-label="Signal recovered by the confidence algorithm"></canvas>
+              <div class="compare-card__spectrum">
+                <span class="compare-card__spectrum-label">Filter retention</span>
+                <canvas id="compare-spectrum-confidence" class="compare-spectrum" width="400" height="50"
+                  aria-label="Which frequency bins the confidence filter kept"></canvas>
+              </div>
+              <p class="compare-card__desc">Recursively defines noise magnitude and logistically shrinks all signal magnitudes.</p>
+            </article>
+
+            <article class="compare-card" data-algo="sort">
+              <header class="compare-card__head">
+                <h3 class="compare-card__title">Sort</h3>
+                <span class="compare-card__r2" id="compare-r2-sort">&mdash;</span>
+              </header>
+              <canvas id="compare-canvas-sort" width="400" height="140"
+                aria-label="Signal recovered by the sort algorithm"></canvas>
+              <div class="compare-card__spectrum">
+                <span class="compare-card__spectrum-label">Filter retention</span>
+                <canvas id="compare-spectrum-sort" class="compare-spectrum" width="400" height="50"
+                  aria-label="Which frequency bins the sort filter kept"></canvas>
+              </div>
+              <p class="compare-card__desc">Sorts frequencies from strongest to weakest, finds the greatest drop
+                 off in magnitude, and zeroes everything after that.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">04</span>
+          <span class="rail__label">Under the hood</span>
+        </div>
+        <div class="section__body">
+          <div class="section__head reveal">
+            <h2>The code</h2>
+            <p class="lead">No NumPy, no SciPy, and no <code>Math.sin</code>. Each layer only depends
+              on the one below it. Click a card to read the source.</p>
+          </div>
+
+          <div class="fn-grid reveal">
+            <div class="fn-layer fn-layer--trig">
+              <span class="fn-layer__name">trig.py</span>
+              <span class="fn-layer__desc">Taylor series fundamentals, no builtins</span>
+            </div>
+            <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/trig.py" data-code-title="trig.py — constants &amp; helpers" data-code-mark="pi = 3.14">
+              <span class="fn-card__head">
+                <span class="fn-card__file">trig.py</span>
+                <span class="fn-card__name">Constants &amp; helpers</span>
+              </span>
+              <span class="fn-card__desc">Pi constant, iteration config, factorial, and angle wrapping</span>
+              <span class="fn-card__preview"><code>pi = 3.14159265359159
+iterations = 25</code></span>
+            </button>
+            <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/trig.py" data-code-title="trig.py — sin() / cos() / tan()" data-code-mark="def cos(x):">
+              <span class="fn-card__head">
+                <span class="fn-card__file">trig.py</span>
+                <span class="fn-card__name">sin() / cos() / tan()</span>
+              </span>
+              <span class="fn-card__desc">Basic trig functions defined by a 25 term Taylor series</span>
+              <span class="fn-card__preview"><code>def cos(x):
   for i in range(iterations):
-    y += 1/(fac(2*i)) * x**(2*i) * (-1)**i</code></div>
-                </div>
-
-                <div class="fn-card" data-fn="trig-generators">
-                    <div class="fn-card-header">
-                        <span class="fn-file">trig.py</span>
-                        <span class="fn-name">Signal Generators</span>
-                    </div>
-                    <div class="fn-card-desc">sine, cosine, square (Fourier series), sawtooth wave builders</div>
-                    <div class="fn-card-preview"><code>def square(x, freq, N, phase, amp):
+    y += 1/(fac(2*i)) * x**(2*i) * (-1)**i</code></span>
+            </button>
+            <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/trig.py" data-code-title="trig.py — signal generators" data-code-mark="def sine(x, freq">
+              <span class="fn-card__head">
+                <span class="fn-card__file">trig.py</span>
+                <span class="fn-card__name">Signal generators</span>
+              </span>
+              <span class="fn-card__desc">Uses trig functions to make signal generators</span>
+              <span class="fn-card__preview"><code>def square(x, freq, N, phase, amp):
   for i in range(1, 10 * iterations):
-    a += sin(...) / (2*i - 1)</code></div>
-                </div>
-
-                <div class="fn-card" data-fn="signals-noise">
-                    <div class="fn-card-header">
-                        <span class="fn-file">signals.py</span>
-                        <span class="fn-name">noise()</span>
-                    </div>
-                    <div class="fn-card-desc">LCG pseudorandom noise with auto-normalization to signal amplitude</div>
-                    <div class="fn-card-preview"><code>def noise(signal, loudness):
+    a += sin(...) / (2*i - 1)</code></span>
+            </button>
+            <div class="fn-layer fn-layer--signals">
+              <span class="fn-layer__name">signals.py</span>
+              <span class="fn-layer__desc">Basic signal processing tools, noise generation, FFT, etc.</span>
+            </div>
+            <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/signals.py" data-code-title="signals.py — noise()" data-code-mark="def noise(signal">
+              <span class="fn-card__head">
+                <span class="fn-card__file">signals.py</span>
+                <span class="fn-card__name">noise()</span>
+              </span>
+              <span class="fn-card__desc">LCG random noise that uses mean and SD to normalize noise magnitude to the signal.</span>
+              <span class="fn-card__preview"><code>def noise(signal, loudness):
     seed = 51925
-    a = 987325234; c = 40871212; m = 1767174</code></div>
-                </div>
-
-                <div class="fn-card" data-fn="signals-dft">
-                    <div class="fn-card-header">
-                        <span class="fn-file">signals.py</span>
-                        <span class="fn-name">dft()</span>
-                    </div>
-                    <div class="fn-card-desc">O(N&#178;) Discrete Fourier Transform — real-valued sin/cos correlation</div>
-                    <div class="fn-card-preview"><code>def dft(x):
+    a = 987325234; c = 40871212; m = 1767174</code></span>
+            </button>
+            <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/signals.py" data-code-title="signals.py — dft()" data-code-mark="def dft(x):">
+              <span class="fn-card__head">
+                <span class="fn-card__file">signals.py</span>
+                <span class="fn-card__name">dft()</span>
+              </span>
+              <span class="fn-card__desc">O(N&#178;) Discrete Fourier Transform</span>
+              <span class="fn-card__preview"><code>def dft(x):
     for j in range(N):
-        a += x[j] * trig.cos(2*pi*j*i/N)</code></div>
-                </div>
-
-                <div class="fn-card" data-fn="signals-fft">
-                    <div class="fn-card-header">
-                        <span class="fn-file">signals.py</span>
-                        <span class="fn-name">fft() / fftorganize()</span>
-                    </div>
-                    <div class="fn-card-desc">Cooley-Tukey radix-2 recursive FFT — O(N log N) with twiddle factors</div>
-                    <div class="fn-card-preview"><code>def fftorganize(x):
+        a += x[j] * trig.cos(2*pi*j*i/N)</code></span>
+            </button>
+            <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/signals.py" data-code-title="signals.py — fft() / fftorganize()" data-code-mark="def fft(x):">
+              <span class="fn-card__head">
+                <span class="fn-card__file">signals.py</span>
+                <span class="fn-card__name">fft() / fftorganize()</span>
+              </span>
+              <span class="fn-card__desc">Cooley-Tukey radix-2 recursive FFT, O(N log N) with twiddle factors</span>
+              <span class="fn-card__preview"><code>def fftorganize(x):
     neven = fftorganize(even)
-    nodd  = fftorganize(odd)</code></div>
-                </div>
-
-                <div class="fn-card" data-fn="signals-ift">
-                    <div class="fn-card-header">
-                        <span class="fn-file">signals.py</span>
-                        <span class="fn-name">ift()</span>
-                    </div>
-                    <div class="fn-card-desc">Inverse Fourier Transform — reconstructs time-domain from magnitude + phase</div>
-                    <div class="fn-card-preview"><code>def ift(mag, phase):
+    nodd  = fftorganize(odd)</code></span>
+            </button>
+            <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/signals.py" data-code-title="signals.py — ift()" data-code-mark="def ift(mag, phase):">
+              <span class="fn-card__head">
+                <span class="fn-card__file">signals.py</span>
+                <span class="fn-card__name">ift()</span>
+              </span>
+              <span class="fn-card__desc">Uses an IFT to rebuild signals from teh frequency and phase components</span>
+              <span class="fn-card__preview"><code>def ift(mag, phase):
     for j in range(length):
-        x += mag[i] * cos(i*j*2π/N + φ[i])</code></div>
-                </div>
-
-                <div class="fn-card" data-fn="denoise-spectral">
-                    <div class="fn-card-header">
-                        <span class="fn-file">denoising.py</span>
-                        <span class="fn-name">spectral()</span>
-                    </div>
-                    <div class="fn-card-desc">Iterative threshold denoiser — zeros weak bins, subtracts noise floor</div>
-                    <div class="fn-card-preview"><code>def spectral(x):
+        x += mag[i] * cos(i*j*2&#960;/N + &#966;[i])</code></span>
+            </button>
+            <div class="fn-layer fn-layer--denoise">
+              <span class="fn-layer__name">denoising.py</span>
+              <span class="fn-layer__desc">Three denoising strategies, imports signals.py</span>
+            </div>
+            <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/denoising.py" data-code-title="denoising.py — spectral()" data-code-mark="def spectral(x):">
+              <span class="fn-card__head">
+                <span class="fn-card__file">denoising.py</span>
+                <span class="fn-card__name">spectral()</span>
+              </span>
+              <span class="fn-card__desc">Iterative threshold denoiser. Zeros weak bins and subtracts the noise floor</span>
+              <span class="fn-card__preview"><code>def spectral(x):
     thresh = noisemean + 3 * noisesd
-    mag[i] -= mean  # subtract floor</code></div>
-                </div>
-
-                <div class="fn-card" data-fn="denoise-confidence">
-                    <div class="fn-card-header">
-                        <span class="fn-file">denoising.py</span>
-                        <span class="fn-name">confidence()</span>
-                    </div>
-                    <div class="fn-card-desc">Logistic confidence gating — soft probability curve per frequency bin</div>
-                    <div class="fn-card-preview"><code>def confidence(x):
+    mag[i] -= mean  # subtract floor</code></span>
+            </button>
+            <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/denoising.py" data-code-title="denoising.py — confidence()" data-code-mark="def confidence(x):">
+              <span class="fn-card__head">
+                <span class="fn-card__file">denoising.py</span>
+                <span class="fn-card__name">confidence()</span>
+              </span>
+              <span class="fn-card__desc">Logistic confidence gating, a soft probability curve per frequency bin</span>
+              <span class="fn-card__preview"><code>def confidence(x):
     factor = (thresh - mag[i]) / noisesd
-    mag[i] *= 1 / (1 + e ** factor)</code></div>
-                </div>
-
-                <div class="fn-card" data-fn="denoise-sort">
-                    <div class="fn-card-header">
-                        <span class="fn-file">denoising.py</span>
-                        <span class="fn-name">sort()</span>
-                    </div>
-                    <div class="fn-card-desc">Magnitude drop-off detector — sorts frequencies, finds the cliff, cuts below</div>
-                    <div class="fn-card-preview"><code>def sort(x):
+    mag[i] *= 1 / (1 + e ** factor)</code></span>
+            </button>
+            <button class="fn-card" type="button" data-code data-code-src="https://github.com/thebestjacklambert/DSP/blob/main/denoising.py" data-code-title="denoising.py — sort()" data-code-mark="def sort(x):">
+              <span class="fn-card__head">
+                <span class="fn-card__file">denoising.py</span>
+                <span class="fn-card__name">sort()</span>
+              </span>
+              <span class="fn-card__desc">Sorts the frequencies, finds the cliff, and cuts below it</span>
+              <span class="fn-card__preview"><code>def sort(x):
     mag = sorted(mag, reverse=True)
-    if differences[i] > 2*sd: remove = i</code></div>
-                </div>
-            </div>
+    if differences[i] > 2*sd: remove = i</code></span>
+            </button>
+          </div>
 
         </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">05</span>
+          <span class="rail__label">Design</span>
+        </div>
+        <div class="section__body">
+          <div class="pbody">
+            <div class="prose reveal">
+              <h2>Goal</h2>
+              <p>Build digital signal processing tools with no external libraries and no copied code.
+                Every operation is computed from first principles, from the trigonometric functions
+                themselves up to full spectral denoising.</p>
+
+              <h3>Architecture</h3>
+              <p>Three files where each layer only depends on the one below it.
+                The JavaScript on this site shows the python's capabilities.</p>
+              <div class="code code--eq">
+                <div class="code__head">
+                  <span>Import chain</span>
+                </div>
+                <pre><code>denoising.py   from signals import fft, ift, noise
+signals.py     import trig
+trig.py        pi, sin, cos, tan </code></pre>
+              </div>
+
+              <h3>Why three denoisers</h3>
+              <p>Each algorithm attacks the same problem differently. <strong>Spectral</strong> uses
+                iterative threshold zeroing, <strong>confidence</strong> applies logistic soft gating
+                per frequency bin, and <strong>sort</strong> exploits the cliff in the magnitude
+                distribution. The R&#178; comparison shows that none of them wins everywhere. The
+                signal shape and the noise level decide which one comes out ahead, which is why all
+                three are useful.</p>
+            </div>
+
+            <aside class="pbody__aside reveal">
+              <div class="panel">
+                <h3 class="panel__title">Stack</h3>
+                <dl class="spec spec--stack">
+                  <div><dt>Language</dt><dd>Python</dd></div>
+                  <div><dt>Trig</dt><dd>25-term Taylor series</dd></div>
+                  <div><dt>DFT</dt><dd>O(N&#178;)</dd></div>
+                  <div><dt>FFT</dt><dd>Cooley-Tukey radix-2, O(N log N)</dd></div>
+                  <div><dt>Noise</dt><dd>LCG pseudorandom normalized noise</dd></div>
+                  <div><dt>Denoising</dt><dd>Spectral, confidence and sort</dd></div>
+                  <div><dt>Metric</dt><dd>R&#178; correlation between recovered and clean</dd></div>
+                </dl>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- Code Modal Overlay -->
-    <div class="code-modal-overlay" id="code-modal">
-        <div class="code-modal">
-            <div class="code-modal-header">
-                <span class="code-modal-title" id="code-modal-title"></span>
-                <div class="code-modal-actions">
-                    <button class="control-btn copy-btn" id="code-modal-copy"><i class="fas fa-copy"></i> COPY</button>
-                    <button class="control-btn" id="code-modal-close"><i class="fas fa-times"></i> CLOSE</button>
-                </div>
-            </div>
-            <pre class="source-code code-modal-body"><code id="code-modal-content"></code></pre>
-        </div>
+    <nav class="pager" aria-label="Project navigation">
+      <a class="pager__link" href="../Project11/Project11.html">
+        <span class="eyebrow">&larr; Previous</span>
+        <span class="pager__title">Neural network that denoises signals</span>
+      </a>
+      <a class="pager__link pager__link--next" href="../Project12/Project12.html">
+        <span class="eyebrow">Next &rarr;</span>
+        <span class="pager__title">Terminal raytracer</span>
+      </a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page site-footer__inner">
+      <span>Jack Lambert &mdash; built by hand, <span data-year>2026</span></span>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#about">About</a>
+        <a href="mailto:thebestjacklambert@gmail.com">Email</a>
+        <a href="https://github.com/thebestjacklambert">GitHub</a>
+      </nav>
+      <span class="hint">press <kbd>jl</kbd></span>
     </div>
+  </footer>
 
-    <!-- ==================== Design & Architecture ==================== -->
-    <section class="project-section" data-aos="fade-up">
-        <div class="container">
-            <h2 class="section-header">// DESIGN</h2>
-
-            <div class="two-col">
-                <div class="column left" data-aos="fade-right">
-                    <div class="project-writeup">
-                        <h3>// GOAL</h3>
-                        <p>Build digital signal processing tools with no external libraries or copying any external code.
-                            Every operation is transparent, computed from first principles.</p>
-
-                        <h3>// ARCHITECTURE</h3>
-                        <p>Three-file stack: <code>trig.py</code> implements low-level math
-                            primitives from Taylor series, <code>signals.py</code> builds
-                            core DSP on top, and <code>denoising.py</code> layers three
-                            distinct denoising strategies. Everything is pure Python arithmetic — no NumPy, no
-                            SciPy, no math module. The JavaScript port mirrors this 1:1.</p>
-
-                        <h3>// DENOISING PHILOSOPHY</h3>
-                        <p>Each algorithm approaches the same problem differently: <strong>spectral</strong> uses
-                            brute-force thresholding, <strong>confidence</strong> applies probabilistic soft gating,
-                            and <strong>sort</strong> exploits the magnitude distribution. The R&#178; comparison
-                            shows that no single approach is universally best.</p>
-                    </div>
-                </div>
-                <div class="column right" data-aos="fade-left">
-                    <div class="key-features tech-panel">
-                        <h3>// IMPLEMENTED MODULES</h3>
-                        <div class="module-grid">
-                            <div class="module-item">
-                                <span class="module-tag">trig.py</span>
-                                <span>sin / cos / tan — Taylor series</span>
-                            </div>
-                            <div class="module-item">
-                                <span class="module-tag">trig.py</span>
-                                <span>arctan / arccos — inverse trig</span>
-                            </div>
-                            <div class="module-item">
-                                <span class="module-tag">signals.py</span>
-                                <span>DFT — O(N&#178;) brute force</span>
-                            </div>
-                            <div class="module-item">
-                                <span class="module-tag">signals.py</span>
-                                <span>FFT — O(N log N) Cooley-Tukey</span>
-                            </div>
-                            <div class="module-item">
-                                <span class="module-tag">signals.py</span>
-                                <span>IFT — inverse reconstruction</span>
-                            </div>
-                            <div class="module-item">
-                                <span class="module-tag">signals.py</span>
-                                <span>Noise — LCG pseudorandom</span>
-                            </div>
-                            <div class="module-item">
-                                <span class="module-tag">denoising.py</span>
-                                <span>Spectral — iterative threshold</span>
-                            </div>
-                            <div class="module-item">
-                                <span class="module-tag">denoising.py</span>
-                                <span>Confidence — logistic gating</span>
-                            </div>
-                            <div class="module-item">
-                                <span class="module-tag">denoising.py</span>
-                                <span>Sort — magnitude drop-off</span>
-                            </div>
-                        </div>
-                        <h3>// PLANNED</h3>
-                        <div class="planned-tags">
-                            <span class="planned-tag">FIR / IIR Filters</span>
-                            <span class="planned-tag">Windowing Functions</span>
-                            <span class="planned-tag">Z-Transform</span>
-                        </div>
-                        <h3>// PROJECT STATUS</h3>
-                        <div class="status-badge-info">
-                            <span class="status-dot"></span> ACTIVE DEVELOPMENT
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="project-footer">
-        <div class="container">
-            <div class="footer-inner" data-aos="fade-up">
-                <a href="../index.html" class="btn-tech">&larr; RETURN_TO_SCHEMATICS</a>
-                <div class="footer-meta">
-                    <p>SYSTEM DESIGN: JACK LAMBERT // 2025</p>
-                    <p class="footer-sub">DSP ENGINE v3.0 — TAYLOR SERIES TRIG / FFT / IFT / 3-MODE DENOISER</p>
-                </div>
-            </div>
-        </div>
-    </footer>
-
-    <a href="#" class="back-to-top" aria-label="Back to Top">
-        <span class="arrow"></span>
-    </a>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-    <script>
-        AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic' });
-        window.addEventListener('scroll', () => {
-            const p = document.getElementById('scroll-progress');
-            const h = document.body.scrollHeight - window.innerHeight;
-            p.style.width = `${(window.scrollY / h) * 100}%`;
-            const b = document.querySelector('.back-to-top');
-            b.classList.toggle('show', window.scrollY > 300);
-        });
-    </script>
-    <script src="Project10.js"></script>
-    <script src="../shared-interactions.js"></script>
+  <script src="../assets/site.js" defer></script>
+  <script src="Project10.js" defer></script>
 </body>
 
 </html>

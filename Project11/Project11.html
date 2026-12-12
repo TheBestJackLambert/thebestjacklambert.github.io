@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neural network that denoises signals — Jack Lambert</title>
+  <meta name="description" content="A four-layer neural network written from scratch in Python, with no NumPy and no autograd, trained to remove noise from FFT magnitude and phase data.">
+  <meta name="author" content="Jack Lambert">
+  <link rel="canonical" href="https://thebestjacklambert.github.io/Project11/Project11.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Neural network that denoises signals — Jack Lambert">
+  <meta property="og:description" content="A four-layer neural network written from scratch in Python, with no NumPy and no autograd, trained to remove noise from FFT magnitude and phase data.">
+  <meta property="og:url" content="https://thebestjacklambert.github.io/Project11/Project11.html">
+  <meta property="og:image" content="https://thebestjacklambert.github.io/assets/og-nn.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Neural network that denoises signals — Jack Lambert">
+  <meta name="twitter:description" content="A four-layer neural network written from scratch in Python, with no NumPy and no autograd, trained to remove noise from FFT magnitude and phase data.">
+  <meta name="twitter:image" content="https://thebestjacklambert.github.io/assets/og-nn.png">
+  <meta name="theme-color" content="#0e0d0c">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Resolve theme before first paint so there is no flash of the wrong ground. -->
+  <script>
+    (function () {
+      var d = document.documentElement, t = null;
+      try { t = localStorage.getItem('jl-theme'); } catch (e) { }
+      d.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+      d.setAttribute('data-js', '');
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="../index.html">
+        <span class="brand__mark" aria-hidden="true">JL</span>
+        <span>Jack Lambert</span>
+        <span class="brand__sub">/ Neural net</span>
+      </a>
+
+      <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
+        aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 7h18M3 12h18M3 17h18" />
+        </svg>
+      </button>
+
+      <nav id="nav-links" class="nav__links" aria-label="Sections">
+        <a class="nav__link" href="../index.html#work" aria-current="true">Work</a>
+        <a class="nav__link" href="../index.html#about">About</a>
+        <a class="nav__link" href="../index.html#experience">Experience</a>
+        <a class="nav__link" href="../index.html#contact">Contact</a>
+        <div class="nav__tools">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+            </svg>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <header class="phero page">
+      <p class="phero__crumb">
+        <a href="../index.html#work">Work</a>
+        <span aria-hidden="true">/</span>
+        <span>Machine learning</span>
+      </p>
+      <h1>A network that cleans up a spectrum</h1>
+      <p class="lead">A four-layer network that takes a noisy frequency spectrum and returns a clean one. There is no framework behind it, so the backward pass is nested loops I wrote myself, and the training data comes from my own <a href="../Project10/Project10.html">DSP code</a>.</p>
+      <div class="phero__chips chips">
+        <span class="chip chip--accent">Backprop by hand</span>
+        <span class="chip">Python</span>
+        <span class="chip">ReLU</span>
+        <span class="chip">Mini-batch SGD</span>
+        <span class="chip">No libraries</span>
+      </div>
+      <div class="phero__actions btn-row">
+        <a class="btn btn--quiet" href="https://github.com/thebestjacklambert/Neural-Networks" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .83-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+          Neural-Networks on GitHub
+        </a>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">01</span>
+          <span class="rail__label">Outcome</span>
+        </div>
+        <div class="section__body">
+          <dl class="metrics reveal">
+            <div>
+              <dt>Parameters</dt>
+              <dd data-count>77,356</dd>
+            </div>
+            <div>
+              <dt>Weight matrices</dt>
+              <dd data-count>4</dd>
+            </div>
+            <div>
+              <dt>Training epochs</dt>
+              <dd data-count>1,000</dd>
+            </div>
+            <div>
+              <dt>External libraries</dt>
+              <dd>0</dd>
+            </div>
+          </dl>
+
+          <div class="prose reveal">
+            <h2>Why write it from scratch</h2>
+            <p>Calling <code>model.fit()</code> teaches you an API rather than an algorithm. This
+              version has no framework at all. The forward pass is three nested loops, the gradients
+              are computed by walking the layers backwards and multiplying by hand, and the trained
+              weights are written to a text file so a separate script can load them and run
+              inference.</p>
+            <p>I already had data for the task. My <a href="../Project10/Project10.html">DSP
+                engine</a> can generate a signal, add controlled noise and take an FFT, so I can
+              produce as many pairs of noisy and clean spectra as I want with exact ground truth. That
+              made it a good problem to learn on.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">02</span>
+          <span class="rail__label">Architecture</span>
+        </div>
+        <div class="section__body">
+          <div class="pbody">
+            <div class="prose reveal">
+              <h3>Shape</h3>
+              <div class="code code--eq">
+                <div class="code__head">
+                  <span>Layer sizes</span>
+                  <span>Train.py</span>
+                </div>
+                <pre><code>input    100   50 magnitude bins + 50 phase bins
+layer 1  128   ReLU
+layer 2  200   ReLU
+layer 3  128   ReLU
+output   100   linear</code></pre>
+              </div>
+              <p>The input is one FFT, flattened. The first fifty values are magnitudes and the second
+                fifty are phases. They sit on completely different scales, so each half is normalised
+                separately: magnitudes are divided by the global maximum, and phases are shifted by
+                the most negative value and then scaled. Feeding raw phase alongside raw magnitude
+                lets the larger of the two dominate every gradient.</p>
+
+              <h3>Predicting the residual</h3>
+              <p>The network does not predict the clean spectrum. It predicts the difference between
+                the clean and the noisy one:</p>
+              <div class="code code--eq">
+                <div class="code__head">
+                  <span>Training target</span>
+                </div>
+                <pre><code>target = clean &minus; dirty</code></pre>
+              </div>
+              <p>This way the network only has to learn the noise, and it starts from a sensible
+                default, because an output of zero passes the input through unchanged. Predicting the
+                spectrum directly forces it to relearn the whole signal, and the earlier versions that
+                did that converged much more slowly.</p>
+
+              <h3>Training</h3>
+              <div class="code code--eq">
+                <div class="code__head">
+                  <span>Hyperparameters</span>
+                  <span>Train.py</span>
+                </div>
+                <pre><code>loss       squared error, dL/dy = 2(guess - target)
+optimiser  plain SGD, gradient averaged over the batch
+batch      20
+lr         0.01
+epochs     1,000</code></pre>
+              </div>
+              <p>The backward pass is the part worth writing out longhand. Blame at the output layer
+                is the loss derivative. For every layer before it, each neuron's blame is the weighted
+                sum of the blames it fed into, gated to zero if that neuron did not fire, because ReLU
+                has no gradient below zero. That gate is a single line, and getting it wrong is a
+                quiet bug, because the network still trains, it just trains badly.</p>
+            </div>
+
+            <aside class="pbody__aside reveal">
+              <div class="panel">
+                <h3 class="panel__title">Parameter count</h3>
+                <div class="scroller">
+                  <table class="dtable">
+                    <thead>
+                      <tr><th scope="col">Matrix</th><th scope="col">Weights</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>100 &rarr; 128</td><td>12,800</td></tr>
+                      <tr><td>128 &rarr; 200</td><td>25,600</td></tr>
+                      <tr><td>200 &rarr; 128</td><td>25,600</td></tr>
+                      <tr><td>128 &rarr; 100</td><td>12,800</td></tr>
+                      <tr><td>biases</td><td>556</td></tr>
+                      <tr class="dtable__total"><td>Total</td><td>77,356</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <p class="small">All of them updated in pure Python, which is as slow as it sounds.</p>
+              </div>
+
+              <div class="panel">
+                <h3 class="panel__title">Where the data comes from</h3>
+                <ul class="prose">
+                  <li>Sum up to 5 random sines and cosines with random amplitude, frequency and phase</li>
+                  <li>Add noise from a linear congruential generator with randomised
+                    <code>a</code>, <code>c</code>, <code>m</code> and seed</li>
+                  <li>FFT both the noisy and the clean version</li>
+                  <li>Write the pair to <code>data.txt</code></li>
+                </ul>
+                <p class="small">Randomising the generator's own constants rather than just its seed
+                  stops the network learning the quirks of one particular PRNG.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">03</span>
+          <span class="rail__label">Code</span>
+        </div>
+        <div class="section__body">
+          <div class="prose reveal">
+            <p>Three files, split so that generating data, training and running the trained network
+              stay separate. Training writes <code>weights.txt</code>, and inference reads it back
+              without needing the training code at all.</p>
+          </div>
+
+          <ul class="files reveal">
+            <li>
+              <a class="file" href="https://github.com/thebestjacklambert/Neural-Networks/blob/main/Data.py" data-code>
+                <span class="file__name">Data.py</span>
+                <span class="file__desc">Generates training pairs: random multi-tone signals, LCG noise, then an FFT of both the dirty and clean versions.</span>
+                <span class="file__go" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+            <li>
+              <a class="file" href="https://github.com/thebestjacklambert/Neural-Networks/blob/main/Train.py" data-code>
+                <span class="file__name">Train.py</span>
+                <span class="file__desc">Normalisation, weight initialisation, the forward and backward passes, and mini-batch gradient descent.</span>
+                <span class="file__go" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+            <li>
+              <a class="file" href="https://github.com/thebestjacklambert/Neural-Networks/blob/main/Network.py" data-code>
+                <span class="file__name">Network.py</span>
+                <span class="file__desc">Inference only. Parses <code>weights.txt</code> back into matrices and runs the forward pass.</span>
+                <span class="file__go" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+          </ul>
+
+          <div class="prose reveal">
+            <h4>What I would fix next</h4>
+            <p>Two things. The weights are stored as plain text, which is why the file is 1.6&nbsp;MB
+              for a fairly small network. And there is no held-out validation set, so I can watch the
+              training loss fall but I cannot say whether it generalises past the hundred signals it
+              trained on. Building that matters more than making the network bigger.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Project navigation">
+      <a class="pager__link" href="../index.html#work">
+        <span class="eyebrow">&larr; Back</span>
+        <span class="pager__title">All work</span>
+      </a>
+      <a class="pager__link pager__link--next" href="../Project10/Project10.html">
+        <span class="eyebrow">Next &rarr;</span>
+        <span class="pager__title">DSP engine</span>
+      </a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page site-footer__inner">
+      <span>Jack Lambert &mdash; built by hand, <span data-year>2026</span></span>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#about">About</a>
+        <a href="mailto:thebestjacklambert@gmail.com">Email</a>
+        <a href="https://github.com/thebestjacklambert">GitHub</a>
+      </nav>
+      <span class="hint">press <kbd>jl</kbd></span>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js" defer></script>
+</body>
+
+</html>

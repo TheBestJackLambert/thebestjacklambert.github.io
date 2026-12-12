@@ -1,176 +1,284 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8">
-  <meta name="description" content="Theremin Project - Hands-free Musical Instrument">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PROJECT_01 // THEREMIN | Jack Lambert</title>
+  <title>Theremin from scratch — Jack Lambert</title>
+  <meta name="description" content="A contactless instrument built from discrete analog parts at GTRI: two Colpitts oscillators, heterodyne mixing, and hand capacitance as the control input.">
+  <meta name="author" content="Jack Lambert">
+  <link rel="canonical" href="https://thebestjacklambert.github.io/Project1/Project1.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Theremin from scratch — Jack Lambert">
+  <meta property="og:description" content="A contactless instrument built from discrete analog parts at GTRI: two Colpitts oscillators, heterodyne mixing, and hand capacitance as the control input.">
+  <meta property="og:url" content="https://thebestjacklambert.github.io/Project1/Project1.html">
+  <meta property="og:image" content="https://thebestjacklambert.github.io/MainSite/images/theramin.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Theremin from scratch — Jack Lambert">
+  <meta name="twitter:description" content="A contactless instrument built from discrete analog parts at GTRI: two Colpitts oscillators, heterodyne mixing, and hand capacitance as the control input.">
+  <meta name="twitter:image" content="https://thebestjacklambert.github.io/MainSite/images/theramin.jpg">
+  <meta name="theme-color" content="#0e0d0c">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 
-  <!-- Google Fonts -->
+  <!-- Resolve theme before first paint so there is no flash of the wrong ground. -->
+  <script>
+    (function () {
+      var d = document.documentElement, t = null;
+      try { t = localStorage.getItem('jl-theme'); } catch (e) { }
+      d.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+      d.setAttribute('data-js', '');
+    })();
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap"
-    rel="stylesheet">
-
-  <!-- AOS CSS -->
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css" rel="stylesheet">
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <!-- Shared Styles -->
-  <link rel="stylesheet" href="../shared-styles.css">
-  <link rel="stylesheet" href="Project1.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
 </head>
 
 <body>
+  <a class="skip" href="#main">Skip to content</a>
 
-  <!-- Floating Orbs -->
-  <div class="floating-orb orb-1"></div>
-  <div class="floating-orb orb-2"></div>
-  <div class="floating-orb orb-3"></div>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="../index.html">
+        <span class="brand__mark" aria-hidden="true">JL</span>
+        <span>Jack Lambert</span>
+        <span class="brand__sub">/ Theremin</span>
+      </a>
 
-  <!-- Blueprint Background -->
-  <div class="blueprint-overlay"></div>
-  <div class="scanline"></div>
+      <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
+        aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 7h18M3 12h18M3 17h18" />
+        </svg>
+      </button>
 
-  <!-- Scroll Progress -->
-  <div id="scroll-progress"></div>
-
-  <!-- Navigation -->
-  <nav class="hud-nav">
-    <div class="hud-brand">[ JL ] // PROJ_01</div>
-    <ul class="hud-links">
-      <li><a href="../index.html#hero" class="hud-link">HOME</a></li>
-      <li><a href="../index.html#about" class="hud-link">SPECS</a></li>
-      <li><a href="../index.html#projects" class="hud-link active">PROJECTS</a></li>
-      <li><a href="../index.html#contact" class="hud-link">RELAY</a></li>
-    </ul>
-    <div class="hud-status">
-      <div class="hud-indicator">
-        <span class="label">SCROLL</span>
-        <span class="value" id="hud-scroll">0%</span>
-      </div>
-    </div>
-    <div class="hud-toggle">
-      <span class="toggle-label">MODE</span>
-      <div class="toggle-switch render" id="view-toggle" title="Toggle Blueprint/Render mode"></div>
-    </div>
-    <div class="hud-coords" id="hud-coords">
-      X:<span class="coord">0</span> Y:<span class="coord">0</span>
-    </div>
-  </nav>
-
-  <!-- Hero Section -->
-  <header class="project-hero">
-    <div class="container">
-      <div class="outcome-badge" data-aos="fade-up">GTRI Internship Project</div>
-      <h1 data-aos="fade-up" data-aos-delay="50">THEREMIN</h1>
-      <p class="lead" data-aos="fade-up" data-aos-delay="100">
-        Designed and built a functional theremin from operational amplifiers and discrete components.
-      </p>
-      <div class="tech-stack" data-aos="fade-up" data-aos-delay="150">
-        <span class="authority-tag">GTRI</span>
-        <span class="tech-tag">CIRCUIT DESIGN</span>
-        <span class="tech-tag">ANALOG</span>
-        <span class="tech-tag">RF OSCILLATION</span>
-      </div>
+      <nav id="nav-links" class="nav__links" aria-label="Sections">
+        <a class="nav__link" href="../index.html#work" aria-current="true">Work</a>
+        <a class="nav__link" href="../index.html#about">About</a>
+        <a class="nav__link" href="../index.html#experience">Experience</a>
+        <a class="nav__link" href="../index.html#contact">Contact</a>
+        <div class="nav__tools">
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+              aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
+            </svg>
+          </button>
+        </div>
+      </nav>
     </div>
   </header>
 
-  <!-- Project Overview & Specs -->
-  <section class="project-section" style="padding-top: 40px;">
-    <div class="container project-overview-grid" style="display:flex; gap:40px; flex-wrap:wrap;">
-      <!-- Left Column -->
-      <div class="column left" style="flex:1; min-width:300px;" data-aos="fade-right">
-        <h2 class="section-header">// MISSION_OVERVIEW</h2>
-        <p style="color:var(--text-muted); line-height:1.6; margin-bottom:20px;">
-          The goal of this project was to creating a musical instrument that could be played without physical contact.
-          We applied principles of analog signal processing, heterodyning, and RF oscillation to detect hand proximity
-          via antenna capacitance.
-        </p>
-      </div>
+  <main id="main">
 
-      <!-- Right Column -->
-      <div class="column right" style="flex:1; min-width:300px;" data-aos="fade-left">
-        <h2 class="section-header">// TECHNOLOGIES</h2>
-        <div class="tech-stack" style="justify-content: flex-start;">
-          <span class="tech-tag">Analog Op-Amps</span>
-          <span class="tech-tag">Colpitts Oscillator</span>
-          <span class="tech-tag">Heterodyning</span>
-          <span class="tech-tag">LT Spice</span>
-          <span class="tech-tag">PCB Soldering</span>
+    <header class="phero page">
+      <p class="phero__crumb">
+        <a href="../index.html#work">Work</a>
+        <span aria-hidden="true">/</span>
+        <span>Analog circuits</span>
+      </p>
+      <h1>A theremin, from op-amps up</h1>
+      <p class="lead">Built during my GTRI internship from operational amplifiers and discrete components, with no synthesiser chip and no microcontroller. The pitch comes from the capacitance of your hand detuning an oscillator.</p>
+      <div class="phero__chips chips">
+        <span class="chip chip--accent">GTRI</span>
+        <span class="chip">Analog</span>
+        <span class="chip">Colpitts oscillator</span>
+        <span class="chip">Heterodyning</span>
+        <span class="chip">LTspice</span>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">01</span>
+          <span class="rail__label">How it works</span>
+        </div>
+        <div class="section__body">
+          <div class="prose reveal">
+            <h2>What I built</h2>
+            <p>Five stages on a breadboard, then soldered: two oscillators, a mixer, a low-pass
+              filter and a volume stage. No synthesiser chip and no microcontroller, so every part of
+              the sound is something the circuit does rather than something a chip was told to do.</p>
+            <p>The design problem is that the thing you are measuring is tiny. Your hand near the
+              antenna adds a few picofarads, which pulls a 400&nbsp;kHz oscillator by a few hundred
+              hertz. That is around a tenth of a percent, and a tenth of a percent of a frequency
+              you cannot hear is another frequency you cannot hear. So I built two oscillators
+              instead of one: a fixed reference, and a variable one whose tank capacitance includes
+              the antenna and therefore includes you. Mixing them throws away the absolute
+              frequencies and keeps the difference, and the difference lands in hearing range. The
+              whole instrument exists to turn a small change into an audible one.</p>
+            <h3>Signal chain</h3>
+            <ol>
+              <li><strong>Reference oscillator.</strong> A Colpitts topology, LC-tuned and left alone.</li>
+              <li><strong>Variable oscillator.</strong> The same build, except its tank capacitance
+                includes the pitch antenna.</li>
+              <li><strong>Mixer.</strong> Multiplies the two, producing sum and difference terms.</li>
+              <li><strong>Low-pass filter.</strong> Discards the sum and keeps the audible beat note.</li>
+              <li><strong>Volume stage.</strong> A second antenna drives an amplitude control, so the
+                left hand shapes dynamics while the right hand plays pitch.</li>
+            </ol>
+            <p>I picked Colpitts because its feedback comes from a capacitive divider, which is the
+              same place the antenna injects its change, and because it is stable enough to build
+              twice and get two oscillators that start out matched. Everything went through LTspice
+              before it went on the bench, which caught my component values and missed
+              the temperature drift entirely.</p>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">02</span>
+          <span class="rail__label">Specification</span>
+        </div>
+        <div class="section__body">
+          <dl class="spec">
+            <div>
+              <dt>Topology</dt>
+              <dd>Dual Colpitts oscillator, heterodyne mixing</dd>
+            </div>
+            <div>
+              <dt>Pitch input</dt>
+              <dd>Antenna capacitance, hand proximity</dd>
+            </div>
+            <div>
+              <dt>Volume input</dt>
+              <dd>Second antenna, amplitude control stage</dd>
+            </div>
+            <div>
+              <dt>Active parts</dt>
+              <dd>Operational amplifiers, discrete transistors</dd>
+            </div>
+            <div>
+              <dt>Simulation</dt>
+              <dd>LTspice, before anything was soldered</dd>
+            </div>
+            <div>
+              <dt>Built at</dt>
+              <dd>GTRI CIPHER Lab, STEM@GTRI summer internship</dd>
+            </div>
+          </dl>
 
-  <!-- Gallery Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// GALLERY</h2>
-      <div class="gallery-grid">
-        <div class="gallery-item" data-aos="fade-up" data-aos-delay="0">
-          <img src="../MainSite/images/theramin.png" alt="Theremin Final Build" loading="lazy">
-        </div>
-        <div class="gallery-item" data-aos="fade-up" data-aos-delay="100">
-          <img src="../MainSite/images/theramininaction.png" alt="Theremin Testing" loading="lazy">
-        </div>
-        <div class="gallery-item" data-aos="fade-up" data-aos-delay="200">
-          <img src="../MainSite/images/Theramincircuit.png" alt="Circuit Schematic" loading="lazy">
+          <div class="prose reveal">
+            <h3>The problem the simulation could not show me</h3>
+            <p>Heterodyning works by taking the difference between two large numbers, which means it
+              also amplifies any difference you did not ask for. The two oscillators drift with
+              temperature at slightly different rates, and that drift lands in the output at full
+              size alongside the signal. In practice the instrument needs re-zeroing every few
+              minutes of play, and it goes out of tune while you are holding still.</p>
+            <p>LTspice never showed this because I simulated the circuit at one temperature. The fix
+              is to temperature-compensate the tank capacitors so the two oscillators drift together
+              rather than apart, and to shield the oscillator section from the antennas so the only
+              coupling between them is the one I designed. Building the thing is what turned
+              "heterodyne mixing" from a block diagram into a set of failure modes.</p>
+          </div>
+
+          <figure class="plot reveal">
+            <figcaption class="plot__label">Beat note against tank capacitance</figcaption>
+            <canvas id="drift-plot" width="600" height="250"
+              aria-label="Two curves of beat frequency against tank capacitance change. In tune, the beat starts at zero hertz with the hand away and rises to about four kilohertz. After a 0.05 percent reference drift, the same curve starts at 200 hertz, so there is no longer a silent position."></canvas>
+            <ul class="plot__key">
+              <li><i style="--key: var(--series-1)"></i>Both oscillators in tune</li>
+              <li><i data-dash style="--key: var(--series-3)"></i>Reference drifted 0.05%</li>
+            </ul>
+          </figure>
+
+          <p class="plot__derived"><strong>Calculated, not measured.</strong> Both curves come from
+            <span class="mono">f&nbsp;=&nbsp;1/(2&pi;&radic;LC)</span> with the reference at
+            400&nbsp;kHz, so the variable oscillator sits at
+            <span class="mono">f&#8320;(1&nbsp;+&nbsp;x)<sup>&minus;&#189;</sup></span> for a
+            fractional tank change <span class="mono">x</span>. I never put a counter on the bench
+            output, so there is no drift measurement to plot. What the equation does show is the
+            shape of the problem: in tune, hands away is silence and the note rises from there.
+            Move the reference by half a thousandth and hands away is a 200&nbsp;Hz tone, with the
+            whole playing range shifted underneath it. That is the re-zeroing.</p>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- Presentation Section -->
-  <section class="project-section">
-    <div class="container">
-      <h2 class="section-header" data-aos="fade-right">// PROJECT_PRESENTATION</h2>
-      <div class="presentation-wrapper" data-aos="fade-up">
-        <iframe
-          src="https://docs.google.com/presentation/d/e/2PACX-1vR2XZFZuYYZj2lNG9B-kYDCXqZSx4Zn6ozmhxXwDCfQklJ2YitZSoFn5Cv7Od3Qcw/embed?start=false&loop=true&delayms=60000"
-          allowfullscreen="true" mozallowfullscreen="true" webkitallowfullscreen="true">
-        </iframe>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">03</span>
+          <span class="rail__label">Build</span>
+        </div>
+        <div class="section__body">
+          <div class="gallery gallery--3">
+            <figure class="reveal">
+              <a class="shot" data-lb href="../MainSite/images/theramin.jpg" data-caption="Finished build">
+                <img src="../MainSite/images/theramin.jpg" alt="The finished theremin on the bench" loading="lazy">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Finished build</figcaption>
+            </figure>
+            <figure class="reveal">
+              <a class="shot" data-lb href="../MainSite/images/theramininaction.jpg" data-caption="Pitch antenna under test">
+                <img src="../MainSite/images/theramininaction.jpg" alt="Testing the theremin, hand near the pitch antenna" loading="lazy">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Pitch antenna under test</figcaption>
+            </figure>
+            <figure class="reveal">
+              <a class="shot" data-lb href="../MainSite/images/Theramincircuit.jpg" data-caption="Circuit schematic">
+                <img src="../MainSite/images/Theramincircuit.jpg" alt="Hand-drawn circuit schematic for the theremin" loading="lazy">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Circuit schematic</figcaption>
+            </figure>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">04</span>
+          <span class="rail__label">Presentation</span>
+        </div>
+        <div class="section__body">
+          <div class="embed embed--slides reveal">
+            <iframe src="https://docs.google.com/presentation/d/e/2PACX-1vR2XZFZuYYZj2lNG9B-kYDCXqZSx4Zn6ozmhxXwDCfQklJ2YitZSoFn5Cv7Od3Qcw/embed?start=false&loop=true&delayms=60000" title="Project slide deck" loading="lazy" allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <!-- Footer -->
-  <footer class="project-footer">
-    <div class="container">
-      <a href="../index.html" class="btn-tech" data-aos="fade-up">← RETURN_TO_SCHEMATICS</a>
-      <p style="margin-top: var(--spacing-lg);">SYSTEM DESIGN: JACK LAMBERT // 2024</p>
+    <nav class="pager" aria-label="Project navigation">
+      <a class="pager__link" href="../Project7/Project7.html">
+        <span class="eyebrow">&larr; Previous</span>
+        <span class="pager__title">Link-joint arm calculator</span>
+      </a>
+      <a class="pager__link pager__link--next" href="../Project2/Project2.html">
+        <span class="eyebrow">Next &rarr;</span>
+        <span class="pager__title">Wi-Fi field detector</span>
+      </a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page site-footer__inner">
+      <span>Jack Lambert &mdash; built by hand, <span data-year>2026</span></span>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="../index.html#work">Work</a>
+        <a href="../index.html#about">About</a>
+        <a href="mailto:thebestjacklambert@gmail.com">Email</a>
+        <a href="https://github.com/thebestjacklambert">GitHub</a>
+      </nav>
+      <span class="hint">press <kbd>jl</kbd></span>
     </div>
   </footer>
 
-  <!-- Back to Top Button -->
-  <a href="#" class="back-to-top" aria-label="Back to Top">
-    <span class="arrow"></span>
-  </a>
-
-  <!-- Scripts -->
-  <script src="https://unpkg.com/@studio-freight/lenis@1.0.29/dist/lenis.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-  <script>
-    AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic' });
-
-    window.addEventListener('scroll', () => {
-      const scrollProgress = document.getElementById('scroll-progress');
-      const totalHeight = document.body.scrollHeight - window.innerHeight;
-      const progress = (window.scrollY / totalHeight) * 100;
-      scrollProgress.style.width = `${progress}%`;
-
-      const backToTop = document.querySelector('.back-to-top');
-      if (window.scrollY > 300) {
-        backToTop.classList.add('show');
-      } else {
-        backToTop.classList.remove('show');
-      }
-    });
-  </script>
-  <script src="../shared-interactions.js"></script>
+  <script src="../assets/site.js" defer></script>
+  <script src="../assets/plot.js" defer></script>
+  <script src="Project1.js" defer></script>
 </body>
 
 </html>

@@ -1,3 +1,40 @@
+/* ---------------------------------------------------------------------------
+   Theme bridge. Every colour comes from the CSS tokens in assets/site.css so
+   the canvases follow the light/dark switch instead of hard-coding orange.
+   --------------------------------------------------------------------------- */
+const INK = (function () {
+  var c = {};
+  function read() {
+    var s = getComputedStyle(document.documentElement);
+    var g = function (n, f) { return (s.getPropertyValue(n) || f).trim(); };
+    c.fg = g('--fg', '#f4f1ec');
+    c.muted = g('--fg-muted', '#a5a09a');
+    c.faint = g('--fg-faint', '#847f78');
+    c.accent = g('--accent', '#ff5a1f');
+    c.s1 = g('--series-1', '#ff5a1f');
+    c.s2 = g('--series-2', '#7f63ae');
+    c.s3 = g('--series-3', '#23a79d');
+    c.accentRGB = g('--accent-rgb', '255, 90, 31');
+    c.fgRGB = g('--fg-rgb', '244, 241, 236');
+  }
+  read();
+  document.documentElement.addEventListener('themechange', function () {
+    read();
+    window.dispatchEvent(new Event('resize'));
+  });
+  return {
+    get fg() { return c.fg; },
+    get muted() { return c.muted; },
+    get faint() { return c.faint; },
+    get accent() { return c.accent; },
+    get s1() { return c.s1; },
+    get s2() { return c.s2; },
+    get s3() { return c.s3; },
+    a: function (n) { return 'rgba(' + c.accentRGB + ',' + n + ')'; },
+    f: function (n) { return 'rgba(' + c.fgRGB + ',' + n + ')'; }
+  };
+})();
+
 // =============================================================
 //  Project 10 — DSP Engine
 //  PORTED DIRECTLY FROM Jack Lambert's Python DSP library
@@ -318,7 +355,7 @@
             }
         }
 
-        return ift(mag, phase).slice(0, N);
+        return { signal: ift(mag, phase).slice(0, N), filteredMag: mag };
     }
 
     // Confidence Denoiser — exact port of denoising.py confidence()
@@ -370,7 +407,7 @@
             mag[i] *= 1 / (1 + Math.pow(eConst, factor));
         }
 
-        return ift(mag, phase).slice(0, N);
+        return { signal: ift(mag, phase).slice(0, N), filteredMag: mag };
     }
 
     // Sort Denoiser — exact port of denoising.py sort()
@@ -414,7 +451,7 @@
             if (sorted.indexOf(originalmag[i]) === -1) originalmag[i] = 0;
         }
 
-        return ift(originalmag, phase).slice(0, N);
+        return { signal: ift(originalmag, phase).slice(0, N), filteredMag: originalmag };
     }
 
     // Wrapper that selects denoiser by name
@@ -422,6 +459,22 @@
         if (method === 'confidence') return denoiseConfidence(x);
         if (method === 'sort') return denoiseSort(x);
         return denoiseSpectral(x);
+    }
+
+    // =============================================================
+    //  Shared: generate the mathematical formula for current signal
+    // =============================================================
+    function buildFormula(entries) {
+        const terms = [];
+        entries.forEach(entry => {
+            const type = entry.querySelector('.wave-type').value;
+            const freq = parseInt(entry.querySelector('.wave-freq').value);
+            const amp = (parseInt(entry.querySelector('.wave-amp').value) / 100).toFixed(2);
+            if (parseFloat(amp) === 0) return;
+            const fn = type === 'cosine' ? 'cos' : type === 'sine' ? 'sin' : type;
+            terms.push(amp + '\u00B7' + fn + '(2\u03C0\u00B7' + freq + 't)');
+        });
+        return terms.length ? 'x(t) = ' + terms.join(' + ') : 'x(t) = 0';
     }
 
     // =============================================================
@@ -458,34 +511,42 @@
     }
 
     // =============================================================
-    //  Shared: draw waveform on canvas
+    //  Shared: size a canvas to its CSS box at device resolution
+    //  Setting canvas.width resets the transform, so the scale has to come
+    //  after it. Four draw routines had this inline; they are the reason it
+    //  is a function now.
     // =============================================================
-    function drawWave(canvas, signal, color, showDots) {
+    function fitCanvas(canvas, ctx) {
         const dpr = window.devicePixelRatio || 1;
         canvas.width = canvas.clientWidth * dpr;
         canvas.height = canvas.clientHeight * dpr;
-        const ctx = canvas.getContext('2d');
+        ctx = ctx || canvas.getContext('2d');
         ctx.scale(dpr, dpr);
-        const w = canvas.clientWidth;
-        const h = canvas.clientHeight;
+        return { ctx: ctx, w: canvas.clientWidth, h: canvas.clientHeight };
+    }
+
+    // =============================================================
+    //  Shared: draw waveform on canvas
+    // =============================================================
+    function drawWave(canvas, signal, color, showDots) {
+        const fit = fitCanvas(canvas);
+        const ctx = fit.ctx, w = fit.w, h = fit.h;
         const N = signal.length;
 
         ctx.clearRect(0, 0, w, h);
 
         // Grid
-        ctx.strokeStyle = 'rgba(255, 77, 0, 0.06)';
+        ctx.strokeStyle = INK.a(0.06);
         ctx.lineWidth = 1;
         for (let x = 0; x < w; x += 30) {
             ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
         }
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.strokeStyle = INK.f(0.15);
         ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
 
         const maxAmp = Math.max(...signal.map(Math.abs), 0.01);
         ctx.strokeStyle = color;
         ctx.lineWidth = showDots ? 2 : 1.5;
-        ctx.shadowColor = color;
-        ctx.shadowBlur = showDots ? 6 : 4;
         ctx.beginPath();
         for (let i = 0; i < N; i++) {
             const x = (i / N) * w;
@@ -493,7 +554,6 @@
             if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
-        ctx.shadowBlur = 0;
 
         // Sample dots
         if (showDots) {
@@ -512,62 +572,234 @@
     // =============================================================
     //  1. OSCILLOSCOPE HERO ANIMATION
     // =============================================================
-    const scopeCanvas = document.getElementById('scope-canvas');
-    if (scopeCanvas) {
-        const sctx = scopeCanvas.getContext('2d');
-        let scopeFrame = 0;
+    /* The hero oscilloscope was removed when this page moved onto the shared
+       design system; every project header is text-only now. */
 
-        function drawScope() {
-            const dpr = window.devicePixelRatio || 1;
-            scopeCanvas.width = scopeCanvas.clientWidth * dpr;
-            scopeCanvas.height = scopeCanvas.clientHeight * dpr;
-            sctx.scale(dpr, dpr);
-            const w = scopeCanvas.clientWidth;
-            const h = scopeCanvas.clientHeight;
+    // =============================================================
+    //  WAVEFORM PICKERS
+    //  A select-only combobox built over the <select> already in each row.
+    //  The select stays in the DOM as the value holder: everything below
+    //  still reads .value off it. This builds the button and the menu, and
+    //  both draw the waveform as a glyph.
+    //  Add harmonic and Reset rebuild rows, so an observer picks up any new
+    //  pickers and the rig handlers do not have to know about this at all.
+    // =============================================================
+    (function wavePickers() {
+        let open = null;
+        let uid = 0;
 
-            sctx.clearRect(0, 0, w, h);
+        function opts(pick) {
+            return Array.prototype.slice.call(pick._menu.children);
+        }
 
-            sctx.strokeStyle = 'rgba(255, 77, 0, 0.04)';
-            sctx.lineWidth = 1;
-            const gs = 40;
-            for (let x = 0; x < w; x += gs) {
-                sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, h); sctx.stroke();
+        function sync(pick) {
+            const select = pick._select;
+            const value = select.value;
+            const chosen = select.options[select.selectedIndex];
+            pick.dataset.wave = value;
+            pick._glyph.dataset.wave = value;
+            pick._name.textContent = chosen ? chosen.textContent : value;
+            opts(pick).forEach((li) => {
+                li.setAttribute('aria-selected', li.dataset.value === value ? 'true' : 'false');
+            });
+        }
+
+        function place(pick) {
+            const r = pick._btn.getBoundingClientRect();
+            const menu = pick._menu;
+            menu.style.width = r.width + 'px';
+            menu.style.left = (r.left + window.scrollX) + 'px';
+            // Drop down, unless the row sits low enough that the menu would
+            // run off the bottom of the window.
+            const h = menu.offsetHeight;
+            const below = r.bottom + 4 + h <= window.innerHeight;
+            menu.style.top = (below ? r.bottom + 4 : r.top - h - 4) + window.scrollY + 'px';
+        }
+
+        function setActive(pick, i) {
+            const list = opts(pick);
+            i = Math.max(0, Math.min(list.length - 1, i));
+            list.forEach((li, k) => {
+                if (k === i) li.dataset.active = '';
+                else delete li.dataset.active;
+            });
+            pick._active = i;
+            pick._btn.setAttribute('aria-activedescendant', list[i].id);
+        }
+
+        function openMenu(pick) {
+            if (open && open !== pick) closeMenu(open);
+            open = pick;
+            document.body.appendChild(pick._menu);
+            pick._menu.hidden = false;
+            pick._btn.setAttribute('aria-expanded', 'true');
+            place(pick);
+            setActive(pick, pick._select.selectedIndex);
+        }
+
+        function closeMenu(pick, refocus) {
+            pick._menu.hidden = true;
+            if (pick._menu.parentNode) pick._menu.parentNode.removeChild(pick._menu);
+            pick._btn.setAttribute('aria-expanded', 'false');
+            pick._btn.removeAttribute('aria-activedescendant');
+            if (open === pick) open = null;
+            if (refocus) pick._btn.focus();
+        }
+
+        function choose(pick, value) {
+            const select = pick._select;
+            if (select.value !== value) {
+                select.value = value;
+                // The rigs listen for change on the row container.
+                select.dispatchEvent(new Event('change', { bubbles: true }));
             }
-            for (let y = 0; y < h; y += gs) {
-                sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(w, y); sctx.stroke();
-            }
+            sync(pick);
+        }
 
-            const waves = [
-                { freq: 0.008, amp: 0.25, speed: 0.015, color: 'rgba(255, 77, 0, 0.4)', lw: 2 },
-                { freq: 0.02, amp: 0.12, speed: 0.025, color: 'rgba(255, 140, 0, 0.25)', lw: 1.5 },
-                { freq: 0.035, amp: 0.08, speed: 0.04, color: 'rgba(255, 77, 0, 0.15)', lw: 1 },
-            ];
+        function enhance(pick) {
+            const select = pick.querySelector('.wave-type');
+            if (!select || pick.dataset.enhanced !== undefined) return;
 
-            waves.forEach(wave => {
-                sctx.strokeStyle = wave.color;
-                sctx.lineWidth = wave.lw;
-                sctx.beginPath();
-                for (let x = 0; x < w; x += 2) {
-                    const y = h / 2 +
-                        sin(x * wave.freq + scopeFrame * wave.speed) * h * wave.amp +
-                        sin(x * wave.freq * 2.3 + scopeFrame * wave.speed * 1.7) * h * wave.amp * 0.3;
-                    if (x === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
-                }
-                sctx.stroke();
+            const id = 'wave-menu-' + (++uid);
+            const label = select.getAttribute('aria-label') || 'Waveform type';
+            select.tabIndex = -1;
+            select.setAttribute('aria-hidden', 'true');
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'wave-pick__btn';
+            btn.setAttribute('role', 'combobox');
+            btn.setAttribute('aria-haspopup', 'listbox');
+            btn.setAttribute('aria-expanded', 'false');
+            btn.setAttribute('aria-controls', id);
+            btn.setAttribute('aria-label', label);
+
+            const glyph = document.createElement('span');
+            glyph.className = 'wave-glyph';
+            const name = document.createElement('span');
+            name.className = 'wave-pick__name';
+            const chev = document.createElement('span');
+            chev.className = 'wave-pick__chev';
+            btn.append(glyph, name, chev);
+
+            const menu = document.createElement('ul');
+            menu.className = 'wave-menu';
+            menu.id = id;
+            menu.hidden = true;
+            menu.setAttribute('role', 'listbox');
+            menu.setAttribute('aria-label', label);
+            Array.prototype.forEach.call(select.options, (opt, i) => {
+                const li = document.createElement('li');
+                li.className = 'wave-menu__opt';
+                li.id = id + '-' + i;
+                li.setAttribute('role', 'option');
+                li.dataset.value = opt.value;
+                const g = document.createElement('span');
+                g.className = 'wave-glyph';
+                g.dataset.wave = opt.value;
+                const t = document.createElement('span');
+                t.textContent = opt.textContent;
+                li.append(g, t);
+                menu.appendChild(li);
             });
 
-            const glow = sctx.createLinearGradient(0, h / 2 - 60, 0, h / 2 + 60);
-            glow.addColorStop(0, 'rgba(255, 77, 0, 0)');
-            glow.addColorStop(0.5, 'rgba(255, 77, 0, 0.02)');
-            glow.addColorStop(1, 'rgba(255, 77, 0, 0)');
-            sctx.fillStyle = glow;
-            sctx.fillRect(0, h / 2 - 60, w, 120);
+            pick._select = select;
+            pick._btn = btn;
+            pick._menu = menu;
+            pick._glyph = glyph;
+            pick._name = name;
+            pick._active = select.selectedIndex;
 
-            scopeFrame++;
-            requestAnimationFrame(drawScope);
+            btn.addEventListener('click', () => {
+                if (menu.hidden) openMenu(pick);
+                else closeMenu(pick, true);
+            });
+
+            btn.addEventListener('keydown', (e) => {
+                const isOpen = !menu.hidden;
+                switch (e.key) {
+                    case 'ArrowDown':
+                        e.preventDefault();
+                        isOpen ? setActive(pick, pick._active + 1) : openMenu(pick);
+                        break;
+                    case 'ArrowUp':
+                        e.preventDefault();
+                        isOpen ? setActive(pick, pick._active - 1) : openMenu(pick);
+                        break;
+                    case 'Home':
+                        if (isOpen) { e.preventDefault(); setActive(pick, 0); }
+                        break;
+                    case 'End':
+                        if (isOpen) { e.preventDefault(); setActive(pick, menu.children.length - 1); }
+                        break;
+                    case 'Enter':
+                    case ' ':
+                        e.preventDefault();
+                        if (isOpen) {
+                            choose(pick, menu.children[pick._active].dataset.value);
+                            closeMenu(pick, true);
+                        } else {
+                            openMenu(pick);
+                        }
+                        break;
+                    case 'Escape':
+                        if (isOpen) { e.preventDefault(); closeMenu(pick, true); }
+                        break;
+                    case 'Tab':
+                        if (isOpen) closeMenu(pick);
+                        break;
+                }
+            });
+
+            menu.addEventListener('click', (e) => {
+                const li = e.target.closest('.wave-menu__opt');
+                if (!li) return;
+                choose(pick, li.dataset.value);
+                closeMenu(pick, true);
+            });
+
+            menu.addEventListener('mousemove', (e) => {
+                const li = e.target.closest('.wave-menu__opt');
+                if (li) setActive(pick, opts(pick).indexOf(li));
+            });
+
+            pick.appendChild(btn);
+            pick.dataset.enhanced = '';
+            sync(pick);
         }
-        drawScope();
-    }
+
+        function enhanceAll(root) {
+            (root || document).querySelectorAll('.wave-pick').forEach(enhance);
+        }
+
+        enhanceAll();
+
+        ['wave-rows', 'denoise-wave-rows'].forEach((id) => {
+            const host = document.getElementById(id);
+            if (!host) return;
+            new MutationObserver(() => {
+                enhanceAll(host);
+                // A row can be removed while its menu is open.
+                if (open && !document.contains(open)) closeMenu(open);
+            }).observe(host, { childList: true, subtree: true });
+        });
+
+        // Keep the button honest if anything sets the select directly.
+        document.addEventListener('change', (e) => {
+            const pick = e.target.closest && e.target.closest('.wave-pick');
+            if (pick && pick._select) sync(pick);
+        });
+
+        document.addEventListener('pointerdown', (e) => {
+            if (!open) return;
+            if (open.contains(e.target) || open._menu.contains(e.target)) return;
+            closeMenu(open);
+        });
+
+        window.addEventListener('resize', () => {
+            if (open) closeMenu(open);
+        });
+    })();
 
     // =============================================================
     //  2. INTERACTIVE DFT CALCULATOR
@@ -594,32 +826,28 @@
         }
 
         function drawTimeDomain(signal) {
-            drawWave(timeCanvas, signal, '#ff4d00', true);
+            drawWave(timeCanvas, signal, INK.accent, true);
             const ctx = timeCanvas.getContext('2d');
             const w = timeCanvas.clientWidth;
             const h = timeCanvas.clientHeight;
             ctx.font = '10px "Space Mono", monospace';
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            ctx.fillStyle = INK.f(0.3);
             ctx.fillText('n \u2192', w - 30, h / 2 + 15);
             ctx.fillText('x[n]', 5, 15);
         }
 
         function drawFreqDomain(stren) {
-            const dpr = window.devicePixelRatio || 1;
-            freqCanvas.width = freqCanvas.clientWidth * dpr;
-            freqCanvas.height = freqCanvas.clientHeight * dpr;
-            fctx.scale(dpr, dpr);
-            const w = freqCanvas.clientWidth;
-            const h = freqCanvas.clientHeight;
+            const fit = fitCanvas(freqCanvas, fctx);
+            const w = fit.w, h = fit.h;
 
             fctx.clearRect(0, 0, w, h);
 
-            fctx.strokeStyle = 'rgba(255, 77, 0, 0.06)';
+            fctx.strokeStyle = INK.a(0.06);
             fctx.lineWidth = 1;
             for (let x = 0; x < w; x += 30) {
                 fctx.beginPath(); fctx.moveTo(x, 0); fctx.lineTo(x, h); fctx.stroke();
             }
-            fctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+            fctx.strokeStyle = INK.f(0.15);
             fctx.beginPath(); fctx.moveTo(0, h - 30); fctx.lineTo(w, h - 30); fctx.stroke();
 
             const halfN = Math.floor(N / 2);
@@ -632,27 +860,24 @@
                 const y = h - 30 - barH;
 
                 const grad = fctx.createLinearGradient(x, y, x, h - 30);
-                grad.addColorStop(0, '#ff4d00');
-                grad.addColorStop(1, 'rgba(255, 77, 0, 0.2)');
+                grad.addColorStop(0, INK.accent);
+                grad.addColorStop(1, INK.a(0.2));
                 fctx.fillStyle = grad;
                 fctx.fillRect(x, y, barWidth - 1, barH);
 
-                if (stren[k] / maxMag > 0.3) {
-                    fctx.shadowColor = 'rgba(255, 77, 0, 0.6)';
-                    fctx.shadowBlur = 10;
+                if (stren[k] / maxMag > 0.15) {
                     fctx.fillRect(x, y, barWidth - 1, 3);
-                    fctx.shadowBlur = 0;
 
-                    if (stren[k] / maxMag > 0.5) {
+                    if (stren[k] / maxMag > 0.35) {
                         fctx.font = '9px "Space Mono", monospace';
-                        fctx.fillStyle = '#ff8c00';
-                        fctx.fillText(`${k}Hz`, x - 2, y - 6);
+                        fctx.fillStyle = INK.faint;
+                        fctx.fillText(`${k} Hz`, x - 2, y - 6);
                     }
                 }
             }
 
             fctx.font = '10px "Space Mono", monospace';
-            fctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            fctx.fillStyle = INK.f(0.3);
             fctx.fillText('k (Hz) \u2192', w - 60, h - 12);
             fctx.fillText('|X[k]|', 5, 15);
         }
@@ -662,6 +887,15 @@
             const { stren } = fft(signal);
             drawTimeDomain(signal);
             drawFreqDomain(stren);
+
+            // Update formula display
+            const formulaEl = document.getElementById('signal-formula');
+            if (formulaEl) {
+                const entries = document.querySelectorAll('#wave-rows .wave-entry');
+                let formula = buildFormula(entries);
+                if (noiseLevel > 0) formula += ' + noise';
+                formulaEl.textContent = formula;
+            }
         }
 
         // Event delegation for wave controls
@@ -685,13 +919,15 @@
             entry.dataset.index = waveIndex++;
             const nextFreq = 5 * (waveIndex);
             entry.innerHTML = `
-        <select class="wave-type">
-          <option value="sine">Sine</option>
-          <option value="cosine">Cosine</option>
-          <option value="square">Square</option>
-          <option value="sawtooth">Sawtooth</option>
-          <option value="triangle">Triangle</option>
-        </select>
+        <div class="wave-pick" data-wave="sine">
+          <select class="wave-type" aria-label="Waveform ${waveIndex} type">
+            <option value="sine">Sine</option>
+            <option value="cosine">Cosine</option>
+            <option value="square">Square</option>
+            <option value="sawtooth">Sawtooth</option>
+            <option value="triangle">Triangle</option>
+          </select>
+        </div>
         <div class="wave-param">
           <label>Freq (Hz)</label>
           <input type="range" class="wave-freq styled-slider" min="1" max="32" value="${Math.min(nextFreq, 32)}">
@@ -718,7 +954,7 @@
         document.getElementById('add-noise').addEventListener('click', () => {
             noiseLevel = noiseLevel > 0 ? 0 : 0.15;
             document.getElementById('add-noise').style.borderColor =
-                noiseLevel > 0 ? '#ff4d00' : 'rgba(255,77,0,0.3)';
+                noiseLevel > 0 ? INK.accent : INK.a(0.3);
             updateDFT();
         });
 
@@ -727,13 +963,15 @@
             const row = document.getElementById('wave-rows');
             row.innerHTML = `
         <div class="wave-entry" data-index="0">
-          <select class="wave-type">
-            <option value="sine">Sine</option>
-            <option value="cosine">Cosine</option>
-            <option value="square">Square</option>
-            <option value="sawtooth">Sawtooth</option>
-            <option value="triangle">Triangle</option>
-          </select>
+          <div class="wave-pick" data-wave="sine">
+            <select class="wave-type" aria-label="Waveform 1 type">
+              <option value="sine">Sine</option>
+              <option value="cosine">Cosine</option>
+              <option value="square">Square</option>
+              <option value="sawtooth">Sawtooth</option>
+              <option value="triangle">Triangle</option>
+            </select>
+          </div>
           <div class="wave-param">
             <label>Freq (Hz)</label>
             <input type="range" class="wave-freq styled-slider" min="1" max="32" value="5">
@@ -782,8 +1020,15 @@
             lastClean = clean;
             lastNoisy = noisy;
 
-            drawWave(denoiseOriginal, clean, '#ff4d00', false);
-            drawWave(denoiseNoisy, noisy, '#ff6b6b', false);
+            drawWave(denoiseOriginal, clean, INK.accent, false);
+            drawWave(denoiseNoisy, noisy, INK.accent, false);
+
+            // Update formula display
+            const formulaEl = document.getElementById('denoise-formula');
+            if (formulaEl) {
+                const entries = document.querySelectorAll('#denoise-wave-rows .wave-entry');
+                formulaEl.textContent = buildFormula(entries) + ' + noise(' + noiseLvl.toFixed(2) + ')';
+            }
         }
 
         // Compute R² correlation
@@ -800,21 +1045,149 @@
             return r * r;
         }
 
+        // Channel colors — oscilloscope style
+        const chColors = {
+            spectral:   INK.s1,
+            confidence: INK.s2,
+            sort:       INK.s3
+        };
+
+        // Draw a single algorithm result with the original signal as a visible ghost
+        function drawCompareCard(canvas, original, denoised, color) {
+            const fit = fitCanvas(canvas);
+            const ctx = fit.ctx, w = fit.w, h = fit.h;
+            const N = denoised.length;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Grid
+            ctx.strokeStyle = INK.a(0.06);
+            ctx.lineWidth = 1;
+            for (let x = 0; x < w; x += 30) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+            }
+            ctx.strokeStyle = INK.f(0.12);
+            ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+            const maxAmp = Math.max(
+                ...original.map(Math.abs),
+                ...denoised.map(Math.abs),
+                0.01
+            );
+
+            // Original — dashed ghost (warm tone, more visible)
+            ctx.strokeStyle = INK.f(0.18);
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            for (let i = 0; i < N; i++) {
+                const x = (i / N) * w;
+                const y = h / 2 - (original[i] / maxAmp) * (h * 0.4);
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Denoised — channel color
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            for (let i = 0; i < N; i++) {
+                const x = (i / N) * w;
+                const y = h / 2 - (denoised[i] / maxAmp) * (h * 0.4);
+                if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+        }
+
+        // Draw filter retention — shows what % of each frequency bin was kept
+        function drawSpectrum(canvas, noisyMag, denoisedMag, color) {
+            const fit = fitCanvas(canvas);
+            const ctx = fit.ctx, w = fit.w, h = fit.h;
+            const halfN = Math.floor(noisyMag.length / 2);
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Compute retention ratio per bin
+            const barW = w / halfN;
+            let binsKept = 0;
+            for (let k = 0; k < halfN; k++) {
+                const ratio = noisyMag[k] > 0.5 ? Math.min(denoisedMag[k] / noisyMag[k], 1) : 0;
+                const barH = ratio * (h - 2);
+                const x = k * barW;
+
+                if (ratio > 0.1) binsKept++;
+
+                // Dim background for every bin (shows the frequency axis)
+                ctx.fillStyle = INK.f(0.03);
+                ctx.fillRect(x, 2, barW - 0.5, h - 2);
+
+                if (barH < 0.5) continue;
+
+                // Retention bar — opacity scales with retention
+                ctx.globalAlpha = 0.25 + ratio * 0.65;
+                ctx.fillStyle = color;
+                ctx.fillRect(x, h - barH, barW - 0.5, barH);
+
+                // Glow cap on strongly retained bins
+                if (ratio > 0.5) {
+                    ctx.globalAlpha = ratio;
+                    ctx.fillRect(x, h - barH, barW - 0.5, 1.5);
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            // Bin count annotation
+            ctx.font = '8px "Space Mono", monospace';
+            ctx.fillStyle = INK.f(0.3);
+            ctx.textAlign = 'right';
+            ctx.fillText(binsKept + '/' + halfN + ' bins', w - 4, 10);
+            ctx.textAlign = 'left';
+        }
+
         function runDenoiser() {
             if (!lastNoisy) updateDenoisePreview();
 
-            // Run all three algorithms into comparison cards
             const methods = ['spectral', 'confidence', 'sort'];
+            const r2scores = {};
+
+            // Get noisy spectrum once for all spectrum comparisons
+            const noisyFFT = fft(lastNoisy);
+
             methods.forEach((m) => {
                 const canvas = document.getElementById('compare-canvas-' + m);
+                const specCanvas = document.getElementById('compare-spectrum-' + m);
                 const badge = document.getElementById('compare-r2-' + m);
                 if (canvas) {
-                    const result = denoise(lastNoisy, m);
-                    drawWave(canvas, result, '#ff8c00', false);
-                    const r2val = computeR2(lastClean, result, DN);
+                    const { signal, filteredMag } = denoise(lastNoisy, m);
+                    drawCompareCard(canvas, lastClean, signal, chColors[m]);
+                    const r2val = computeR2(lastClean, signal, DN);
+                    r2scores[m] = r2val;
                     if (badge) badge.textContent = 'R\u00B2 = ' + r2val.toFixed(4);
+
+                    // Draw filter retention — actual internal magnitudes, no roundtrip
+                    if (specCanvas) {
+                        drawSpectrum(specCanvas, noisyFFT.stren, filteredMag, chColors[m]);
+                    }
                 }
             });
+
+            // Highlight the winner card with subtle emphasis
+            let bestMethod = null, bestR2 = -1;
+            for (const m in r2scores) {
+                if (r2scores[m] > bestR2) { bestR2 = r2scores[m]; bestMethod = m; }
+            }
+            document.querySelectorAll('.compare-card').forEach(card => {
+                const isWinner = card.dataset.algo === bestMethod;
+                card.classList.toggle('compare-winner', isWinner);
+            });
+        }
+
+        // Debounced auto-denoise — runs algorithms as user adjusts sliders
+        let _denoiseTimer = null;
+        function queueDenoise() {
+            clearTimeout(_denoiseTimer);
+            _denoiseTimer = setTimeout(runDenoiser, 280);
         }
 
         // Denoise wave builder controls
@@ -827,15 +1200,18 @@
                 e.target.closest('.wave-entry').querySelector('.wave-amp-val').textContent = (parseInt(e.target.value) / 100).toFixed(2);
             }
             updateDenoisePreview();
+            queueDenoise();
         });
         denoiseRows.addEventListener('change', () => {
             updateDenoisePreview();
+            queueDenoise();
         });
 
         // Noise level slider
         document.getElementById('denoise-noise-level').addEventListener('input', (e) => {
             document.getElementById('denoise-noise-val').textContent = (parseInt(e.target.value) / 100).toFixed(2);
             updateDenoisePreview();
+            queueDenoise();
         });
 
         // Add harmonic
@@ -846,13 +1222,15 @@
             entry.dataset.index = denoiseWaveIdx++;
             const nextFreq = Math.min(3 + denoiseWaveIdx * 4, 30);
             entry.innerHTML = `
-        <select class="wave-type">
-          <option value="sine">Sine</option>
-          <option value="cosine">Cosine</option>
-          <option value="square">Square</option>
-          <option value="sawtooth">Sawtooth</option>
-          <option value="triangle">Triangle</option>
-        </select>
+        <div class="wave-pick" data-wave="sine">
+          <select class="wave-type" aria-label="Waveform ${denoiseWaveIdx} type">
+            <option value="sine">Sine</option>
+            <option value="cosine">Cosine</option>
+            <option value="square">Square</option>
+            <option value="sawtooth">Sawtooth</option>
+            <option value="triangle">Triangle</option>
+          </select>
+        </div>
         <div class="wave-param">
           <label>Freq (Hz)</label>
           <input type="range" class="wave-freq styled-slider" min="1" max="30" value="${nextFreq}">
@@ -870,22 +1248,26 @@
             entry.querySelector('.wave-remove').addEventListener('click', () => {
                 entry.remove();
                 updateDenoisePreview();
+                queueDenoise();
             });
 
             updateDenoisePreview();
+            queueDenoise();
         });
 
         // Reset
         document.getElementById('denoise-reset').addEventListener('click', () => {
             denoiseRows.innerHTML = `
         <div class="wave-entry denoise-wave" data-index="0">
-          <select class="wave-type">
-            <option value="sine">Sine</option>
-            <option value="cosine">Cosine</option>
-            <option value="square">Square</option>
-            <option value="sawtooth">Sawtooth</option>
-            <option value="triangle">Triangle</option>
-          </select>
+          <div class="wave-pick" data-wave="sine">
+            <select class="wave-type" aria-label="Waveform 1 type">
+              <option value="sine">Sine</option>
+              <option value="cosine">Cosine</option>
+              <option value="square">Square</option>
+              <option value="sawtooth">Sawtooth</option>
+              <option value="triangle">Triangle</option>
+            </select>
+          </div>
           <div class="wave-param">
             <label>Freq (Hz)</label>
             <input type="range" class="wave-freq styled-slider" min="1" max="30" value="3">
@@ -898,13 +1280,15 @@
           </div>
         </div>
         <div class="wave-entry denoise-wave" data-index="1">
-          <select class="wave-type">
-            <option value="sine">Sine</option>
-            <option value="cosine" selected>Cosine</option>
-            <option value="square">Square</option>
-            <option value="sawtooth">Sawtooth</option>
-            <option value="triangle">Triangle</option>
-          </select>
+          <div class="wave-pick" data-wave="cosine">
+            <select class="wave-type" aria-label="Waveform 2 type">
+              <option value="sine">Sine</option>
+              <option value="cosine" selected>Cosine</option>
+              <option value="square">Square</option>
+              <option value="sawtooth">Sawtooth</option>
+              <option value="triangle">Triangle</option>
+            </select>
+          </div>
           <div class="wave-param">
             <label>Freq (Hz)</label>
             <input type="range" class="wave-freq styled-slider" min="1" max="30" value="7">
@@ -919,485 +1303,23 @@
       `;
             denoiseWaveIdx = 2;
             updateDenoisePreview();
+            queueDenoise();
         });
 
-        // Denoise button
-        document.getElementById('run-denoise').addEventListener('click', () => runDenoiser());
-
-        // Initial render
-        setTimeout(updateDenoisePreview, 400);
+        // Initial render — auto-run denoiser so comparison cards aren't empty
+        setTimeout(() => {
+            updateDenoisePreview();
+            runDenoiser();
+        }, 400);
         window.addEventListener('resize', updateDenoisePreview);
     }
 
     // =============================================================
-    //  4. CODE MODAL — Function Card Click → Full Source Overlay
+    //  4. SOURCE
+    //  The function cards carry data-code and point at the real files
+    //  in the DSP repo, so the shared viewer in assets/site.js opens
+    //  them. This page no longer keeps its own copy of the source,
+    //  which is why it can no longer disagree with it.
     // =============================================================
-    const codeData = {
-        'trig-constants': {
-            title: 'trig.py — Constants & Helpers',
-            code: `pi = <span class="number">3.14159265359159</span>
-
-<span class="comment">#defines amount of iterations (recommended 25)</span>
-iterations = <span class="number">25</span>
-
-<span class="comment">#factorial</span>
-<span class="keyword">def</span> <span class="function">fac</span>(x):
-  y = <span class="number">1</span>
-  <span class="keyword">for</span> i <span class="keyword">in</span> range(<span class="number">1</span>, x+<span class="number">1</span>):
-    y *= i
-  <span class="keyword">return</span> y
-
-<span class="comment">#mod along pi</span>
-<span class="keyword">def</span> <span class="function">wrap</span>(a):
-  a = (a + pi) % (<span class="number">2</span> * pi) - pi
-  <span class="keyword">return</span> a`
-        },
-        'trig-sincos': {
-            title: 'trig.py — sin() / cos() / tan()',
-            code: `<span class="comment">#cosine function</span>
-<span class="keyword">def</span> <span class="function">cos</span>(x):
-  <span class="keyword">global</span> iterations
-  x = wrap(x)
-  y = <span class="number">0</span>
-  <span class="keyword">for</span> i <span class="keyword">in</span> range(iterations):
-    y += <span class="number">1</span>/(fac(<span class="number">2</span>*i)) * x ** (<span class="number">2</span>*i) * (-<span class="number">1</span>)**i
-  <span class="keyword">return</span> y
-
-<span class="comment">#sine function</span>
-<span class="keyword">def</span> <span class="function">sin</span>(x):
-  <span class="keyword">global</span> iterations
-  x = wrap(x)
-  y = <span class="number">0</span>
-  <span class="keyword">for</span> i <span class="keyword">in</span> range(iterations):
-    y += <span class="number">1</span>/(fac(<span class="number">1</span> + <span class="number">2</span>*i)) * x ** (<span class="number">2</span>*i + <span class="number">1</span>) * (-<span class="number">1</span>)**i
-  <span class="keyword">return</span> y
-
-<span class="comment">#tan function</span>
-<span class="keyword">def</span> <span class="function">tan</span>(x):
-  y = sin(x)/cos(x)
-  <span class="keyword">return</span> y`
-        },
-        'trig-generators': {
-            title: 'trig.py — Signal Generators',
-            code: `<span class="keyword">def</span> <span class="function">sine</span>(x, freq, N, phase, amp):
-    <span class="keyword">return</span> sin(x * <span class="number">2</span> * pi * freq / N + phase) * amp
-
-<span class="keyword">def</span> <span class="function">cosine</span>(x, freq, N, phase, amp):
-    <span class="keyword">return</span> cos(x * <span class="number">2</span> * pi * freq / N + phase) * amp
-
-<span class="keyword">def</span> <span class="function">square</span>(x, freq, N, phase, amp):
-  a = <span class="number">0</span>
-  <span class="keyword">global</span> iterations
-  <span class="keyword">for</span> i <span class="keyword">in</span> range(<span class="number">1</span>, <span class="number">10</span> * iterations):
-    a += sin(<span class="number">2</span> * pi * (<span class="number">2</span> * i - <span class="number">1</span>) * freq * x / N) / (<span class="number">2</span> * i - <span class="number">1</span>)
-  <span class="keyword">return</span> a * <span class="number">4</span> * amp / pi
-
-<span class="keyword">def</span> <span class="function">saw</span>(x, freq, N, phase, amp):
-  <span class="keyword">global</span> iterations
-  a = <span class="number">0</span>
-  <span class="keyword">for</span> i <span class="keyword">in</span> range(<span class="number">1</span>, <span class="number">10</span> * iterations):
-    <span class="keyword">if</span> i % <span class="number">2</span> == <span class="number">0</span>:
-      a -= sin(<span class="number">2</span> * pi * x * i * freq / N) / (i)
-    <span class="keyword">elif</span> i % <span class="number">2</span> == <span class="number">1</span>:
-      a += sin(<span class="number">2</span> * pi * x * i * freq / N) / (i)
-  <span class="keyword">return</span> a * <span class="number">2</span> * amp / pi`
-        },
-        'signals-noise': {
-            title: 'signals.py — noise()',
-            code: `<span class="keyword">import</span> trig
-
-<span class="comment">#random noise</span>
-<span class="keyword">def</span> <span class="function">noise</span>(signal, loudness):
-
-    <span class="comment">#defines noise parameters</span>
-    seed = <span class="number">51925</span>
-    a = <span class="number">987325234</span>
-    c = <span class="number">40871212</span>
-    m = <span class="number">1767174</span>
-    noise = [seed]
-    noisy = []
-
-    <span class="comment">#creates noise function itself</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(<span class="number">1</span>, len(signal)):
-        b = ((noise[-<span class="number">1</span>] * a + c) % m )
-        noise.append(b)
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(len(noise)):
-        noise[i] -= m/<span class="number">2</span>
-
-    <span class="comment">#adjusts noise to not overpower signal</span>
-    <span class="comment">#finds average signal strength</span>
-    mean = <span class="number">0</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> signal:
-        mean += i
-    mean = mean/len(signal)
-
-    <span class="comment">#finds average distance from mean signal</span>
-    nice= <span class="number">0</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> signal:
-        nice += abs(i - mean)
-    nice = nice/len(signal)
-
-    <span class="comment">#finds average magnitude of noise</span>
-    mean = <span class="number">0</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> noise:
-        mean += abs(i)
-    mean = mean/len(noise)
-
-    <span class="comment">#normalizes noise magnitude based on requested loudness</span>
-    factor = loudness * nice / mean
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(len(noise)):
-        noise[i] *= factor
-
-    <span class="comment">#applies noise to signal and returns</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(len(signal)):
-        noisy.append(signal[i] + noise[i])
-    <span class="keyword">return</span> noisy`
-        },
-        'signals-dft': {
-            title: 'signals.py — dft()',
-            code: `<span class="comment">#Discrete Fourier Transform</span>
-<span class="keyword">def</span> <span class="function">dft</span>(x):
-    N = len(x)
-
-    <span class="comment">#creates frequency strength lists</span>
-    freqa = []
-    freqb = []
-    stren = []
-    phase = []
-
-    <span class="comment">#cycles the frequencies</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(N):
-
-        <span class="comment">#defines our reals and imaginaries</span>
-        a = <span class="number">0</span>
-        b = <span class="number">0</span>
-
-        <span class="comment">#cycles the points</span>
-        <span class="keyword">for</span> j <span class="keyword">in</span> range(N):
-            a += x[j] * trig.cos(<span class="number">2</span> * trig.pi * j * i * <span class="number">1</span>/N)
-            b -= x[j] * trig.sin(<span class="number">2</span> * trig.pi * j * i * <span class="number">1</span>/N)
-
-        <span class="comment">#saves our thingies</span>
-        freqa.append(a)
-        freqb.append(b)
-
-    <span class="comment">#uses our thingies</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(N):
-        stren.append(((freqa[i])**<span class="number">2</span> + (freqb[i])**<span class="number">2</span>) ** .<span class="number">5</span>)
-        phase.append(trig.arctan(freqa[i], freqb[i]))
-
-    <span class="comment">#starts plotting our DFT</span>
-    <span class="keyword">return</span> stren, phase`
-        },
-        'signals-fft': {
-            title: 'signals.py — fft() / fftorganize()',
-            code: `<span class="comment">#Discrete Fourier Transform BUT FAST</span>
-
-<span class="comment">#Wrapper function for me to call</span>
-<span class="keyword">def</span> <span class="function">fft</span>(x):
-
-    <span class="comment">#defining our variables</span>
-    x = list(x)
-    strength = []
-    phase = []
-    N = len(x)
-    b = <span class="number">2</span>
-
-    <span class="comment">#changes x to a power of 2 to make it work with an fft</span>
-    <span class="keyword">while</span> N &gt; b:
-        b *= <span class="number">2</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(N, b):
-        x.append(<span class="number">0</span>)
-
-    <span class="comment">#calling complex function</span>
-    a = fftorganize(x)
-
-    <span class="comment">#organizing data into strength and phase</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(b):
-        strength.append(((a[<span class="number">0</span>][i])**<span class="number">2</span> + (a[<span class="number">1</span>][i])**<span class="number">2</span>) ** .<span class="number">5</span>)
-        phase.append(trig.arctan(a[<span class="number">1</span>][i], a[<span class="number">0</span>][i]))
-    <span class="keyword">return</span> strength, phase
-
-<span class="comment">#function that makes me sad</span>
-<span class="keyword">def</span> <span class="function">fftorganize</span>(x):
-
-    <span class="comment">#defining our variables</span>
-    even = []
-    odd = []
-    counter = <span class="number">0</span>
-    neven = []
-    nodd = []
-    a = []
-    b = []
-    N = len(x)
-
-    <span class="comment">#if length is 1 gives simple a,b</span>
-    <span class="keyword">if</span> N == <span class="number">1</span>:
-        <span class="keyword">return</span> [[<span class="number">0</span>], [x[<span class="number">0</span>]]]
-
-    <span class="comment">#breaks large chunk of signal (x) into even and odd components</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> x:
-        a.append(<span class="number">0</span>)
-        b.append(<span class="number">0</span>)
-        neven.append([<span class="number">0</span>])
-        nodd.append([<span class="number">0</span>])
-        <span class="keyword">if</span> counter == <span class="number">0</span>:
-            even.append(i)
-            counter = <span class="number">1</span>
-        <span class="keyword">else</span>:
-            odd.append(i)
-            counter = <span class="number">0</span>
-
-    <span class="comment">#recurses until it gets broken into smallest possible buckets</span>
-    neven = (fftorganize(even))
-    nodd = (fftorganize(odd))
-
-    <span class="comment">#recombines even and odd components</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(N // <span class="number">2</span>):
-        phased = <span class="number">2</span> * trig.pi * i / N
-        temp1 = nodd[<span class="number">0</span>][i] * trig.cos(phased) - nodd[<span class="number">1</span>][i] * trig.sin(phased)
-        temp2 = nodd[<span class="number">1</span>][i] * trig.cos(phased) + nodd[<span class="number">0</span>][i] * trig.sin(phased)
-        a[i] = neven[<span class="number">0</span>][i] + temp1
-        b[i] = neven[<span class="number">1</span>][i] + temp2
-        a[i + N // <span class="number">2</span>] = neven[<span class="number">0</span>][i] - temp1
-        b[i + N // <span class="number">2</span>] = neven[<span class="number">1</span>][i] - temp2
-    <span class="keyword">return</span> [a, b]`
-        },
-        'signals-ift': {
-            title: 'signals.py — ift()',
-            code: `<span class="comment">#inverse fourier transform</span>
-<span class="keyword">def</span> <span class="function">ift</span>(mag, phase):
-
-    <span class="comment">#defines our variables</span>
-    signal = []
-    length = len(mag)
-
-    <span class="comment">#cycles through every x frequency</span>
-    <span class="keyword">for</span> j <span class="keyword">in</span> range(length):
-        x = <span class="number">0</span>
-
-        <span class="comment">#cycles through every x coordinate</span>
-        <span class="keyword">for</span> i <span class="keyword">in</span> range(len(mag)):
-            x += mag[i] * trig.cos(i * j * <span class="number">2</span> * trig.pi / length + phase[i])
-        signal.append(x / length)
-    <span class="keyword">return</span> signal`
-        },
-        'denoise-spectral': {
-            title: 'denoising.py — spectral()',
-            code: `<span class="keyword">import</span> trig
-<span class="keyword">from</span> signals <span class="keyword">import</span> fft, ift, noise
-
-<span class="comment">#iteratively finds a noise threshold and zeros all magnitudes below that</span>
-<span class="comment">#and then subtracts average noise magnitude from existing signals</span>
-<span class="keyword">def</span> <span class="function">spectral</span>(x):
-
-    <span class="comment">#defines variables</span>
-    N = len(x)
-    mean = <span class="number">0</span>
-
-    <span class="comment">#finds magnitude</span>
-    mag, phase = fft(x)
-
-    <span class="comment">#finds average magnitude</span>
-    mean = <span class="number">0</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> mag:
-        mean += i
-    mean /= len(mag)
-
-    <span class="comment">#finds standard deviation and defines threshold</span>
-    sd = trig.sd(mag)
-    thresh = mean * <span class="number">7</span>
-
-    <span class="comment">#finds average noise magnitude and standard deviation</span>
-    noise = []
-    count = <span class="number">0</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> mag:
-        <span class="keyword">if</span> i &lt;= thresh:
-            noise.append(i)
-    noisesd = trig.sd(noise)
-    noisemean = sum(noise) / len(noise)
-
-    thresh = noisemean + <span class="number">3</span> * noisesd
-
-    <span class="comment">#continues to find average noise magnitude with recursive threshold</span>
-    iterations = <span class="number">5</span>
-    <span class="keyword">for</span> j <span class="keyword">in</span> range(iterations):
-
-        <span class="comment">#creates threshold</span>
-        thresh = mean * <span class="number">7</span>
-        mean = <span class="number">0</span>
-
-        <span class="comment">#cycles through all points</span>
-        count = <span class="number">0</span>
-        <span class="keyword">for</span> i <span class="keyword">in</span> range(N):
-            <span class="keyword">if</span> mag[i] &lt; thresh:
-                mean += mag[i]
-                count += <span class="number">1</span>
-        <span class="keyword">if</span> count != <span class="number">0</span>:
-            mean /= count
-
-    <span class="comment">#subtracts mean noise magnitude from all frequencies remaining</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(N):
-        <span class="keyword">if</span> mag[i] &gt; mean:
-            mag[i] -= mean
-        <span class="keyword">else</span>:
-            mag[i] = <span class="number">0</span>
-
-    <span class="comment">#runs cleaned frequency and phase list through an IFT</span>
-    cleanx = ift(mag, phase)[:N]
-    <span class="keyword">return</span> cleanx`
-        },
-        'denoise-confidence': {
-            title: 'denoising.py — confidence()',
-            code: `<span class="comment">#multiplies magnitudes by a confidence coefficient based off of</span>
-<span class="comment">#a logistic curve based off of distance from a threshold</span>
-<span class="keyword">def</span> <span class="function">confidence</span>(x):
-
-    <span class="comment">#fetches frequency list</span>
-    mag, phase = fft(x)
-
-    <span class="comment">#calculates generous noise threshold</span>
-    mean = <span class="number">0</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> mag:
-        mean += i
-    mean /= len(mag)
-    sd = trig.sd(mag)
-    thresh = mean + <span class="number">5</span> * sd
-
-    <span class="comment">#calculates mean and standard deviation below threshold (noise)</span>
-    noise = []
-    <span class="keyword">for</span> i <span class="keyword">in</span> mag:
-        <span class="keyword">if</span> i &lt;= thresh:
-            noise.append(i)
-    noisesd = trig.sd(noise)
-    noisemean = sum(noise) / len(noise)
-
-    <span class="comment">#recalculates noise threshold iteratively</span>
-    iterations = max(<span class="number">2</span>, round(<span class="number">2</span> * noisemean / noisesd))
-    <span class="keyword">for</span> j <span class="keyword">in</span> range(iterations):
-        noisemean = <span class="number">0</span>
-        count = <span class="number">0</span>
-        <span class="keyword">for</span> i <span class="keyword">in</span> mag:
-            <span class="keyword">if</span> i &lt;= thresh:
-                noisemean += i
-                count += <span class="number">1</span>
-        noisemean /= count
-        noisesd = <span class="number">0</span>
-        count = <span class="number">0</span>
-        <span class="keyword">for</span> i <span class="keyword">in</span> mag:
-            <span class="keyword">if</span> i &lt;= thresh:
-                noisesd += (i - noisemean) ** <span class="number">2</span>
-                count += <span class="number">1</span>
-        noisesd = (noisesd / count) ** <span class="number">0.5</span>
-        thresh = noisemean + <span class="number">2</span> * noisesd
-
-    <span class="comment">#uses a logistic plot to multiply all frequencies by confidence</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(len(mag)):
-        factor = ((thresh) - mag[i]) / (noisesd)
-        mag[i] *= ( <span class="number">1</span> )/ (<span class="number">1</span> + trig.e ** (factor))
-
-    <span class="comment">#runs cleaned magnitude and phase lists through an ift</span>
-    cleanx = ift(mag, phase)
-    <span class="keyword">return</span> cleanx[:len(x)]`
-        },
-        'denoise-sort': {
-            title: 'denoising.py — sort()',
-            code: `<span class="comment">#orders frequencies by strength, finds the largest drop off,</span>
-<span class="comment">#and removes all after said drop off</span>
-<span class="keyword">def</span> <span class="function">sort</span>(x):
-
-    <span class="comment">#defines variables</span>
-    N = len(x)
-    mag, phase = fft(x)
-
-    <span class="comment">#sorts magnitude while preserving old list</span>
-    originalmag = list(mag)
-    mag = sorted(mag, reverse = True)
-
-    <span class="comment">#finds differences between each magnitude</span>
-    differences = []
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(<span class="number">1</span>, len(mag)):
-        k = mag[i -<span class="number">1</span>] - mag[i]
-        differences.append(k)
-
-    remove = <span class="number">1</span>
-    sd = trig.sd(mag)
-    <span class="comment">#finds last large drop off in magnitude</span>
-    diff = <span class="number">2</span> * sd
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(len(differences)):
-        <span class="keyword">if</span> differences[i] &gt; diff:
-            remove = i + <span class="number">1</span>
-
-    <span class="keyword">if</span> remove == <span class="number">1</span>:
-        diff = <span class="number">0</span>
-        <span class="keyword">for</span> i <span class="keyword">in</span> range(len(differences)):
-            <span class="keyword">if</span> differences[i] &gt; diff:
-                diff = differences[i]
-                remove = i
-
-    <span class="comment">#removes all frequencies after big drop off</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(remove, N):
-        mag[i] = <span class="number">0</span>
-
-    <span class="comment">#unsorts magnitude list by mapping saved magnitudes</span>
-    <span class="keyword">for</span> i <span class="keyword">in</span> range(len(originalmag)):
-        <span class="keyword">if</span> originalmag[i] <span class="keyword">not</span> <span class="keyword">in</span> mag:
-            originalmag[i] = <span class="number">0</span>
-
-    <span class="comment">#runs cleaned magnitude list through an IFT</span>
-    cleanx = ift(originalmag, phase)[:N]
-    <span class="keyword">return</span> cleanx[:len(x)]`
-        }
-    };
-
-    const modal = document.getElementById('code-modal');
-    const modalTitle = document.getElementById('code-modal-title');
-    const modalContent = document.getElementById('code-modal-content');
-    const modalClose = document.getElementById('code-modal-close');
-    const modalCopy = document.getElementById('code-modal-copy');
-
-    if (modal) {
-        // Open modal on card click
-        document.querySelectorAll('.fn-card').forEach(card => {
-            card.addEventListener('click', () => {
-                const fn = card.dataset.fn;
-                const data = codeData[fn];
-                if (!data) return;
-                modalTitle.textContent = data.title;
-                modalContent.innerHTML = data.code;
-                modal.classList.add('active');
-                document.body.style.overflow = 'hidden';
-            });
-        });
-
-        // Close
-        modalClose.addEventListener('click', () => {
-            modal.classList.remove('active');
-            document.body.style.overflow = '';
-        });
-
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) {
-                modal.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && modal.classList.contains('active')) {
-                modal.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-        });
-
-        // Copy
-        modalCopy.addEventListener('click', async () => {
-            try {
-                await navigator.clipboard.writeText(modalContent.textContent);
-                modalCopy.innerHTML = '<i class="fas fa-check"></i> COPIED!';
-                setTimeout(() => { modalCopy.innerHTML = '<i class="fas fa-copy"></i> COPY'; }, 1500);
-            } catch (err) { console.warn('Copy failed', err); }
-        });
-    }
 
 })();

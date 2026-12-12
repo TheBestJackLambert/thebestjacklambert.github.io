@@ -1,0 +1,138 @@
+/* Project 04 — terminal raytracer.
+   The scene switcher. A recording of a terminal is terminal output, so this is
+   a .code block: it borrows .code's frame and .code__head's "what it is / where
+   it came from" header, and adds only the two things that are genuinely new —
+   a stage that holds one image per scene, and a caption that changes with the
+   selection. */
+
+.demo__head {
+  flex-wrap: wrap;
+  padding-block: var(--s3);
+}
+
+.demo__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* .control-btn's pressed state and its hover differ only by a wash, which is
+   right for an action and wrong for a selector: hovering an unselected scene
+   makes it read as more chosen than the chosen one. Selection is a fill here,
+   so the order is unambiguous — filled beats washed beats plain. */
+.demo__tabs .control-btn[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  --label-ink: var(--accent-ink);
+  color: var(--accent-ink);
+}
+
+/* The recordings carry no text of their own: what used to be burned into every
+   frame is set here instead, so it is selectable, searchable, scales with the
+   reader's type size and gets read out by a screen reader. The panels occupy
+   fixed fractions of the image — 40% scene, 2% seam, 58% terminal — and this
+   row repeats those fractions so a label stays over its panel at any size. */
+.demo__labels {
+  display: grid;
+  grid-template-columns: 42.01% minmax(0, 1fr);
+  padding: var(--s3) 0 var(--s2);
+  background: var(--bg-raised);
+}
+
+/* The row carries no horizontal padding, because a percentage track resolves
+   against the content box: pad the row and the 42.01% is 42.01% of something
+   narrower than the image, so the second label drifts off its panel. The
+   indents belong to the labels themselves. */
+.demo__labels .eyebrow {
+  --label-size: 0.5625rem;
+}
+
+.demo__labels .eyebrow:first-child {
+  padding-left: var(--s5);
+}
+
+.demo__labels .eyebrow:last-child {
+  padding-left: var(--s2);
+}
+
+/* Sunken, so the terminal reads as inset into the page. The poster ships at
+   the recording's own dimensions, which fixes the box height before either
+   file has loaded and keeps the swap from moving anything. */
+.demo__stage {
+  background: var(--bg-sunken);
+}
+
+.demo__stage img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.demo__stage img[hidden] {
+  display: none;
+}
+
+/* The scene annotations are drawn into the recording at roughly 11px, so below
+   tablet width the stage scrolls at natural size rather than shrinking the one
+   part of the frame that carries the reading. */
+@media (max-width: 700px) {
+  .demo__stage {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .demo__stage img {
+    width: 845px;
+    max-width: none;
+  }
+
+  /* Once the stage scrolls, the image no longer starts where the row does, so
+     the labels would point at the wrong panels. A label in the wrong place is
+     worse than no label; the caption below still says what is on screen. */
+  .demo__labels {
+    display: none;
+  }
+}
+
+.demo__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s3) var(--s4);
+  padding: var(--s4) var(--s5);
+  background: var(--bg-raised);
+  border-top: 1px solid var(--line);
+}
+
+.demo__cap {
+  flex: 1 1 24ch;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--fg-muted);
+}
+
+/* Only in the tree when the reader has asked for reduced motion, where the
+   poster stays put until this is pressed. */
+.demo__play {
+  flex: 0 0 auto;
+}
+
+/* Without JavaScript there is no switcher, so every scene is simply stacked
+   and the controls are hidden rather than left there doing nothing. */
+html:not([data-js]) .demo__tabs,
+html:not([data-js]) .demo__foot {
+  display: none;
+}
+
+html:not([data-js]) .demo__stage img[hidden] {
+  display: block;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 600px) {
+  .demo__foot {
+    padding-left: var(--s4);
+    padding-right: var(--s4);
+  }
+}

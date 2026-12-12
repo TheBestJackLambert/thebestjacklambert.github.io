@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page not found — Jack Lambert</title>
+  <meta name="description" content="That page does not exist on this site.">
+  <meta name="robots" content="noindex">
+
+  <meta name="theme-color" content="#0e0d0c">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+
+  <!-- Resolve theme before first paint so there is no flash of the wrong ground. -->
+  <script>
+    (function () {
+      var d = document.documentElement, t = null;
+      try { t = localStorage.getItem('jl-theme'); } catch (e) { }
+      d.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+      d.setAttribute('data-js', '');
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="/index.html">
+        <span class="brand__mark">JL</span>
+        <span>Jack Lambert</span>
+        <span class="brand__sub">/ engineering</span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a class="nav__link" href="/index.html#work">Work</a>
+        <a class="nav__link" href="/index.html#about">About</a>
+        <a class="nav__link" href="/index.html#experience">Experience</a>
+        <a class="nav__link" href="/index.html#contact">Contact</a>
+      </nav>
+      <div class="nav__tools">
+        <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch to light theme">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+        </button>
+        <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false"
+          aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+            aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <header class="phero">
+      <div class="page">
+        <div class="phero__crumb">
+          <a href="/index.html">Index</a>
+          <span aria-hidden="true">/</span>
+          <span>404</span>
+        </div>
+        <h1>This page does not exist</h1>
+        <p class="lead">The address you followed is not on this site. It may have been renamed, or the
+          link that sent you here may have been wrong to begin with.</p>
+      <div class="phero__actions btn-row">
+        <a class="btn" href="/index.html#work">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+          See the work
+        </a>
+        <a class="btn btn--quiet" href="/index.html">Back to the start</a>
+      </div>
+      </div>
+    </header>
+
+    <section class="section">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">404</span>
+          <span class="rail__label">Where to go</span>
+        </div>
+        <div class="section__body">
+          <ul class="files">
+            <li>
+              <a class="file" href="/index.html#work">
+                <span class="file__name">/#work</span>
+                <span class="file__desc">The full project index. Every write-up on this site is linked from
+                  there, with filters by discipline.</span>
+                <span class="file__go" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+            <li>
+              <a class="file" href="/index.html#about">
+                <span class="file__name">/#about</span>
+                <span class="file__desc">Who I am and what I work on.</span>
+                <span class="file__go" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+            <li>
+              <a class="file" href="https://github.com/thebestjacklambert" target="_blank" rel="noopener">
+                <span class="file__name">github.com/thebestjacklambert</span>
+                <span class="file__desc">Source for most of the projects, if the page you wanted was a
+                  file rather than a write-up.</span>
+                <span class="file__go" aria-hidden="true">&rarr;</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page site-footer__inner">
+      <span>Jack Lambert &mdash; built by hand, <span data-year>2026</span></span>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="/index.html#work">Work</a>
+        <a href="/index.html#about">About</a>
+        <a href="mailto:thebestjacklambert@gmail.com">Email</a>
+        <a href="https://github.com/thebestjacklambert">GitHub</a>
+      </nav>
+      <span class="hint">press <kbd>jl</kbd></span>
+    </div>
+  </footer>
+
+  <script src="/assets/site.js" defer></script>
+</body>
+
+</html>
