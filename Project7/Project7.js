@@ -121,21 +121,6 @@ class Math3D {
       [0, 0, 0, 1]
     ];
   }
-
-  static project(point, width, height, scale, cx, cy) {
-    const fov = 400;
-    const dist = 500;
-    const x = point.x * scale;
-    const y = point.y * scale;
-    const z = point.z * scale;
-
-    const factor = fov / (dist + z);
-
-    const screenX = (x * factor) + cx;
-    const screenY = cy - (y * factor);
-
-    return { x: screenX, y: screenY, z: z, scale: factor };
-  }
 }
 
 /* ============================================================================
@@ -158,8 +143,10 @@ class RobotArm {
   solveFK() {
     let currentMat = Math3D.identity();
     const positions = [{ x: 0, y: 0, z: 0 }];
+    const frames = [];
 
     for (const joint of this.joints) {
+      frames.push(currentMat);
       let rotMat;
       if (this.mode.includes('2D')) {
         rotMat = Math3D.rotateZ(joint.theta);
@@ -179,65 +166,83 @@ class RobotArm {
         z: currentMat[2][3]
       });
     }
-    return { positions, finalMat: currentMat };
+    return { positions, frames, finalMat: currentMat };
+  }
+
+  reach() {
+    const lengths = this.joints.map(j => j.length);
+    const max = lengths.reduce((sum, n) => sum + n, 0);
+    return { min: Math.max(0, 2 * Math.max(...lengths) - max), max };
   }
 
   solveIK() {
-    if (!this.mode.includes('IK')) return;
-
-    const iterations = 10;
-    for (let iter = 0; iter < iterations; iter++) {
-      let { positions } = this.solveFK();
-
-      for (let i = this.joints.length - 1; i >= 0; i--) {
-        const jointPos = positions[i];
-        const eePos = positions[positions.length - 1];
-
-        const toEE = { x: eePos.x - jointPos.x, y: eePos.y - jointPos.y, z: eePos.z - jointPos.z };
-        const toTarget = { x: this.target.x - jointPos.x, y: this.target.y - jointPos.y, z: this.target.z - jointPos.z };
-
-        const magEE = Math.sqrt(toEE.x ** 2 + toEE.y ** 2 + toEE.z ** 2);
-        const magTarget = Math.sqrt(toTarget.x ** 2 + toTarget.y ** 2 + toTarget.z ** 2);
-
-        if (magEE < 1e-4 || magTarget < 1e-4) continue;
-
-        if (this.mode.includes('2D')) {
-          const curAngle = Math.atan2(toEE.y, toEE.x);
-          const targetAngle = Math.atan2(toTarget.y, toTarget.x);
-          let diff = targetAngle - curAngle;
-
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-
-          this.joints[i].theta += diff;
-        } else {
-          let u, v, u_t, v_t;
-
-          if (this.joints[i].axis === 'z') { u = toEE.x; v = toEE.y; u_t = toTarget.x; v_t = toTarget.y; }
-          else if (this.joints[i].axis === 'y') { u = toEE.z; v = toEE.x; u_t = toTarget.z; v_t = toTarget.x; }
-          else { u = toEE.y; v = toEE.z; u_t = toTarget.y; v_t = toTarget.z; }
-
-          const curAng = Math.atan2(v, u);
-          const tarAng = Math.atan2(v_t, u_t);
-          let diff = tarAng - curAng;
-          while (diff > Math.PI) diff -= Math.PI * 2;
-          while (diff < -Math.PI) diff += Math.PI * 2;
-
-          this.joints[i].theta += diff * 0.5;
+    const planar = this.mode === '2D_IK';
+    if (planar) {
+      const { min, max } = this.reach();
+      const distance = Math.hypot(this.target.x, this.target.y);
+      // At either limit the links line up. CCD only approaches these poses slowly.
+      if (distance >= max || (min > 0 && distance <= min)) {
+        const heading = Math.atan2(this.target.y, this.target.x);
+        const longest = Math.max(...this.joints.map(j => j.length));
+        let previous = 0;
+        for (const joint of this.joints) {
+          const fold = distance < max && joint.length !== longest;
+          const angle = heading + (fold ? Math.PI : 0);
+          joint.theta = Math.atan2(Math.sin(angle - previous), Math.cos(angle - previous));
+          previous = angle;
         }
-
-        positions = this.solveFK().positions;
+        return false;
       }
     }
+    let pose = this.solveFK();
+    for (let pass = 0; pass < 10; pass++) {
+      let changed = false;
+      for (let i = this.joints.length - 1; i >= 0; i--) {
+        const tip = pose.positions[this.joints.length];
+        const target = this.target;
+        if (Math.hypot(tip.x - target.x, tip.y - target.y, tip.z - target.z) < 1e-5) return false;
+
+        const joint = this.joints[i];
+        const pivot = pose.positions[i];
+        const frame = pose.frames[i];
+        // The two columns perpendicular to the local hinge form its plane.
+        // In particular, a Y hinge turns Z toward X, so use (Z, X).
+        const u = planar || joint.axis === 'z' ? 0 : joint.axis === 'x' ? 1 : 2;
+        const v = (u + 1) % 3;
+        const project = (p, col) => (p.x - pivot.x) * frame[0][col]
+          + (p.y - pivot.y) * frame[1][col] + (p.z - pivot.z) * frame[2][col];
+        const x = project(tip, u), y = project(tip, v);
+        const tx = project(target, u), ty = project(target, v);
+        if (Math.hypot(x, y) < 1e-9 || Math.hypot(tx, ty) < 1e-9) continue;
+
+        const diff = Math.atan2(ty, tx) - Math.atan2(y, x);
+        const turn = Math.atan2(Math.sin(diff), Math.cos(diff));
+        if (Math.abs(turn) < 1e-9) continue;
+        joint.theta += planar ? turn : turn / 2;
+        joint.theta = Math.atan2(Math.sin(joint.theta), Math.cos(joint.theta));
+        pose = this.solveFK();
+        changed = true;
+      }
+      if (!changed) {
+        // A straight arm aimed through a nearer target has no angular error.
+        // Start a small bend so the next sweep can shorten the reach.
+        if (!planar || this.joints.length < 2) return false;
+        this.joints[0].theta += 0.05;
+        pose = this.solveFK();
+      }
+    }
+    return true;
   }
 }
 
-/* ============================================================================
-   APP CONTROLLER (INSTANCE)
-   ============================================================================ */
-/* ============================================================================
-   APP CONTROLLER (INSTANCE) - VECTOR SVW VERSION
-   ============================================================================ */
+/* Starting poses for the worked examples. Angles are in degrees. */
+const EXAMPLES = {
+  '2D_FK': { links: [[80, 30, 'z'], [60, 60, 'z']] },
+  '2D_IK': { links: [[80, 0, 'z'], [60, 0, 'z']], target: [80, 60, 0] },
+  '3D_FK': { links: [[80, 30, 'z'], [60, -30, 'y']] },
+  '3D_IK': { links: [[80, 0, 'z'], [60, 0, 'y'], [40, 0, 'y']], target: [80, 60, 60] }
+};
+
 class App {
   constructor(config) {
     this.svg = document.getElementById(config.canvasId);
@@ -260,7 +265,8 @@ class App {
     this.isDragging = false;
     this.isPanning = false;
     this.lastMouse = { x: 0, y: 0 };
-    this.rotationY = 0;
+    this.yaw = 0;
+    this.viewAngle = Math.PI / 6;
 
     this.uiRefs = {};
 
@@ -273,10 +279,7 @@ class App {
   init() {
     this.createLayers();
     this.setupListeners();
-    let count = 3;
-    if (this.mode.includes('3D')) count = 4;
-    this.setLinkCount(count);
-    this.loop();
+    this.reset();
   }
 
   createLayers() {
@@ -293,7 +296,7 @@ class App {
     // Create groups in order
     ['grid', 'reach', 'arm', 'target'].forEach(name => {
       const g = document.createElementNS(this.svgNS, 'g');
-      g.id = `${name}-layer`;
+      g.id = `${this.svg.id}-${name}`;
       this.svg.appendChild(g);
       this.groups[name] = g;
     });
@@ -301,9 +304,12 @@ class App {
 
   setupListeners() {
     this.svg.addEventListener('wheel', (e) => this.handleWheel(e), { passive: false });
-    this.svg.addEventListener('mousedown', (e) => this.handleMouseDown(e));
-    window.addEventListener('mousemove', (e) => this.handleMouseMove(e));
-    window.addEventListener('mouseup', () => this.handleMouseUp());
+    this.svg.addEventListener('pointerdown', e => {
+      this.svg.setPointerCapture(e.pointerId);
+      this.handleMouseDown(e);
+    });
+    this.svg.addEventListener('pointermove', e => this.handleMouseMove(e));
+    this.svg.addEventListener('lostpointercapture', () => this.handleMouseUp());
     this.svg.addEventListener('contextmenu', (e) => e.preventDefault());
 
     if (this.container) {
@@ -314,7 +320,10 @@ class App {
       if (recenterBtn) recenterBtn.addEventListener('click', () => this.recenter());
 
       const autoRotate = this.container.querySelector('input[type="checkbox"]');
-      if (autoRotate) autoRotate.addEventListener('change', (e) => { this.autoRotate = e.target.checked; });
+      if (autoRotate) autoRotate.addEventListener('change', (e) => {
+        this.autoRotate = e.target.checked;
+        this.requestDraw();
+      });
     }
   }
 
@@ -323,6 +332,7 @@ class App {
     const zoomSensitivity = 0.001;
     this.camera.zoom -= e.deltaY * zoomSensitivity;
     this.camera.zoom = Math.max(0.1, Math.min(5.0, this.camera.zoom));
+    this.requestDraw();
   }
 
   handleMouseDown(e) {
@@ -336,6 +346,11 @@ class App {
     } else {
       if (this.mode.includes('IK')) {
         this.isDragging = true;
+        // Drag on a fixed XY plane at the target's current Z.
+        if (this.autoRotate) {
+          this.autoRotate = false;
+          this.container.querySelector('input[type="checkbox"]').checked = false;
+        }
         this.handleIKInput(x, y);
       }
     }
@@ -347,6 +362,7 @@ class App {
       const dy = e.clientY - this.lastMouse.y;
       this.camera.panX += dx;
       this.camera.panY += dy;
+      this.requestDraw();
       this.lastMouse = { x: e.clientX, y: e.clientY };
     } else if (this.isDragging && this.mode.includes('IK')) {
       this.handleIKInput(e.clientX, e.clientY);
@@ -370,33 +386,27 @@ class App {
 
     // Visual Center (adjusted by pan)
     const cx = (this.width / 2) + this.camera.panX;
-    const cy = (this.height / 2 + 50) + this.camera.panY;
+    const cy = (this.height / 2) + this.camera.panY;
     const visualScale = this.getScale();
 
-    // Invert the projection
-    const screenX = mouseX;
-    const screenY = mouseY;
-
-    if (this.mode.includes('2D')) {
-      const worldX = (screenX - cx) / visualScale;
-      // Y is flipped in Canvas/SVG relative to Cartestian
-      const worldY = (cy - screenY) / visualScale;
-
-      this.arm.target.x = worldX;
-      this.arm.target.y = worldY;
-      this.arm.target.z = 0;
-    } else {
-      const worldX = (screenX - cx) / visualScale;
-      const worldY = (cy - screenY) / visualScale;
-      // For 3D mouse input, we map 2D plane to x/y, Z needs discrete control
-      this.arm.target.x = worldX;
-      this.arm.target.y = worldY;
+    let x = (mouseX - cx) / visualScale;
+    let y = (cy - mouseY) / visualScale;
+    if (this.mode === '3D_IK') {
+      // Invert the resting view at the selected height Z.
+      const c = Math.cos(this.viewAngle), s = Math.sin(this.viewAngle);
+      const depth = (y - this.arm.target.z * c) / s;
+      [x, y] = [x * c - depth * s, x * s + depth * c];
     }
-
+    this.arm.target.x = Math.round(x);
+    this.arm.target.y = Math.round(y);
+    this.requestSolve();
     this.updateTargetInputs();
   }
 
-  recenter() { this.camera = { zoom: 1.0, panX: 0, panY: 0 }; }
+  recenter() {
+    this.camera = { zoom: 1.0, panX: 0, panY: 0 };
+    this.requestDraw();
+  }
 
   setLinkCount(n) {
     n = Math.max(1, Math.min(10, n));
@@ -404,15 +414,14 @@ class App {
     const newJoints = [];
     for (let i = 0; i < n; i++) {
       if (currentJoints[i]) newJoints.push(currentJoints[i]);
-      else newJoints.push({ length: Math.max(25, 80 * Math.pow(0.85, i)), theta: 0.1, axis: 'z' });
+      else newJoints.push({ length: Math.max(25, Math.round(80 * Math.pow(0.85, i))), theta: 0, axis: 'z' });
     }
     this.arm.setJoints(newJoints);
     this.rebuildInputs();
   }
 
   rebuildInputs() {
-    // (Same logic as Canvas version, kept brevity)
-    if (!this.controlsContainer) return;
+    this.requestSolve();
     this.controlsContainer.innerHTML = '';
 
     // HEADER
@@ -433,6 +442,10 @@ class App {
     const plus = document.createElement('button'); plus.className = 'control-btn control-btn--xs'; plus.innerText = '+';
     plus.onclick = () => this.setLinkCount(this.arm.getJoints().length + 1);
 
+    minus.setAttribute('aria-label', 'Remove last link');
+    plus.setAttribute('aria-label', 'Add a link');
+    minus.disabled = this.arm.joints.length <= 1;
+    plus.disabled = this.arm.joints.length >= 10;
     btnGroup.append(minus, plus);
     headerRow.append(label, btnGroup);
     this.controlsContainer.append(headerRow);
@@ -441,7 +454,10 @@ class App {
     if (this.mode.includes('IK')) {
       const row = document.createElement('div');
       row.className = 'control-row target-inputs';
-      row.style.marginBottom = '15px';
+      const caption = document.createElement('span');
+      caption.className = 'eyebrow';
+      caption.textContent = 'Target';
+      this.controlsContainer.append(caption);
 
       const tx = this.createInput('X', this.arm.target.x, v => this.arm.target.x = v);
       const ty = this.createInput('Y', this.arm.target.y, v => this.arm.target.y = v);
@@ -457,34 +473,48 @@ class App {
       this.controlsContainer.append(row);
     }
 
-    // LINKS
+    const headings = document.createElement('div');
+    headings.className = 'control-row link-row eyebrow';
+    const columns = ['Link', 'Length', 'Turn (°)'];
+    if (this.mode.includes('3D')) columns.push('Axis');
+    for (const title of columns) {
+      const span = document.createElement('span');
+      span.textContent = title;
+      headings.append(span);
+    }
+    this.controlsContainer.append(headings);
+
     this.arm.getJoints().forEach((j, i) => {
       const row = document.createElement('div');
-      row.className = 'control-row';
+      row.className = 'control-row link-row';
 
       const lbl = document.createElement('label'); lbl.innerText = `L${i + 1}`;
-      const lInp = document.createElement('input'); lInp.type = 'number'; lInp.value = Math.round(j.length);
-      lInp.oninput = e => j.length = parseFloat(e.target.value);
+      const lInp = this.numberInput(j.length, v => j.length = v, true);
+      lInp.id = this.svg.id + '-length-' + i;
+      lInp.setAttribute('aria-label', 'Link ' + (i + 1) + ' length');
+      lbl.htmlFor = lInp.id;
       row.append(lbl, lInp);
 
-      const tInp = document.createElement('input'); tInp.type = 'number';
-      tInp.value = Math.round(Math3D.toDeg(j.theta)); tInp.step = 5;
+      const tInp = this.numberInput(Number(Math3D.toDeg(j.theta).toFixed(6)), v => j.theta = Math3D.toRad(v));
+      tInp.setAttribute('aria-label', 'Joint ' + (i + 1) + ' turn in degrees');
       if (this.mode.includes('IK')) {
         tInp.readOnly = true;
         j._domInput = tInp;
-      } else {
-        tInp.oninput = e => j.theta = Math3D.toRad(parseFloat(e.target.value));
       }
       row.append(tInp);
 
       if (this.mode.includes('3D')) {
         const sel = document.createElement('select');
+        sel.setAttribute('aria-label', 'Joint ' + (i + 1) + ' axis');
         ['x', 'y', 'z'].forEach(ax => {
           const opt = document.createElement('option'); opt.value = ax; opt.text = ax.toUpperCase();
           if (j.axis === ax) opt.selected = true;
           sel.appendChild(opt);
         });
-        sel.onchange = e => j.axis = e.target.value;
+        sel.onchange = e => {
+          j.axis = e.target.value;
+          this.requestSolve();
+        };
         row.appendChild(sel);
       }
       this.controlsContainer.appendChild(row);
@@ -496,41 +526,88 @@ class App {
     this.uiRefs.output = outRow;
   }
 
+  numberInput(value, callback, positive = false) {
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.step = 'any';
+    input.value = value;
+    input.addEventListener('focus', () => { value = input.valueAsNumber; });
+    input.addEventListener('input', () => {
+      const n = input.valueAsNumber;
+      if (!Number.isFinite(n) || (positive && n <= 0)) return;
+      value = n;
+      callback(n);
+      this.requestSolve();
+    });
+    input.addEventListener('blur', () => {
+      if (!Number.isFinite(input.valueAsNumber) || (positive && input.valueAsNumber <= 0)) input.value = value;
+    });
+    return input;
+  }
+
   createInput(labelName, val, callback) {
     const label = document.createElement('label');
     label.textContent = labelName;
-    
-
-    const input = document.createElement('input');
-    input.type = 'number';
-    input.value = Math.round(val);
-    input.addEventListener('input', (e) => callback(parseFloat(e.target.value)));
-
+    const input = this.numberInput(val, callback);
+    input.id = this.svg.id + '-target-' + labelName;
+    input.setAttribute('aria-label', 'Target ' + labelName);
+    label.htmlFor = input.id;
     return { label, input };
   }
 
-  updateTargetInputs() { /* Same as before */
-    if (!this.mode.includes('IK')) return;
-    if (this.uiRefs.targetX && document.activeElement !== this.uiRefs.targetX) this.uiRefs.targetX.value = this.arm.target.x.toFixed(0);
-    if (this.uiRefs.targetY && document.activeElement !== this.uiRefs.targetY) this.uiRefs.targetY.value = this.arm.target.y.toFixed(0);
-    if (this.mode.includes('3D') && this.uiRefs.targetZ && document.activeElement !== this.uiRefs.targetZ) this.uiRefs.targetZ.value = this.arm.target.z.toFixed(0);
+  updateTargetInputs() {
+    this.uiRefs.targetX.value = this.arm.target.x;
+    this.uiRefs.targetY.value = this.arm.target.y;
   }
 
-  updateOutputs(fkResult) { /* Same as before */
-    if (!this.uiRefs.output) return;
-    const ee = fkResult.positions[fkResult.positions.length - 1];
-    const x = ee.x.toFixed(1); const y = ee.y.toFixed(1); const z = ee.z.toFixed(1);
-
-    if (this.mode.includes('IK')) {
-      const angles = this.arm.getJoints().map(j => Math.round(Math3D.toDeg(j.theta))).join(', ');
-      this.uiRefs.output.textContent = `> SOLUTION:\nAngles: [${angles}]`;
-    } else {
-      if (this.mode.includes('3D')) this.uiRefs.output.textContent = `> END_EFFECTOR:\nX:${x}  Y:${y}  Z:${z}`;
-      else this.uiRefs.output.textContent = `> END_EFFECTOR:\nX:${x}  Y:${y}`;
+  updateOutputs({ positions }) {
+    const spatial = this.mode.includes('3D');
+    const fmt = n => Number(n.toFixed(1));
+    const coords = (x, y, z) => '(' + (spatial ? [x, y, z] : [x, y]).map(fmt).join(', ') + ')';
+    const tip = positions[positions.length - 1];
+    const rows = [];
+    if (this.mode.includes('FK') || spatial) {
+      rows.push(spatial ? 'Offsets (Δx, Δy, Δz)' : 'Heading and offsets (Δx, Δy)');
+      let heading = 0;
+      this.arm.joints.forEach((j, i) => {
+        heading += Math3D.toDeg(j.theta);
+        const a = positions[i], b = positions[i + 1];
+        const label = 'L' + (i + 1) + (spatial ? '' : '  ' + fmt(heading) + '°');
+        rows.push(label + '  ' + coords(b.x - a.x, b.y - a.y, b.z - a.z));
+      });
     }
+    rows.push('Tip  ' + coords(tip.x, tip.y, tip.z));
+    if (this.mode.includes('IK')) {
+      const { x, y, z } = this.arm.target;
+      const error = Math.hypot(x - tip.x, y - tip.y, z - tip.z);
+      rows.push('Error  ' + (error > 1e-5 && error < 0.001 ? '< 0.001' : Number(error.toFixed(3))));
+      const { min, max } = this.arm.reach();
+      if (!spatial) rows.push('Reach  ' + fmt(min) + ' to ' + fmt(max));
+      const d = Math.hypot(x, y, z);
+      if (d > max + 1e-8 || d < min - 1e-8) rows.push('Outside reach');
+    }
+    const text = rows.join('\n');
+    if (this.uiRefs.output.textContent !== text) this.uiRefs.output.textContent = text;
   }
 
-  reset() { this.arm.getJoints().forEach(j => j.theta = 0); this.recenter(); }
+  requestSolve() {
+    this.batches = this.mode.includes('IK') ? 30 : 0;
+    this.requestDraw();
+  }
+
+  reset() {
+    const example = EXAMPLES[this.mode];
+    this.arm.setJoints(example.links.map(([length, angle, axis]) => ({ length, theta: Math3D.toRad(angle), axis })));
+    if (example.target) {
+      const [x, y, z] = example.target;
+      this.arm.target = { x, y, z };
+    }
+    this.autoRotate = false;
+    const checkbox = this.container.querySelector('input[type="checkbox"]');
+    if (checkbox) checkbox.checked = false;
+    this.recenter();
+    this.rebuildInputs();
+  }
 
   getScale() {
     const totalLen = this.arm.getJoints().reduce((s, j) => s + j.length, 0);
@@ -539,38 +616,47 @@ class App {
     return baseScale * this.camera.zoom;
   }
 
-  loop() {
-    if (this.mode.includes('IK')) {
-      this.arm.solveIK();
+  requestDraw() {
+    if (this.pending) return;
+    this.pending = requestAnimationFrame(() => {
+      this.pending = null;
+      this.draw();
+    });
+  }
+
+  draw() {
+    if (this.batches > 0) {
+      this.batches = this.arm.solveIK() ? this.batches - 1 : 0;
       this.arm.getJoints().forEach(j => {
-        if (j._domInput) j._domInput.value = Math.round(Math3D.toDeg(j.theta));
+        j._domInput.value = Number(Math3D.toDeg(j.theta).toFixed(1));
       });
     }
 
     if (this.autoRotate && this.mode.includes('3D')) {
-      this.rotationY += 0.01;
+      this.yaw += 0.01;
     } else if (!this.autoRotate) {
-      this.rotationY = 0;
+      this.yaw = -this.viewAngle;
     }
 
     const fkResult = this.arm.solveFK();
     this.updateOutputs(fkResult);
     this.render(fkResult);
-    requestAnimationFrame(() => this.loop());
+    if (this.autoRotate || this.batches > 0) this.requestDraw();
   }
 
   // --- VECTOR RENDERER ---
   render(fkResult) {
     const cx = (this.width / 2) + this.camera.panX;
-    const cy = (this.height / 2 + 50) + this.camera.panY;
+    const cy = (this.height / 2) + this.camera.panY;
     const scale = this.getScale();
     const positions = fkResult.positions;
 
-    // 1. Draw Grid
-    this.renderGrid(cx, cy, scale);
-
-    // 2. Draw Reach Radius
-    this.renderReach(cx, cy, scale);
+    if (this.mode.includes('3D')) {
+      this.renderAxes(cx, cy);
+    } else {
+      this.renderGrid(cx, cy, scale);
+      this.renderReach(cx, cy, scale);
+    }
 
     // 3. Draw Target (IK Only)
     this.renderTarget(cx, cy, scale);
@@ -624,20 +710,40 @@ class App {
 
   renderReach(cx, cy, scale) {
     const group = this.groups.reach;
-    const totalLen = this.arm.getJoints().reduce((s, j) => s + j.length, 0);
-    const r = totalLen * scale;
+    const { min, max } = this.arm.reach();
+    [min, max].forEach((radius, i) => {
+      let circle = group.children[i];
+      if (!circle) {
+        circle = document.createElementNS(this.svgNS, 'circle');
+        circle.setAttribute('stroke', INK.a(0.45));
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke-dasharray', '5,5');
+        group.appendChild(circle);
+      }
+      circle.setAttribute('cx', cx);
+      circle.setAttribute('cy', cy);
+      circle.setAttribute('r', radius * scale);
+    });
+  }
 
-    let circle = group.firstElementChild;
-    if (!circle) {
-      circle = document.createElementNS(this.svgNS, 'circle');
-      circle.setAttribute('stroke', INK.a(0.18));
-      circle.setAttribute('fill', 'none');
-      circle.setAttribute('stroke-dasharray', '5,5');
-      group.appendChild(circle);
+  renderAxes(cx, cy) {
+    const group = this.groups.grid;
+    for (const [i, axis] of ['x', 'y', 'z'].entries()) {
+      const d = this.orbit({ x: 0, y: 0, z: 0, [axis]: 1 });
+      let line = group.children[2 * i], label = group.children[2 * i + 1];
+      if (!line) {
+        line = document.createElementNS(this.svgNS, 'path');
+        line.setAttribute('stroke', INK.f(0.28));
+        label = document.createElementNS(this.svgNS, 'text');
+        label.textContent = axis.toUpperCase();
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('fill', INK.muted);
+        group.append(line, label);
+      }
+      line.setAttribute('d', `M${cx},${cy} l${d.x * 137},${-d.y * 137}`);
+      label.setAttribute('x', cx + d.x * 153);
+      label.setAttribute('y', cy - d.y * 153 + 4);
     }
-    circle.setAttribute('cx', cx);
-    circle.setAttribute('cy', cy);
-    circle.setAttribute('r', Math.max(0, r));
   }
 
   renderTarget(cx, cy, scale) {
@@ -647,7 +753,7 @@ class App {
     if (this.mode.includes('IK')) {
       let tScreen;
       if (this.mode.includes('3D')) {
-        tScreen = Math3D.project(this.orbit(this.arm.target), this.width, this.height, scale, cx, cy);
+        tScreen = this.project(this.arm.target, scale, cx, cy);
       } else {
         tScreen = { x: cx + this.arm.target.x * scale, y: cy - this.arm.target.y * scale };
       }
@@ -672,7 +778,7 @@ class App {
 
     const projected = positions.map(p => {
       if (this.mode.includes('3D')) {
-        return Math3D.project(this.orbit(p), this.width, this.height, scale, cx, cy);
+        return this.project(p, scale, cx, cy);
       } else {
         return { x: cx + p.x * scale, y: cy - p.y * scale, z: 0 };
       }
@@ -700,14 +806,20 @@ class App {
     }
   }
 
-  orbit(p) { /* Same as before */
-    if (this.rotationY === 0) return p;
-    const cos = Math.cos(this.rotationY);
-    const sin = Math.sin(this.rotationY);
+  // Orthographic view keeps the XY, XZ and YZ bends visible at rest.
+  project(p, scale, cx, cy) {
+    const rotated = this.orbit(p);
+    return { x: cx + rotated.x * scale, y: cy - rotated.y * scale, z: rotated.z * scale };
+  }
+
+  orbit(p) {
+    const cos = Math.cos(this.yaw), sin = Math.sin(this.yaw);
+    const depth = p.x * sin + p.y * cos;
+    const c = Math.cos(this.viewAngle), s = Math.sin(this.viewAngle);
     return {
-      x: p.x * cos - p.z * sin,
-      y: p.y,
-      z: p.x * sin + p.z * cos
+      x: p.x * cos - p.y * sin,
+      y: p.z * c + depth * s,
+      z: depth * c - p.z * s
     };
   }
 }

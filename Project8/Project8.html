@@ -100,7 +100,7 @@
         <div class="section__body">
           <div class="prose reveal">
             <h2>Where to put the elbow</h2>
-            <p>My <a href="../Project7/Project7.html">arm calculator</a> can handle a whole chain of joints. It
+            <p>My <a href="../Project7/Project7.html#inverse-2d">arm calculator</a> can handle a whole chain of joints. It
               gets closer to the target by turning each one a little at a time. On the VEX controller I could
               see the arm waiting for that loop to finish.</p>
             <p>On the real arm I only had two joints to worry about. The sticks form two sides of a triangle.
@@ -112,7 +112,7 @@
         </div>
       </div>
     </section>
-    <section class="section">
+    <section class="section" id="kinematics">
       <div class="page section__grid">
         <div class="rail">
           <span class="rail__n">02</span>
@@ -121,34 +121,60 @@
         <div class="section__body">
           <div class="pbody">
             <div class="prose reveal">
-              <h3>Forward</h3>
+              <h3>Where does the tip land?</h3>
+              <p>I put the shoulder at (0, 0) and measure its angle <code>q1</code> from the positive x-axis.
+                A straight elbow means <code>q2 = 0°</code>. If the shoulder turns 30° and the elbow turns
+                another 60°, the second stick points straight up.</p>
+              <p>Each stick is one unit long, so cosine tells me how far it goes across and sine tells me
+                how far it goes up. I add the two sticks’ contributions to get the tip.</p>
               <div class="code code--eq">
                 <div class="code__head">
                   <span>Forward kinematics</span>
                 </div>
-                <pre><code>q1 = shoulder angle,  q2 = elbow angle
-
-x = cos(q1) + cos(q1 + q2)
+                <pre><code>x = cos(q1) + cos(q1 + q2)
 y = sin(q1) + sin(q1 + q2)</code></pre>
               </div>
 
-              <h3>Inverse</h3>
+              <h3>How far should the elbow bend?</h3>
+              <p>In the controller below I give the arm a target of (1, 1). That’s one stick length to the
+                right and one up. I call the squared distance from the shoulder <code>r</code>. Here it’s
+                1² + 1² = 2.</p>
+              <p>When I straighten the arm, the angle between the sticks is 180° and the elbow turn is
+                zero. Every degree I bend the elbow takes a degree off that inside angle. That’s why I
+                use 180° − q2 in the law of cosines.</p>
               <div class="code code--eq">
                 <div class="code__head">
-                  <span>Inverse kinematics</span>
+                  <span>Solving for the elbow</span>
                 </div>
-                <pre><code>r  = x&sup2; + y&sup2;
-q2 = acos(r/2 &minus; 1)
-q1 = atan2(y, x) &minus; q2/2</code></pre>
+                <pre><code>r = 2 − 2 cos(180° − q2)
+  = 2 + 2 cos(q2)
+
+q2 = acos(r/2 − 1)
+   = acos(0) = 90°</code></pre>
               </div>
-              <p>Here <code>r</code> is the squared distance to the target. For the test point (1, 1), the elbow
-                bends 90° and the shoulder stays at 0°. Any value of <code>r</code> above 4 would put the target
-                beyond both sticks laid end to end.</p>
+              <p>With both sticks laid end to end I can reach two units. Any <code>r</code> above 4
+                would make the input to <code>acos</code> greater than 1.</p>
+
+              <h3>Why divide the elbow angle by two?</h3>
+              <p>Both sticks are the same length, so the other two angles of the triangle are equal.
+                Together they add up to the elbow turn, 90°. That leaves 45° between the first stick
+                and the line from the shoulder to the target.</p>
+              <div class="code code--eq">
+                <div class="code__head"><span>Solving for the shoulder</span></div>
+                <pre><code>q1 = atan2(y, x) − q2/2
+   = 45° − 90°/2
+   = 0°</code></pre>
+              </div>
+              <p>That puts the elbow at (1, 0). The second stick points straight up and the tip lands at
+                (1, 1). I could also get there with the elbow at (0, 1), but that would take a −90° turn.
+                My controller limits both joints to the range from 0° to 120°.</p>
+              <p>These angles are in degrees so I can picture them. In RobotC I keep the calculations in
+                radians until I send the angles to the motors.</p>
 
               <h3>From angles to motors</h3>
-              <p>The servos have about 120° of travel. I convert the angles to degrees, limit them to that range
-                and map them onto commands from −127 to 127. Even if the math gives me a solution, the servos
-                can only go so far.</p>
+              <p>My servos have about 120° of travel. I map 0° to −127 and 120° to 127.
+                For (1, 1), the shoulder gets −127 and the elbow gets 63 after the integer conversion.
+                If either angle falls outside that range, the code clips it and the tip misses the target.</p>
             </div>
 
             <aside class="pbody__aside reveal">
@@ -209,7 +235,7 @@ q1 = atan2(y, x) &minus; q2/2</code></pre>
   <span class="tok-k">return</span> acos(r/<span class="tok-n">2</span> - <span class="tok-n">1</span>);
 }
 
-<span class="tok-c">// shoulder bisects the remaining angle to the target</span>
+<span class="tok-c">// equal links put the first stick half an elbow turn below the target direction</span>
 <span class="tok-k">float</span> <span class="tok-f">shoulder_angle</span>(float x, float y) {
   <span class="tok-k">float</span> b = elbow_angle(x, y);
   <span class="tok-k">return</span> atan2(y, x) - b/<span class="tok-n">2</span>;

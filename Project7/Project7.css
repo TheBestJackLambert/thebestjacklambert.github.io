@@ -3,11 +3,12 @@
 
 .viz {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s6);
   align-items: start;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1040px) {
   .viz {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
     gap: var(--s8);
@@ -37,9 +38,13 @@
   max-width: 58ch;
 }
 
-.viz__doc p + p,
-.viz__doc .prose {
+.viz__doc > * + * {
   margin-top: var(--s4);
+}
+
+.viz__doc .code pre {
+  padding: var(--s4);
+  font-size: clamp(.75rem, 1.2vw, .8125rem);
 }
 
 /* ---------- interactive stage ---------- */
@@ -88,8 +93,21 @@
   border-bottom: 1px solid var(--line);
 }
 
-.control-row label {
-  min-width: 2.25rem;
+.link-row {
+  display: grid;
+  grid-template-columns: 2.25rem repeat(2, minmax(0, 1fr));
+}
+
+.link-row:has(> :nth-child(4)) {
+  grid-template-columns: 2rem minmax(0, 1fr) minmax(4.75rem, 1fr) minmax(3.5rem, .7fr);
+}
+
+.target-inputs {
+  margin-bottom: var(--s2);
+}
+
+.control-row label,
+.control-row.eyebrow {
   font-family: var(--font-mono);
   font-size: 0.625rem;
   font-weight: 500;
@@ -101,6 +119,7 @@
 .control-row input,
 .control-row select {
   flex: 1;
+  width: 100%;
   min-width: 0;
   min-height: 34px;
   padding: var(--s1) var(--s2);
@@ -110,6 +129,12 @@
 .control-row input[readonly] {
   color: var(--fg-muted);
   border-style: dashed;
+  padding-inline: var(--s1);
+  appearance: textfield;
+}
+
+.control-row input[readonly]::-webkit-inner-spin-button {
+  appearance: none;
 }
 
 .output-row {
@@ -123,6 +148,7 @@
   line-height: 1.6;
   color: var(--fg);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
 
