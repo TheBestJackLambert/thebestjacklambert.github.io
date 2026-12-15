@@ -7,30 +7,19 @@
    its own data, so it cannot drift from the data.
    ========================================================================== */
 
-/* ---------------------------------------------------------------------------
-   Theme bridge. Every colour comes from the CSS tokens in assets/site.css so
-   the canvases follow the light/dark switch instead of hard-coding orange.
-   --------------------------------------------------------------------------- */
+/* Read the drawing colours once from the page stylesheet. */
 var INK = (function () {
-  var c = {};
-  function read() {
-    var s = getComputedStyle(document.documentElement);
-    var g = function (n, f) { return (s.getPropertyValue(n) || f).trim(); };
-    c.faint = g('--fg-faint', '#847f78');
-    c.s1 = g('--series-1', '#ff5a1f');
-    c.accentRGB = g('--accent-rgb', '255, 90, 31');
-    c.fgRGB = g('--fg-rgb', '244, 241, 236');
+  var styles = getComputedStyle(document.documentElement);
+  function token(name, fallback) {
+    return styles.getPropertyValue(name).trim() || fallback;
   }
-  read();
-  document.documentElement.addEventListener('themechange', function () {
-    read();
-    window.dispatchEvent(new Event('resize'));
-  });
+  var accentRGB = token('--accent-rgb', '255, 90, 31');
+  var fgRGB = token('--fg-rgb', '244, 241, 236');
   return {
-    get faint() { return c.faint; },
-    get s1() { return c.s1; },
-    a: function (n) { return 'rgba(' + c.accentRGB + ',' + n + ')'; },
-    f: function (n) { return 'rgba(' + c.fgRGB + ',' + n + ')'; }
+    faint: token('--fg-faint', '#847f78'),
+    s1: token('--series-1', '#ff5a1f'),
+    a: function (n) { return 'rgba(' + accentRGB + ',' + n + ')'; },
+    f: function (n) { return 'rgba(' + fgRGB + ',' + n + ')'; }
   };
 })();
 
@@ -41,42 +30,24 @@ var INK = (function () {
 (function () {
   'use strict';
 
-  var viewer = document.getElementById('payload-model');
-  var gate = document.querySelector('[data-model-gate]');
-  var btn = document.querySelector('[data-model-load]');
-  if (!viewer || !gate || !btn) return;
+  const original = document.querySelector('.original-model');
+  const viewer = document.getElementById('payload-model');
+  const hint = original.querySelector('.model__hint');
+  function unavailable() {
+    hint.innerHTML = 'Could not display this model. <a href="model.glb" download>Download the CAD file</a>.';
+  }
 
-  btn.addEventListener('click', function () {
-    btn.disabled = true;
-    btn.textContent = 'Loading…';
-
-    /* model-viewer with reveal="manual" waits for this call */
-    if (typeof viewer.dismissPoster === 'function') viewer.dismissPoster();
-    else viewer.setAttribute('reveal', 'auto');
-
-    viewer.addEventListener(
-      'load',
-      function () {
-        gate.hidden = true;
-      },
-      { once: true }
-    );
-
-    viewer.addEventListener(
-      'error',
-      function () {
-        btn.disabled = false;
-        btn.textContent = 'Retry';
-      },
-      { once: true }
-    );
-
-    /* progress, so a long download does not look like a hang */
-    viewer.addEventListener('progress', function (e) {
-      var pct = Math.round((e.detail && e.detail.totalProgress ? e.detail.totalProgress : 0) * 100);
-      if (pct > 0 && pct < 100) btn.textContent = 'Loading… ' + pct + '%';
-      if (pct >= 100) gate.hidden = true;
-    });
+  original.addEventListener('toggle', async () => {
+    if (!original.open || viewer.hasAttribute('src')) return;
+    try {
+      const { ModelViewerElement } = await import('../assets/model-viewer.min.js');
+      ModelViewerElement.meshoptDecoderLocation = '../assets/meshopt_decoder.js';
+      viewer.addEventListener('load', () => { hint.textContent = 'Drag to orbit, scroll to zoom.'; });
+      viewer.addEventListener('error', unavailable);
+      viewer.setAttribute('src', 'model.glb');
+    } catch {
+      unavailable();
+    }
   });
 })();
 
@@ -86,7 +57,7 @@ var INK = (function () {
       raw_data.txt is 200 kB of "time, amplitude" pairs, so it is fetched when
       the section comes into view rather than on page load, and the FFT runs
       once and is cached. Nothing here is animated: both canvases are drawn on
-      load and again on resize or theme change.
+      load and again on resize.
    ========================================================================== */
 (function () {
   'use strict';
@@ -432,7 +403,6 @@ var INK = (function () {
       });
   }
 
-  /* redraw on resize, and on the theme switch, which arrives as a resize */
   var raf = null;
   window.addEventListener('resize', function () {
     if (!state) return;

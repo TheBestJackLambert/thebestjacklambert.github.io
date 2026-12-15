@@ -1,35 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
+<html class="space" lang="en">
 
 <head>
   <meta charset="UTF-8">
-  <title>Jack Lambert | Hardware Engineer & Robotics Specialist | Portfolio</title>
+  <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jack Lambert — Hardware &amp; Robotics Engineering</title>
   <meta name="description"
-    content="Jack Lambert - Senior at Wheeler Magnet specializing in Hardware Engineering, Robotics, and Circuit Design. 1st Place NASA Payload Winner, Physics Team Captain, and GTRI Research Intern.">
-  <meta name="keywords"
-    content="Jack Lambert, Hardware Engineer, Robotics, Circuit Design, NASA Payload, GTRI, Wheeler Magnet, Physics, Engineering Portfolio">
+    content="Jack Lambert’s engineering portfolio. Robot arms at UGA’s MERIT Lab, a balloon payload, a homemade theremin and other projects you can try in your browser.">
   <meta name="author" content="Jack Lambert">
-  <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://thebestjacklambert.github.io/">
 
-  <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://thebestjacklambert.github.io/">
-  <meta property="og:title" content="Jack Lambert | Hardware Engineer & Robotics Specialist">
+  <meta property="og:title" content="Jack Lambert — Hardware &amp; Robotics Engineering">
   <meta property="og:description"
-    content="Senior at Wheeler Magnet specializing in Hardware Engineering, Robotics, and Circuit Design. 1st Place NASA Payload Winner.">
-  <meta property="og:image" content="https://thebestjacklambert.github.io/MainSite/images/me.jpg">
-
-  <!-- Twitter -->
+    content="Jack Lambert’s engineering portfolio. Robot arms at UGA’s MERIT Lab, a balloon payload, a homemade theremin and other projects you can try in your browser.">
+  <meta property="og:image" content="https://thebestjacklambert.github.io/assets/orbit-poster.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:url" content="https://thebestjacklambert.github.io/">
-  <meta name="twitter:title" content="Jack Lambert | Hardware Engineer & Robotics Specialist">
-  <meta name="twitter:description"
-    content="Senior at Wheeler Magnet specializing in Hardware Engineering, Robotics, and Circuit Design.">
-  <meta name="twitter:image" content="https://thebestjacklambert.github.io/MainSite/images/me.jpg">
+  <meta name="twitter:title" content="Jack Lambert — Hardware &amp; Robotics Engineering">
+  <meta name="twitter:description" content="Jack Lambert’s engineering portfolio. Robot arms at UGA’s MERIT Lab, a balloon payload, a homemade theremin and other projects you can try in your browser.">
+  <meta name="twitter:image" content="https://thebestjacklambert.github.io/assets/orbit-poster.jpg">
 
-  <!-- JSON-LD Structured Data -->
+  <meta name="theme-color" content="#06070a">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+
+  <script>document.documentElement.setAttribute('data-js', '');</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+    media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+  <script src="assets/orbit.js" defer></script>
+
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -37,635 +42,459 @@
     "name": "Jack Lambert",
     "url": "https://thebestjacklambert.github.io/",
     "image": "https://thebestjacklambert.github.io/MainSite/images/me.jpg",
-    "jobTitle": "Hardware Engineer & Robotics Specialist",
-    "worksFor": {
-      "@type": "EducationalOrganization",
-      "name": "Wheeler High School Magnet Program"
-    },
-    "alumniOf": {
-      "@type": "EducationalOrganization",
-      "name": "Georgia Tech Research Institute (GTRI)"
-    },
-    "knowsAbout": ["Hardware Engineering", "Robotics", "Circuit Design", "Python", "RF Sensors", "Inverse Kinematics"],
+    "email": "Jack.Lambert1@uga.edu",
+    "jobTitle": "Undergraduate Research Assistant",
+    "affiliation": [
+      { "@type": "CollegeOrUniversity", "name": "University of Georgia" },
+      { "@type": "ResearchOrganization", "name": "MERIT Lab, University of Georgia" },
+      { "@type": "Organization", "name": "Desktoad", "url": "https://desktoad.com/" }
+    ],
+    "knowsAbout": ["Robotics", "Computer vision", "Inverse kinematics", "Digital signal processing", "Neural networks", "Analog circuit design", "RF sensing", "Computer graphics", "Python", "C++", "JavaScript"],
     "sameAs": [
       "https://github.com/thebestjacklambert",
-      "https://www.linkedin.com/in/jack-lambert-8b8646272/"
+      "https://www.linkedin.com/in/jack-lambert-8b8646272/",
+      "https://www.youtube.com/@TheBestJackLambert"
     ]
   }
   </script>
-
-  <!-- Shared Design System -->
-  <link rel="stylesheet" href="shared-styles.css">
-  <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="MainSite/styles.css">
-  <!-- Google Fonts: Cormorant Garamond (Authority) and JetBrains Mono (Mastery) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@100;300;400;700&display=swap"
-    rel="stylesheet">
-
-  <!-- Lenis Smooth Scroll -->
-  <script src="https://unpkg.com/@studio-freight/lenis@1.0.29/dist/lenis.min.js"></script>
-  <!-- Favicon -->
-  <link rel="icon" href="images/favicon.ico" type="image/x-icon">
-  <!-- Font Awesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-  <!-- Theme Color for Mobile -->
-  <meta name="theme-color" content="#0a0a0a">
-  <meta name="msapplication-TileColor" content="#0a0a0a">
 </head>
 
-<body>
+<body class="home">
+  <a class="skip" href="#work">Skip to work</a>
 
-  <!-- Scroll Progress Bar -->
-  <div id="scroll-progress"></div>
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="#top" aria-label="Jack Lambert home">
+        <svg width="40" height="40" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <g transform="translate(3 3)">
+          <ellipse data-orbit-mark cx="20" cy="20" rx="21" ry="5" transform="rotate(-18 20 20)"/>
+          <circle cx="20" cy="20" r="13" fill="#06070a"/>
+          <path data-orbit-mark d="M-1 20 A21 5 0 0 0 41 20" transform="rotate(-18 20 20)"/>
+          </g>
+        </svg>
+        <span class="brand__name">Jack Lambert</span>
+        <span class="brand__focus">Hardware &amp; robotics</span>
+      </a>
 
-  <div class="cursor"></div>
-  <div class="cursor-follower"></div>
+      <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
+        aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 7h18M3 12h18M3 17h18" />
+        </svg>
+      </button>
 
-  <!-- Floating Orbs (Premium Background) -->
-  <div class="floating-orb orb-1"></div>
-  <div class="floating-orb orb-2"></div>
-  <div class="floating-orb orb-3"></div>
-
-  <!-- Background Grid & Overlay -->
-  <div class="blueprint-overlay"></div>
-  <div class="scanline"></div>
-
-  <nav class="hud-nav">
-    <div class="hud-brand">[ JL ]</div>
-    <ul class="hud-links">
-      <li><a href="#hero" class="hud-link active">HOME</a></li>
-      <li><a href="#about" class="hud-link">SPECS</a></li>
-      <li><a href="#experience" class="hud-link">LOGS</a></li>
-      <li><a href="#projects" class="hud-link">PROJECTS</a></li>
-      <li><a href="#achievements" class="hud-link">DATA</a></li>
-      <li><a href="#contact" class="hud-link">RELAY</a></li>
-    </ul>
-    <div class="hud-status">
-      <div class="hud-indicator">
-        <span class="label">SCROLL</span>
-        <span class="value" id="hud-scroll">0%</span>
-      </div>
-    </div>
-    <div class="hud-toggle">
-      <span class="toggle-label">MODE</span>
-      <div class="toggle-switch render" id="view-toggle" title="Toggle Blueprint/Render mode"></div>
-    </div>
-    <div class="hud-coords" id="hud-coords">
-      X:<span class="coord">0</span> Y:<span class="coord">0</span>
-    </div>
-  </nav>
-
-  <!-- Debug Menu -->
-  <div class="debug-overlay" id="debug-overlay">
-    <div class="debug-terminal">
-      <div class="debug-header">
-        <span>SYSTEM_DEBUG // v1.0</span>
-        <button class="debug-close" id="debug-close">&times;</button>
-      </div>
-      <div class="debug-content">
-        <p><span class="label">STATUS:</span> <span class="value">OPERATIONAL</span></p>
-        <p><span class="label">UPTIME:</span> <span class="value" id="debug-uptime">--</span></p>
-        <p><span class="label">SCROLL_POS:</span> <span class="value" id="debug-scroll">0px</span></p>
-        <p><span class="label">VIEWPORT:</span> <span class="value" id="debug-viewport">--</span></p>
-        <p><span class="label">FPS:</span> <span class="value" id="debug-fps">--</span></p>
-        <hr style="border-color: var(--border-subtle); margin: 16px 0;">
-        <p><span class="label">SOURCE:</span> <a href="https://github.com/thebestjacklambert"
-            target="_blank">github.com/thebestjacklambert</a></p>
-        <p><span class="label">CONTACT:</span> <a
-            href="mailto:thebestjacklambert@gmail.com"></a>thebestjacklambert@gmail.com</a></p>
-        <p style="margin-top: 16px; color: var(--text-muted); font-size: 0.7rem;">Press ESC or Cmd+K to close</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Hero Section -->
-  <section id="hero" class="hero-section">
-    <div class="hero-container">
-      <div class="hero-status" style="margin-bottom: 2rem;">
-        <span class="status-indicator" style="background-color: var(--accent-color);"></span>
-        <span
-          style="font-family: var(--font-tech); font-size: 0.8rem; letter-spacing: 1px; color: var(--text-secondary);">
-          SENIOR AT WHEELER MAGNET.
-        </span>
-      </div>
-
-      <div class="hero-title-wrapper">
-        <h1 class="hero-title" style="font-size: 10vw; letter-spacing: -5px; line-height: 0.9;">JACK LAMBERT</h1>
-      </div>
-
-      <div class="hero-bio" style="max-width: 600px; margin-top: 2rem;">
-        <p style="font-family: var(--font-display); font-size: 1.5rem; color: var(--text-primary); font-style: italic;">
-          Hardware Engineer & Robotics Specialist
-        </p>
-      </div>
-
-      <div class="hero-cta" style="margin-top: 4rem;">
-        <a href="#projects" class="btn-tech">
-          <span class="btn-content">VIEW MY WORK</span>
+      <nav id="nav-links" class="nav__links" aria-label="Sections">
+        <a class="nav__link" href="#work">Projects</a>
+        <a class="nav__link" href="#about">About</a>
+        <a class="nav__link" href="#experience">Experience</a>
+        <a class="nav__link" href="#contact">Contact</a>
+        <a class="nav__link" href="MainSite/resume.pdf">Résumé
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
         </a>
-      </div>
+      </nav>
     </div>
+  </header>
 
-    <!-- Decorative Tech Elements -->
-    <div class="tech-decoration top-left"></div>
-    <div class="tech-decoration bottom-right"></div>
-    <div class="grid-measurements"></div>
-  </section>
+  <main id="top">
 
-
-  <!-- SPECS (About) Section -->
-  <section id="about" class="specs-section">
-    <div class="container">
-      <h2 data-aos="fade-up" data-index="02_">ABOUT_ME</h2>
-      <div class="specs-grid">
-        <div class="specs-content" data-aos="fade-right">
-          <p style="font-family: var(--font-display); font-size: 1.8rem; line-height: 1.4; margin-bottom: 2rem;">
-            I like to make things.
-          </p>
-          <p
-            style="font-family: var(--font-tech); font-size: 1rem; color: var(--text-secondary); margin-bottom: 1.5rem;">
-            Whether I'm designing circuits at GTRI, leading the Physics Team, or competing in robotics, I love
-            solving hard problems with hardware and code.
-          </p>
-          <p style="font-family: var(--font-tech); font-size: 1rem; color: var(--text-secondary);">
-            I don't just study engineering, I build stuff. From high-altitude payloads to automated trading bots, I'm
-            always working on something new.
-          </p>
-
-          <table class="specs-data-table" style="margin-top: 3rem;">
-            <tr>
-              <td>PRIMARY_FOCUS</td>
-              <td>Hardware Engineering, Robotics, Physics, Math</td>
-            </tr>
-            <tr>
-              <td>EDUCATION</td>
-              <td>Wheeler High School (Magnet Program)</td>
-            </tr>
-            <tr>
-              <td>GPA</td>
-              <td>> 4.0 (Academics Letter)</td>
-            </tr>
-            <tr>
-              <td>STANDARDIZED_TESTS</td>
-              <td>SAT: 1500 | PSAT: 1460/1520</td>
-            </tr>
-          </table>
-
-          <div style="margin-top: 30px;">
-            <a href="MainSite/resume.pdf" class="btn-tech" download>DOWNLOAD_PERSONNEL_FILE (PDF)</a>
+    <section class="orbit" id="hero" aria-labelledby="name">
+      <div class="sky">
+        <canvas data-orbit role="img" aria-label="Ringed planet with two moons. Drag to orbit or use the arrow keys. Press Home to reset."></canvas>
+        <div class="sky__shade"></div>
+        <div class="orbit__welcome">
+          <h1 id="name">Jack Lambert</h1>
+          <a class="destination destination--planet" href="#work">Projects</a>
+          <a class="destination destination--far" href="#about" hidden><span>About</span></a>
+          <a class="destination destination--near" href="#contact" hidden><span>Contact</span></a>
+          <div class="orbit__base">
+            <p>Hardware &amp; robotics</p>
+            <a href="#work" aria-label="Scroll to projects"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v21M4 14l8 8 8-8"/></svg></a>
+            <div class="orbit__actions" hidden>
+              <span>Drag to orbit</span>
+              <button type="button" data-orbit-reset aria-label="Reset view" title="Reset view">Reset view
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.4 10A8 8 0 1 1 5 16"/></svg>
+              </button>
+            </div>
           </div>
         </div>
-
-        <div class="specs-image-wrapper" data-aos="fade-left">
-          <div class="corner-bracket top-left"></div>
-          <div class="corner-bracket top-right"></div>
-          <div class="corner-bracket bottom-left"></div>
-          <div class="corner-bracket bottom-right"></div>
-          <img src="MainSite/images/me.jpg" alt="Subject: Jack Lambert" style="filter: grayscale(100%) contrast(120%);">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MISSION LOG (Experience) Section -->
-  <section id="experience" class="mission-section">
-    <div class="container">
-      <h2 data-aos="fade-up" data-index="03_">MISSION_LOG</h2>
-      <div class="mission-log">
-
-        <!-- Physics Team -->
-        <div class="mission-entry" data-aos="fade-up">
-          <div class="mission-header">
-            <span class="mission-title">PHYSICS TEAM</span>
-            <span class="mission-date">[2024 - PRESENT]</span>
-          </div>
-          <div class="mission-role">VARSITY CAPTAIN / PRESIDENT</div>
-          <p class="mission-desc">Founded organization reaching 150 students. Manage varsity presentations for 40+
-            weekly members. Oversee JV operations and facilitate advanced problem-solving sessions. Won Top 5 placement
-            in GT Physics Field Day. Secured sponsorship from Burts Bees.</p>
-        </div>
-
-        <!-- Magnet Ambassadors -->
-        <div class="mission-entry" data-aos="fade-up">
-          <div class="mission-header">
-            <span class="mission-title">MAGNET AMBASSADORS</span>
-            <span class="mission-date">[10th - 12th Grade]</span>
-          </div>
-          <div class="mission-role">PRESIDENT / CO-PRESIDENT</div>
-          <p class="mission-desc">Collaborate with administration to promote the magnet program. Select future
-            ambassadors, coordinate outreach events, and provide guidance for prospective students.</p>
-        </div>
-
-        <!-- Math Team -->
-        <div class="mission-entry" data-aos="fade-up">
-          <div class="mission-header">
-            <span class="mission-title">MATH TEAM</span>
-            <span class="mission-date">[10th - 12th Grade]</span>
-          </div>
-          <div class="mission-role">CAPTAIN / CO-CAPTAIN</div>
-          <p class="mission-desc">Organize competitions and facilitate weekly meetings. Secured sponsorship from Jane
-            Street. Led team to top 5% to qualify for Georgia State Math Competition.</p>
-        </div>
-
-        <!-- NASA Payload -->
-        <div class="mission-entry" data-aos="fade-up">
-          <div class="mission-header">
-            <span class="mission-title">GT/NASA MINI PAYLOAD</span>
-            <span class="mission-date">[11th Grade]</span>
-          </div>
-          <div class="mission-role">ENGINEERING LEAD</div>
-          <p class="mission-desc">Led 10-person team to build high-altitude signal detector for GPS/Wi-Fi blind spot
-            analysis using RF Sensors. Won 1st in State. Selected to represent GT for Artemis student challenge.</p>
-        </div>
-
-        <!-- GTRI -->
-        <div class="mission-entry" data-aos="fade-up">
-          <div class="mission-header">
-            <span class="mission-title">GT RESEARCH INSTITUTE</span>
-            <span class="mission-date">[10th Grade]</span>
-          </div>
-          <div class="mission-role">SUMMER INTERN - QUANTUM SYSTEMS</div>
-          <p class="mission-desc">STEM@GTRI Summer intern at CIPHER labs. Collaborated with a group of 5 to create a
-            functional Wi-Fi detector and theremin using circuit design and electrical engineering fundamentals.</p>
-        </div>
-
-        <!-- WIN -->
-        <div class="mission-entry" data-aos="fade-up">
-          <div class="mission-header">
-            <span class="mission-title">WHEELER INCLUSIVE NETWORK</span>
-            <span class="mission-date">[9th - 12th Grade]</span>
-          </div>
-          <div class="mission-role">PRESIDENT</div>
-          <p class="mission-desc">Create integrated events for special education students; assist students with
-            activities; communicate with special education department.</p>
-        </div>
-
-        <!-- Chess Club -->
-        <div class="mission-entry" data-aos="fade-up">
-          <div class="mission-header">
-            <span class="mission-title">CHESS CLUB</span>
-            <span class="mission-date">[9th - 12th Grade]</span>
-          </div>
-          <div class="mission-role">PRESIDENT / CO-PRESIDENT</div>
-          <p class="mission-desc">Organize tournaments, recruit members, create lessons, and manage meetings.</p>
-        </div>
-
-        <!-- Challenge Island -->
-        <div class="mission-entry" data-aos="fade-up">
-          <div class="mission-header">
-            <span class="mission-title">CHALLENGE ISLAND STEM CAMP</span>
-            <span class="mission-date">[11th Grade]</span>
-          </div>
-          <div class="mission-role">SUMMER COUNSELOR</div>
-          <p class="mission-desc">Supervised campers aged K-5, guided them through engineering processes, and created a
-            safe learning environment.</p>
-        </div>
-
-        <!-- Delivery Driver -->
-        <div class="mission-entry" data-aos="fade-up">
-          <div class="mission-header">
-            <span class="mission-title">ATLANTA SEAFOOD & STEAK</span>
-            <span class="mission-date">[12th Grade]</span>
-          </div>
-          <div class="mission-role">DELIVERY DRIVER</div>
-          <p class="mission-desc">Organize freezers, communicate with customers professionally, deliver perishables
-            efficiently.</p>
-        </div>
-
-        <!-- Volunteer -->
-        <div class="mission-entry" data-aos="fade-up">
-          <div class="mission-header">
-            <span class="mission-title">SERVICE TRIPS</span>
-            <span class="mission-date">[9th - 12th Grade]</span>
-          </div>
-          <div class="mission-role">VOLUNTEER</div>
-          <p class="mission-desc">Travel the US to help people in need. Helped Hurricane victims in Asheville, NC;
-            refurbished non-profits in Nashville, TN.</p>
-        </div>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- SCHEMATICS (Projects) Section -->
-  <section id="projects" class="schematics-section">
-    <div class="container">
-      <h2 data-aos="fade-up" data-index="04_">PROJECTS</h2>
-
-      <!-- Project Filters & Search -->
-      <div class="project-controls" data-aos="fade-up" data-aos-delay="100">
-        <div class="project-filters">
-          <button class="filter-btn active" data-filter="all">All</button>
-          <button class="filter-btn" data-filter="hardware">Hardware</button>
-          <button class="filter-btn" data-filter="software">Software</button>
-          <button class="filter-btn" data-filter="robotics">Robotics</button>
-          <button class="filter-btn" data-filter="aerospace">Aerospace</button>
-          <button class="filter-btn" data-filter="gtri">GTRI</button>
-        </div>
-        <div class="project-search-wrapper">
-          <i class="fas fa-search search-icon"></i>
-          <input type="text" id="project-search" placeholder="Search projects...">
-        </div>
-      </div>
-
-      <div class="bento-grid">
-
-        <!-- Project 1 -->
-        <div class="bento-card project-item" data-tags="hardware,circuit,gtri" data-aos="fade-up">
-          <div class="card-image" style="background-image: url('MainSite/images/theramin.png');"></div>
-          <div class="project-header">
-            <span class="project-id">PROJ_01</span>
-            <span class="authority-tag-small"
-              style="color: var(--accent-green); border-color: var(--accent-green);">GTRI R&D</span>
-            <i class="fas fa-microchip"></i>
-          </div>
-          <h3 class="project-title">Theremin</h3>
-          <div class="project-tech-stack">
-            <span class="tech-tag">CIRCUIT DESIGN</span>
-            <span class="tech-tag">GTRI</span>
-            <span class="tech-tag">ANALOG</span>
-          </div>
-          <p class="project-desc">Designed and built a functional theremin from operational amplifiers and discrete
-            components during GTRI internship.</p>
-          <a href="Project1/Project1.html" class="btn-tech">VIEW_PROJECT</a>
-        </div>
-
-        <!-- Project 2 -->
-        <div class="bento-card project-item" data-tags="hardware,rf,gtri" data-aos="fade-up" data-aos-delay="100">
-          <div class="card-image" style="background-image: url('MainSite/images/wifi%20detector.png');"></div>
-          <div class="project-header">
-            <span class="project-id">PROJ_02</span>
-            <span class="authority-tag-small"
-              style="color: var(--accent-green); border-color: var(--accent-green);">GTRI R&D</span>
-            <i class="fas fa-wifi"></i>
-          </div>
-          <h3 class="project-title">Wi-Fi Detector</h3>
-          <div class="project-tech-stack">
-            <span class="tech-tag">RF SENSORS</span>
-            <span class="tech-tag">PORTABLE</span>
-          </div>
-          <p class="project-desc">Portable device for detecting and analyzing Wi-Fi signal strength for network
-            analysis.</p>
-          <a href="Project2/Project2.html" class="btn-tech">VIEW_PROJECT</a>
-        </div>
-
-        <!-- Project 3 -->
-        <div class="bento-card project-item" data-tags="hardware,aerospace,orbit" data-aos="fade-up"
-          data-aos-delay="200">
-          <div class="card-image" style="background-image: url('MainSite/images/payload.png');"></div>
-          <div class="project-header">
-            <span class="project-id">PROJ_03</span>
-            <span class="authority-tag-small"
-              style="color: var(--accent-green); border-color: var(--accent-green);">NASA AWARD WINNER</span>
-            <i class="fas fa-satellite"></i>
-          </div>
-          <h3 class="project-title">NASA Payload</h3>
-          <div class="project-tech-stack">
-            <span class="tech-tag">AEROSPACE</span>
-            <span class="tech-tag">GPS</span>
-          </div>
-          <p class="project-desc">High-altitude GPS telemetry unit. 1st Place State Winner.</p>
-          <a href="Project3/Project3.html" class="btn-tech">VIEW_PROJECT</a>
-        </div>
-
-        <!-- Project 4 -->
-        <div class="bento-card project-item" data-tags="software,python,economy" data-aos="fade-up"
-          data-aos-delay="300">
-          <div class="card-image" style="background-image: url('MainSite/images/New%20Project%20(4).png');"></div>
-          <div class="project-header">
-            <span class="project-id">PROJ_04</span>
-            <span class="authority-tag-small">PROFITABLE ALGO</span>
-            <i class="fas fa-chart-line"></i>
-          </div>
-          <h3 class="project-title">Stock Bot</h3>
-          <div class="project-tech-stack">
-            <span class="tech-tag">PYTHON</span>
-            <span class="tech-tag">ECONOMY</span>
-          </div>
-          <p class="project-desc">Virtual economy tracker for in-game video game markets.</p>
-          <a href="Project4/Project4.html" class="btn-tech">VIEW_PROJECT</a>
-        </div>
-
-        <!-- Project 5 -->
-        <div class="bento-card project-item" data-tags="hardware,robotics" data-aos="fade-up">
-          <div class="card-image" style="background-image: url('Project5/Online%20Notepad%20Download%20(1).png');">
-          </div>
-          <div class="project-header">
-            <span class="project-id">PROJ_05</span>
-            <span class="authority-tag-small">MIT PROPELLER DESIGN</span>
-            <i class="fas fa-water"></i>
-          </div>
-          <h3 class="project-title">Water Game</h3>
-          <div class="project-tech-stack">
-            <span class="tech-tag">VEX</span>
-            <span class="tech-tag">ROBOTC</span>
-          </div>
-          <p class="project-desc">VEX motor powered floating robot involving gear ratios and circuits.</p>
-          <a href="Project5/Project5.html" class="btn-tech">VIEW_PROJECT</a>
-        </div>
-
-        <!-- Project 6 -->
-        <div class="bento-card project-item" data-tags="content,media" data-aos="fade-up">
-          <div class="card-image" style="background-image: url('MainSite/images/logo.png');"></div>
-          <div class="project-header">
-            <span class="project-id">PROJ_06</span>
-            <span class="authority-tag-small">AUDIENCE GROWTH</span>
-            <i class="fab fa-youtube"></i>
-          </div>
-          <h3 class="project-title">Chess Channel</h3>
-          <div class="project-tech-stack">
-            <span class="tech-tag">CONTENT CREATION</span>
-            <span class="tech-tag">50K+ VIEWS</span>
-          </div>
-          <p class="project-desc">Created a successful chess youtube channel with over 50k views.</p>
-          <a href="Project6/Project6.html" class="btn-tech">VIEW_PROJECT</a>
-        </div>
-
-        <!-- Project 7 -->
-        <div class="bento-card project-item" data-tags="software,python,math,robotics" data-aos="fade-up">
-          <div class="card-image" style="background-image: url('MainSite/images/arm.png');"></div>
-          <div class="project-header">
-            <span class="project-id">PROJ_07</span>
-            <span class="authority-tag-small">OPEN SOURCE</span>
-            <i class="fas fa-calculator"></i>
-          </div>
-          <h3 class="project-title">Arm Calculator</h3>
-          <div class="project-tech-stack">
-            <span class="tech-tag">PYTHON</span>
-            <span class="tech-tag">ALGORITHM</span>
-          </div>
-          <p class="project-desc">Algorithm in Python for arm joints calculation without external libraries.</p>
-          <a href="Project7/Project7.html" class="btn-tech">VIEW_PROJECT</a>
-        </div>
-
-        <!-- Project 8 -->
-        <div class="bento-card project-item" data-tags="hardware,robotics,python" data-aos="fade-up">
-          <div class="card-image" style="background-image: url('Project8/IMG_3094.jpeg');"></div>
-          <div class="project-header">
-            <span class="project-id">PROJ_08</span>
-            <span class="authority-tag-small">EMBEDDED SYSTEMS</span>
-            <i class="fas fa-robot"></i>
-          </div>
-          <h3 class="project-title">2-DOF Robot Arm</h3>
-          <div class="project-tech-stack">
-            <span class="tech-tag">ROBOTICS</span>
-            <span class="tech-tag">KINEMATICS</span>
-            <span class="tech-tag">PYTHON</span>
-          </div>
-          <p class="project-desc">Analytical Inverse Kinematics driven VEX arm with servo calibration. Built to test
-            workspace theories.</p>
-          <a href="Project8/Project8.html" class="btn-tech">VIEW_PROJECT</a>
-        </div>
-
-        <!-- Project 9 -->
-        <div class="bento-card project-item" data-tags="hardware,aerospace" data-aos="fade-up">
-          <div class="card-image"
-            style="background: linear-gradient(135deg, rgba(255,77,0,0.15), rgba(255,140,0,0.08)); display:flex; align-items:center; justify-content:center; min-height:200px;">
-            <i class="fas fa-plane" style="font-size: 4rem; color: var(--accent-color, #ff8c00); opacity: 0.6;"></i>
-          </div>
-          <div class="project-header">
-            <span class="project-id">PROJ_09</span>
-            <span class="authority-tag-small">AEROSPACE DESIGN</span>
-            <i class="fas fa-plane"></i>
-          </div>
-          <h3 class="project-title">Foam Model Aircraft</h3>
-          <div class="project-tech-stack">
-            <span class="tech-tag">AERODYNAMICS</span>
-            <span class="tech-tag">CALCULUS</span>
-            <span class="tech-tag">3D PRINT</span>
-          </div>
-          <p class="project-desc">Hand-designed foam glider with parametric fuselage, KFm-2 airfoils, and full weight
-            analysis. 8.64 oz total.</p>
-          <a href="Project9/Project9.html" class="btn-tech">VIEW_PROJECT</a>
-        </div>
-
-        <!-- Project 10 -->
-        <div class="bento-card project-item" data-tags="software,math" data-aos="fade-up" data-aos-delay="100">
-          <div class="card-image"
-            style="background: linear-gradient(135deg, rgba(255,77,0,0.15), rgba(255,140,0,0.08)); display:flex; align-items:center; justify-content:center; min-height:200px;">
-            <i class="fas fa-wave-square"
-              style="font-size: 4rem; color: var(--accent-color, #ff8c00); opacity: 0.6;"></i>
-          </div>
-          <div class="project-header">
-            <span class="project-id">PROJ_10</span>
-            <span class="authority-tag-small">PERSONAL PROJECT</span>
-            <i class="fas fa-wave-square"></i>
-          </div>
-          <h3 class="project-title">DSP Engine</h3>
-          <div class="project-tech-stack">
-            <span class="tech-tag">DSP</span>
-            <span class="tech-tag">ALGORITHMS</span>
-            <span class="tech-tag">SIGNAL PROCESSING</span>
-          </div>
-          <p class="project-desc">Custom digital signal processing algorithms built with no external libraries — FFT, filters, and
-            real-time audio analysis.</p>
-          <a href="Project10/Project10.html" class="btn-tech">VIEW_PROJECT</a>
-        </div>
-
-
-
-      </div>
-    </div>
-  </section>
-
-  <!-- DATA (Achievements) Section -->
-  <section id="achievements" class="data-section">
-    <div class="container">
-      <h2 data-aos="fade-up" data-index="05_">PERFORMANCE_DATA</h2>
-
-      <div class="data-grid">
-        <div class="stat-card" data-aos="zoom-in">
-          <span class="stat-value">1500</span>
-          <span class="stat-label">SAT SCORE</span>
-        </div>
-        <div class="stat-card" data-aos="zoom-in" data-aos-delay="100">
-          <span class="stat-value">1460</span>
-          <span class="stat-label">PSAT SCORE</span>
-        </div>
-        <div class="stat-card" data-aos="zoom-in" data-aos-delay="200">
-          <span class="stat-value">1ST</span>
-          <span class="stat-label">STATE NASA PAYLOAD</span>
-        </div>
-        <div class="stat-card" data-aos="zoom-in" data-aos-delay="300">
-          <span class="stat-value">TOP 5</span>
-          <span class="stat-label">GT PHYSICS DAY</span>
-        </div>
-      </div>
-
-      <div class="awards-list">
-        <div class="award-item" data-aos="fade-right">
-          <i class="fas fa-medal award-icon"></i>
-          <span>3rd place Cobb County Math Competition (~150 People)</span>
-        </div>
-        <div class="award-item" data-aos="fade-left">
-          <i class="fas fa-medal award-icon"></i>
-          <span>Georgia Math Comp Qualifier (Top 5% of Schools)</span>
-        </div>
-        <div class="award-item" data-aos="fade-right">
-          <i class="fas fa-medal award-icon"></i>
-          <span>Best Overall Delegation UGAMUN</span>
-        </div>
-        <div class="award-item" data-aos="fade-left">
-          <i class="fas fa-clock award-icon"></i>
-          <span>160+ Service Hours</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-
-  <!-- RELAY (Contact) Section -->
-  <section id="contact" class="relay-section">
-    <div class="container">
-      <h2 data-aos="fade-up" data-index="06_">INITIATE_CONTACT</h2>
-      <div class="contact-container" style="max-width: 800px; margin: 0 auto;">
-
-        <div class="contact-terminal"
-          style="background: rgba(0,0,0,0.8); border: 1px solid var(--accent-color); padding: 2rem;">
-          <p class="terminal-line" style="margin-bottom: 1rem; color: var(--text-secondary);">
-            <span class="terminal-highlight" style="color: var(--accent-color);">> Initiate_Sequence(Contact)</span>
-          </p>
-
-          <div style="display: flex; flex-direction: column; gap: 1rem;">
-            <a href="mailto:thebestjacklambert@gmail.com" class="terminal-link"
-              style="font-family: var(--font-tech); color: var(--text-primary); text-decoration: none; border-bottom: 1px solid transparent; transition: all 0.3s;">
-              <span style="color: var(--accent-color); margin-right: 10px;">[MAIL]</span> thebestjacklambert@gmail.com
+        <div class="selector" role="group" aria-label="Browse projects on the rings" hidden>
+          <div class="selector__track"><span class="selector__satellite" aria-hidden="true"></span></div>
+          <div class="selector__readout">
+            <button type="button" data-step="-1" aria-label="Previous project">←</button>
+            <a class="selector__link" aria-live="polite" aria-atomic="true">
+              <span class="selector__title"></span>
+              <span class="selector__desc"></span>
             </a>
-            <a href="https://github.com/thebestjacklambert" class="terminal-link"
-              style="font-family: var(--font-tech); color: var(--text-primary); text-decoration: none;">
-              <span style="color: var(--accent-color); margin-right: 10px;">[GITHUB]</span> thebestjacklambert
-            </a>
-            <a href="https://www.linkedin.com/in/jack-lambert-8b8646272/" class="terminal-link"
-              style="font-family: var(--font-tech); color: var(--text-primary); text-decoration: none;">
-              <span style="color: var(--accent-color); margin-right: 10px;">[LINKEDIN]</span> Jack Lambert
-            </a>
-            <span class="terminal-line" style="color: var(--text-muted); margin-top: 1rem;">> Awaiting signal...<span
-                class="blink">_</span></span>
+            <button type="button" data-step="1" aria-label="Next project">→</button>
           </div>
+          <span class="selector__hint">Drag the rings to browse</span>
+        </div>
+        <a class="return" href="#top" hidden>Back to orbit ↑</a>
+      </div>
+    </section>
+
+    <section class="work page" id="work" aria-labelledby="projects">
+      <div class="work__head">
+        <h2 id="projects">Projects</h2>
+        <div class="filters" data-filters role="group" aria-label="Filter projects by discipline">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">All <span class="filter__count">11</span></button>
+          <button class="filter" type="button" data-filter="hardware" aria-pressed="false">Hardware <span class="filter__count">5</span></button>
+          <button class="filter" type="button" data-filter="robotics" aria-pressed="false">Robotics <span class="filter__count">3</span></button>
+          <button class="filter" type="button" data-filter="software" aria-pressed="false">Software <span class="filter__count">6</span></button>
         </div>
       </div>
-    </div>
-  </section>
+      <ol class="idx" data-index>
+        <li class="idx__row" data-tags="software">
+          <a class="idx__link" href="Project10/Project10.html">
+            <span class="idx__n">01</span>
+            <span class="idx__thumb"><img src="assets/thumb-dsp.svg" alt="" loading="lazy" decoding="async"></span>
+            <span class="idx__main">
+              <span class="idx__title">Signal processing engine</span>
+              <span class="idx__sub">Mix two waves, add noise and see what my three filters leave behind. I wrote the filters in Python, then C++.</span>
+            </span>
+            <span class="idx__disc">Python / C++</span>
+            <svg class="idx__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          </a>
+        </li>
+        <li class="idx__row" data-tags="software">
+          <a class="idx__link" href="Project11/Project11.html">
+            <span class="idx__n">02</span>
+            <span class="idx__thumb"><img src="assets/thumb-nn.svg" alt="" loading="lazy" decoding="async"></span>
+            <span class="idx__main">
+              <span class="idx__title">Neural signal denoiser</span>
+              <span class="idx__sub">I used my signal generator to train a neural network. I worked out the derivatives by hand.</span>
+            </span>
+            <span class="idx__disc">Machine learning</span>
+            <svg class="idx__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          </a>
+        </li>
+        <li class="idx__row" data-tags="software">
+          <a class="idx__link" href="Project12/Project12.html">
+            <span class="idx__n">03</span>
+            <span class="idx__thumb"><img src="assets/thumb-raytracer.svg" alt="" loading="lazy" decoding="async"></span>
+            <span class="idx__main">
+              <span class="idx__title">Terminal raycaster</span>
+              <span class="idx__sub">I had 60 columns of text to draw a room. I sent a ray through each column to figure out what color to make it.</span>
+            </span>
+            <span class="idx__disc">Computer graphics</span>
+            <svg class="idx__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          </a>
+        </li>
+        <li class="idx__row" data-tags="hardware robotics">
+          <a class="idx__link" href="Project8/Project8.html">
+            <span class="idx__n">04</span>
+            <span class="idx__thumb"><img src="Project8/IMG_3094.jpeg" alt="" loading="lazy" decoding="async"></span>
+            <span class="idx__main">
+              <span class="idx__title">Two-link robot arm</span>
+              <span class="idx__sub">My controller took so long to work out the elbow angle that I could see the arm pause. I replaced the loop with the law of cosines.</span>
+            </span>
+            <span class="idx__disc">Robotics</span>
+            <svg class="idx__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          </a>
+        </li>
+        <li class="idx__row" data-tags="hardware">
+          <a class="idx__link" href="Project3/Project3.html">
+            <span class="idx__n">05</span>
+            <span class="idx__thumb"><img src="MainSite/images/payload.png" alt="" loading="lazy" decoding="async"></span>
+            <span class="idx__main">
+              <span class="idx__title">High-altitude RF payload</span>
+              <span class="idx__sub">Our balloon payload had to run for five hours and weigh less than three quarters of a pound. The batteries went in first.</span>
+            </span>
+            <span class="idx__disc">Aerospace</span>
+            <svg class="idx__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          </a>
+        </li>
+        <li class="idx__row" data-tags="software robotics">
+          <a class="idx__link" href="Project7/Project7.html">
+            <span class="idx__n">06</span>
+            <span class="idx__thumb"><img src="MainSite/images/arm.png" alt="" loading="lazy" decoding="async"></span>
+            <span class="idx__main">
+              <span class="idx__title">Arm kinematics calculator</span>
+              <span class="idx__sub">Drag the target to move the arm, or set the joint angles yourself. Try adding a few more links.</span>
+            </span>
+            <span class="idx__disc">Robotics</span>
+            <svg class="idx__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          </a>
+        </li>
+        <li class="idx__row" data-tags="hardware">
+          <a class="idx__link" href="Project1/Project1.html">
+            <span class="idx__n">07</span>
+            <span class="idx__thumb"><img src="MainSite/images/theramin.jpg" alt="" loading="lazy" decoding="async"></span>
+            <span class="idx__main">
+              <span class="idx__title">Analog theremin</span>
+              <span class="idx__sub">The hard part was getting the pitch to stay put when I held my hand still.</span>
+            </span>
+            <span class="idx__disc">Circuit design</span>
+            <svg class="idx__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          </a>
+        </li>
+        <li class="idx__row" data-tags="hardware">
+          <a class="idx__link" href="Project2/Project2.html">
+            <span class="idx__n">08</span>
+            <span class="idx__thumb"><img src="MainSite/images/wifi%20detector.png" alt="" loading="lazy" decoding="async"></span>
+            <span class="idx__main">
+              <span class="idx__title">Wi-Fi field detector</span>
+              <span class="idx__sub">Point it at a router and an LED lights up. A germanium diode made it sensitive enough to pick up the signal.</span>
+            </span>
+            <span class="idx__disc">RF hardware</span>
+            <svg class="idx__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          </a>
+        </li>
+        <li class="idx__row" data-tags="hardware robotics">
+          <a class="idx__link" href="Project5/Project5.html">
+            <span class="idx__n">09</span>
+            <span class="idx__thumb"><img src="Project5/Online%20Notepad%20Download%20(1).jpg" alt="" loading="lazy" decoding="async"></span>
+            <span class="idx__main">
+              <span class="idx__title">Water game robot</span>
+              <span class="idx__sub">We built a floating robot for a shoving match. A bottle helped keep the propellers underwater. Then a gear cracked.</span>
+            </span>
+            <span class="idx__disc">Mechanical design</span>
+            <svg class="idx__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          </a>
+        </li>
+        <li class="idx__row" data-tags="software">
+          <a class="idx__link" href="Project4/Project4.html">
+            <span class="idx__n">10</span>
+            <span class="idx__thumb"><img src="assets/thumb-bot.svg" alt="" loading="lazy" decoding="async"></span>
+            <span class="idx__main">
+              <span class="idx__title">Hypixel Bazaar tracker</span>
+              <span class="idx__sub">I wanted to catch a price drop in Hypixel SkyBlock without spending the whole game watching the market.</span>
+            </span>
+            <span class="idx__disc">Software</span>
+            <svg class="idx__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          </a>
+        </li>
+        <li class="idx__row" data-tags="software">
+          <a class="idx__link" href="Project13/Project13.html">
+            <span class="idx__n">11</span>
+            <span class="idx__thumb"><img src="assets/thumb-cpp.svg" alt="" loading="lazy" decoding="async"></span>
+            <span class="idx__main">
+              <span class="idx__title">Learning C++</span>
+              <span class="idx__sub">I started with a game where every door was a pointer to another room. Three programs later I had a contact book running in the terminal.</span>
+            </span>
+            <span class="idx__disc">Software</span>
+            <svg class="idx__arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M4 4h12v12"/></svg>
+          </a>
+        </li>
+      </ol>
+    </section>
 
-  <footer>
-    <div class="signature-badge">
-      <span class="badge-dot"></span>
-      <span>THEBEST // JACK LAMBERT</span>
+    <section class="profile page" id="about">
+      <div class="rail">
+        <h2>About me</h2>
+        <img class="portrait" src="MainSite/images/me.jpg" alt="Jack Lambert" width="200" height="200" loading="lazy">
+      </div>
+      <div>
+        <div class="prose">
+          <p>I’m Jack. I study electrical engineering and computer science at the University of Georgia.
+            At the MERIT Lab, I’m teaching a robot arm to figure out which object you mean when you
+            point and say “pick that up.”</p>
+          <p>My <a href="Project8/Project8.html">first robot arm</a> was two popsicle sticks and a pair of
+            servos. I had to give it x and y coordinates. Even then, it would stop between moves while my code
+            tried to figure out where to put the elbow.</p>
+          <p>I like writing the math myself at least once. I wrote my own sine function for a
+            <a href="Project10/Project10.html">signal generator</a>, then used the waves it made
+            to train a <a href="Project11/Project11.html">neural network</a>.</p>
+          <p>I also spend a lot of time on <a href="https://www.youtube.com/@TheBestJackLambert">chess openings</a>
+            that objectively do not work.</p>
+        </div>
+        <dl class="profile__facts">
+          <div><dt>Education</dt><dd>University of Georgia, Morehead Honors College</dd></div>
+          <div><dt>Degrees</dt><dd>B.S. in Electrical and Electronics Engineering<br>B.S. in Computer Science</dd></div>
+          <div><dt>Graduation</dt><dd>Expected May 2030</dd></div>
+          <div><dt>Tools</dt><dd>Python, C++, JavaScript, LTspice, Onshape, RobotC</dd></div>
+        </dl>
+        <a class="profile__resume" href="MainSite/resume.pdf" download>Download résumé (PDF)</a>
+      </div>
+    </section>
+
+    <section class="profile page" id="experience">
+      <h2 class="rail">Experience</h2>
+      <div>
+        <ul class="tl">
+          <li class="tl__item">
+            <span class="tl__when">Since Aug 2026</span>
+            <div>
+              <h3>MERIT Lab, University of Georgia</h3>
+              <p class="tl__role">Undergraduate research assistant</p>
+              <p class="tl__desc">I use the width of a palm on camera to estimate how far away the hand is.
+                I’m also working on a model to predict when someone’s about to reach into a UR5e robot arm’s
+                workspace so the arm can stop in time.</p>
+            </div>
+          </li>
+          <li class="tl__item">
+            <span class="tl__when">Since Nov 2026</span>
+            <div>
+              <h3><a href="https://desktoad.com/">Desktoad</a></h3>
+              <p class="tl__role">Founder and developer</p>
+              <p class="tl__desc">I built two Chrome extensions with 500+ installs between them.
+                <a href="https://desktoad.com/pasteup/">Pasteup</a> lets you paste a screenshot straight into
+                a file upload field. If you remember a few words from a page but closed the tab,
+                <a href="https://desktoad.com/callback/">Callback</a> can find it again.</p>
+            </div>
+          </li>
+          <li class="tl__item">
+            <span class="tl__when">Oct 2024–Apr 2025</span>
+            <div>
+              <h3>Georgia Tech / NASA Mini Payload</h3>
+              <p class="tl__role">Engineering lead</p>
+              <p class="tl__desc">I led a team of ten building a <a href="Project3/Project3.html">balloon
+                payload</a> to look for gaps in GPS and Wi-Fi coverage. We placed first out of more
+                than 30 teams in Georgia.</p>
+            </div>
+          </li>
+          <li class="tl__item">
+            <span class="tl__when">Summer 2024</span>
+            <div>
+              <h3>Georgia Tech Research Institute</h3>
+              <p class="tl__role">Summer intern, CIPHER Lab</p>
+              <p class="tl__desc">Five of us in the Quantum Systems Division built a
+                <a href="Project2/Project2.html">Wi-Fi detector</a> and a
+                <a href="Project1/Project1.html">theremin</a>. I simulated both circuits in LTspice
+                before we soldered them.</p>
+            </div>
+          </li>
+        </ul>
+        <details class="more-roles">
+          <summary>Leadership, jobs and volunteering</summary>
+          <ul class="tl">
+            <li class="tl__item">
+              <span class="tl__when">Nov 2023–May 2026</span>
+              <div>
+                <h3>Wheeler Physics Team</h3>
+                <p class="tl__role">Founder and varsity president</p>
+                <p class="tl__desc">I started the team, taught weekly physics lessons and ran the varsity and JV
+                  programs. At least 100 students took part. Burt’s Bees sponsored our competition fees.</p>
+              </div>
+            </li>
+            <li class="tl__item">
+              <span class="tl__when">Oct 2025–Apr 2026</span>
+              <div>
+                <h3>Wheeler Math Team</h3>
+                <p class="tl__role">Team captain</p>
+                <p class="tl__desc">I ran weekly meetings and organized competitions. Jane Street helped pay for
+                  entry fees and team shirts. We finished in the top 5% at the Georgia State Math
+                  Competition.</p>
+              </div>
+            </li>
+            <li class="tl__item">
+              <span class="tl__when">10th–12th grade</span>
+              <div>
+                <h3>Magnet Ambassadors</h3>
+                <p class="tl__role">President and co-president</p>
+                <p class="tl__desc">I helped choose new ambassadors and answered questions from students
+                  considering the magnet program.</p>
+              </div>
+            </li>
+            <li class="tl__item">
+              <span class="tl__when">9th–12th grade</span>
+              <div>
+                <h3>Wheeler Inclusive Network</h3>
+                <p class="tl__role">President</p>
+                <p class="tl__desc">I helped the special education department plan and run school events.</p>
+              </div>
+            </li>
+            <li class="tl__item">
+              <span class="tl__when">9th–12th grade</span>
+              <div>
+                <h3>Chess Club</h3>
+                <p class="tl__role">President and co-president</p>
+                <p class="tl__desc">I ran tournaments and wrote lessons for club meetings.</p>
+              </div>
+            </li>
+            <li class="tl__item">
+              <span class="tl__when">11th grade</span>
+              <div>
+                <h3>Challenge Island STEM Camp</h3>
+                <p class="tl__role">Summer counselor</p>
+                <p class="tl__desc">I helped elementary school kids build and test their engineering projects.</p>
+              </div>
+            </li>
+            <li class="tl__item">
+              <span class="tl__when">9th–12th grade</span>
+              <div>
+                <h3>Service trips</h3>
+                <p class="tl__role">Volunteer, 160+ hours</p>
+                <p class="tl__desc">I helped with Hurricane Helene relief in Asheville, NC, and refurbished
+                  nonprofit facilities in Nashville, TN.</p>
+              </div>
+            </li>
+            <li class="tl__item">
+              <span class="tl__when">12th grade</span>
+              <div>
+                <h3>Atlanta Seafood &amp; Steak</h3>
+                <p class="tl__role">Delivery driver</p>
+                <p class="tl__desc">I stocked freezers, helped customers and made deliveries.</p>
+              </div>
+            </li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="profile page" id="recognition">
+      <h2 class="rail" id="achievements">Awards</h2>
+      <ul class="rows">
+        <li><span>NASA Mini Payload, Georgia</span><span>1st place</span></li>
+        <li><span>Georgia Tech Physics Competition</span><span>Top 5 twice</span></li>
+        <li><span>Cobb County Math Competition</span><span>3rd of about 150</span></li>
+        <li><span>Georgia State Math Competition</span><span>Top 5% twice</span></li>
+        <li><span>UGA Model United Nations</span><span>Best Overall Delegation</span></li>
+        <li><span>Wheeler High School</span><span>Academics Letter</span></li>
+      </ul>
+    </section>
+
+    <section class="profile page" id="contact">
+      <h2 class="rail">Contact</h2>
+      <div>
+        <a class="contact__mail" href="mailto:Jack.Lambert1@uga.edu">Jack.Lambert1@uga.edu</a>
+
+        <div class="contact__links">
+          <button class="copy" type="button" data-copy="Jack.Lambert1@uga.edu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="1.5" />
+              <path d="M15 5H5.5A1.5 1.5 0 0 0 4 6.5V16" />
+            </svg>
+            <span data-copy-label>Copy address</span>
+          </button>
+
+          <a href="https://github.com/thebestjacklambert">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .83-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z" />
+            </svg>
+            GitHub
+          </a>
+
+          <a href="https://www.linkedin.com/in/jack-lambert-8b8646272/">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.7h.05c.53-.95 1.83-1.95 3.76-1.95C21.4 8.75 22 11 22 14v7h-4v-6.2c0-1.5-.5-2.5-1.8-2.5-1.1 0-1.75.74-2.03 1.45-.1.25-.13.6-.13.95V21h-4V9Z" />
+            </svg>
+            LinkedIn
+          </a>
+
+          <a href="https://www.youtube.com/@TheBestJackLambert">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path
+                d="M21.6 7.2a2.6 2.6 0 0 0-1.83-1.84C18.16 4.93 12 4.93 12 4.93s-6.16 0-7.77.43A2.6 2.6 0 0 0 2.4 7.2C2 8.82 2 12 2 12s0 3.18.4 4.8a2.6 2.6 0 0 0 1.83 1.84c1.61.43 7.77.43 7.77.43s6.16 0 7.77-.43a2.6 2.6 0 0 0 1.83-1.84C22 15.18 22 12 22 12s0-3.18-.4-4.8ZM10 15.5v-7l6 3.5-6 3.5Z" />
+            </svg>
+            YouTube
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="page site-footer__inner">
+      <span>&copy; Jack Lambert <span data-year>2026</span></span>
+      <span class="hint">Press <kbd>jl</kbd> for layout guides</span>
+      <a href="#top">Back to orbit &uarr;</a>
     </div>
-    <p style="margin-top: 20px;">SYSTEM DESIGN: JACK LAMBERT // <span id="current-year">2024</span></p>
-    <p><span class="status-indicator"></span>STATUS: OPERATIONAL</p>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/typed.js@2.0.12"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
-  <!-- Shared Interactions -->
-  <script src="shared-interactions.js"></script>
-  <script src="MainSite/script.js"></script>
 </body>
 
 </html>

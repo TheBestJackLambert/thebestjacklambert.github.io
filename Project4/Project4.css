@@ -1,4 +1,4 @@
-/* Project 04 — market arbitrage bot. Signal-feed panel. */
+/* Project 04 — Hypixel Bazaar tracker. */
 
 .log {
   border: 1px solid var(--line);
@@ -34,7 +34,7 @@
 }
 
 .log__body {
-  height: clamp(280px, 44vh, 440px);
+  max-height: max(18rem, 63svh);
   padding: var(--s4) var(--s5);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -77,26 +77,17 @@
   letter-spacing: 0.06em;
 }
 
-.log__line--buy .log__tag {
+.log__line--drop .log__tag {
   color: var(--accent);
 }
 
-.log__line--sell .log__tag,
+.log__line--rise .log__tag,
 .log__line--recovery .log__tag {
   color: var(--fg);
 }
 
-.log__line--margin .log__tag {
+.log__line--ratio .log__tag {
   color: var(--fg-muted);
-}
-
-.log__line--sys {
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  color: var(--fg-faint);
-}
-
-.log__line--sys .log__tag {
-  min-width: 0;
 }
 
 .log__note {
@@ -106,14 +97,23 @@
   color: var(--fg-faint);
 }
 
+#replay-prices {
+  margin-top: var(--s3);
+  min-height: 44px;
+}
+
 @media (max-width: 600px) {
-  .log__line,
-  .log__line--sys {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
+  .log__body {
+    padding-inline: var(--s3);
   }
 
-  .log__t {
-    display: none;
+  .log__line {
+    grid-template-columns: auto 1fr;
+    gap: 0 var(--s3);
+    padding-block: var(--s2);
+  }
+
+  .log__line > :last-child {
+    grid-column: 1 / -1;
   }
 }

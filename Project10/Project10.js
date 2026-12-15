@@ -1,37 +1,21 @@
-/* ---------------------------------------------------------------------------
-   Theme bridge. Every colour comes from the CSS tokens in assets/site.css so
-   the canvases follow the light/dark switch instead of hard-coding orange.
-   --------------------------------------------------------------------------- */
+/* Read the drawing colours once from the page stylesheet. */
 const INK = (function () {
-  var c = {};
-  function read() {
-    var s = getComputedStyle(document.documentElement);
-    var g = function (n, f) { return (s.getPropertyValue(n) || f).trim(); };
-    c.fg = g('--fg', '#f4f1ec');
-    c.muted = g('--fg-muted', '#a5a09a');
-    c.faint = g('--fg-faint', '#847f78');
-    c.accent = g('--accent', '#ff5a1f');
-    c.s1 = g('--series-1', '#ff5a1f');
-    c.s2 = g('--series-2', '#7f63ae');
-    c.s3 = g('--series-3', '#23a79d');
-    c.accentRGB = g('--accent-rgb', '255, 90, 31');
-    c.fgRGB = g('--fg-rgb', '244, 241, 236');
+  var styles = getComputedStyle(document.documentElement);
+  function token(name, fallback) {
+    return styles.getPropertyValue(name).trim() || fallback;
   }
-  read();
-  document.documentElement.addEventListener('themechange', function () {
-    read();
-    window.dispatchEvent(new Event('resize'));
-  });
+  var accentRGB = token('--accent-rgb', '255, 90, 31');
+  var fgRGB = token('--fg-rgb', '244, 241, 236');
   return {
-    get fg() { return c.fg; },
-    get muted() { return c.muted; },
-    get faint() { return c.faint; },
-    get accent() { return c.accent; },
-    get s1() { return c.s1; },
-    get s2() { return c.s2; },
-    get s3() { return c.s3; },
-    a: function (n) { return 'rgba(' + c.accentRGB + ',' + n + ')'; },
-    f: function (n) { return 'rgba(' + c.fgRGB + ',' + n + ')'; }
+    fg: token('--fg', '#f4f1ec'),
+    muted: token('--fg-muted', '#a5a09a'),
+    faint: token('--fg-faint', '#847f78'),
+    accent: token('--accent', '#ff5a1f'),
+    s1: token('--series-1', '#ff5a1f'),
+    s2: token('--series-2', '#7f63ae'),
+    s3: token('--series-3', '#23a79d'),
+    a: function (n) { return 'rgba(' + accentRGB + ',' + n + ')'; },
+    f: function (n) { return 'rgba(' + fgRGB + ',' + n + ')'; }
   };
 })();
 
@@ -1031,7 +1015,7 @@ const INK = (function () {
             }
         }
 
-        // Compute R² correlation
+        // Squared Pearson correlation between the two waveforms
         function computeR2(original, denoised, n) {
             let sumA = 0, sumB = 0;
             for (let i = 0; i < n; i++) { sumA += original[i]; sumB += denoised[i]; }
@@ -1163,7 +1147,7 @@ const INK = (function () {
                     drawCompareCard(canvas, lastClean, signal, chColors[m]);
                     const r2val = computeR2(lastClean, signal, DN);
                     r2scores[m] = r2val;
-                    if (badge) badge.textContent = 'R\u00B2 = ' + r2val.toFixed(4);
+                    if (badge) badge.textContent = 'r\u00B2 = ' + r2val.toFixed(4);
 
                     // Draw filter retention — actual internal magnitudes, no roundtrip
                     if (specCanvas) {

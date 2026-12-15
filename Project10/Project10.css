@@ -177,7 +177,6 @@
   color: var(--accent);
 }
 
-/* Masked rather than filled, so one glyph serves both themes. */
 .wave-glyph {
   flex: none;
   width: 21px;

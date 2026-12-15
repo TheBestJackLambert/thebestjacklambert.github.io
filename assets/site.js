@@ -1,6 +1,6 @@
 /* ==========================================================================
    Jack Lambert — portfolio interactions
-   Vanilla, no dependencies. Motion tier L2 + one canvas signature.
+   Vanilla, no dependencies.
    See DESIGN.md §7 for the performance red lines this file has to respect.
    ========================================================================== */
 (function () {
@@ -10,7 +10,6 @@
   root.setAttribute('data-js', '');
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
 
   function on(el, type, fn, opts) {
     if (el) el.addEventListener(type, fn, opts);
@@ -87,44 +86,6 @@
   }
 
   /* ------------------------------------------------------------------------
-     Theme — stored preference wins, else the OS
-     ------------------------------------------------------------------------ */
-  var THEME_KEY = 'jl-theme';
-
-  function readStoredTheme() {
-    try {
-      return localStorage.getItem(THEME_KEY);
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function applyTheme(theme) {
-    root.setAttribute('data-theme', theme);
-    each(document, '[data-theme-toggle]', function (btn) {
-      btn.setAttribute('aria-label', theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
-      btn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
-    });
-    var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'light' ? '#f7f5f1' : '#0e0d0c');
-  }
-
-  applyTheme(readStoredTheme() || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
-
-  each(document, '[data-theme-toggle]', function (btn) {
-    on(btn, 'click', function () {
-      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
-      applyTheme(next);
-      try {
-        localStorage.setItem(THEME_KEY, next);
-      } catch (e) {
-        /* private mode — session only */
-      }
-      root.dispatchEvent(new CustomEvent('themechange'));
-    });
-  });
-
-  /* ------------------------------------------------------------------------
      Nav — scrolled hairline, mobile disclosure, current section
      ------------------------------------------------------------------------ */
   var nav = document.querySelector('.nav');
@@ -183,28 +144,20 @@
       if (target) spy.push({ link: link, target: target });
     });
 
-    if (spy.length && 'IntersectionObserver' in window) {
-      var visible = new Set();
-      var spyObserver = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) visible.add(entry.target);
-            else visible.delete(entry.target);
-          });
-          var current = null;
-          spy.forEach(function (pair) {
-            if (visible.has(pair.target)) current = current || pair;
-          });
-          spy.forEach(function (pair) {
-            if (pair === current) pair.link.setAttribute('aria-current', 'true');
-            else pair.link.removeAttribute('aria-current');
-          });
-        },
-        { rootMargin: '-45% 0px -45% 0px' }
-      );
-      spy.forEach(function (pair) {
-        spyObserver.observe(pair.target);
-      });
+    if (spy.length) {
+      var markSection = function () {
+        var current = null;
+        spy.forEach(function (pair) {
+          if (pair.target.getBoundingClientRect().top <= window.innerHeight * 0.45) current = pair;
+        });
+        spy.forEach(function (pair) {
+          if (pair === current) pair.link.setAttribute('aria-current', 'location');
+          else pair.link.removeAttribute('aria-current');
+        });
+      };
+      on(window, 'scroll', markSection, {passive: true});
+      on(window, 'resize', markSection);
+      markSection();
     }
   }
 
@@ -316,36 +269,24 @@
 
     var filterBar = document.querySelector('[data-filters]');
     if (filterBar) {
-      var empty = document.querySelector('[data-index-empty]');
       var buttons = list(filterBar, '.filter');
 
       var applyFilter = function (tag) {
-        var shown = 0;
         rows.forEach(function (row) {
-          var tags = (row.getAttribute('data-tags') || '').split(/[\s,]+/);
-          var match = tag === 'all' || tags.indexOf(tag) !== -1;
-          if (match) {
-            row.removeAttribute('hidden');
-            shown += 1;
-          } else {
-            row.setAttribute('hidden', '');
-          }
+          row.hidden = tag !== 'all' && !row.dataset.tags.split(' ').includes(tag);
         });
         buttons.forEach(function (btn) {
           btn.setAttribute('aria-pressed', btn.getAttribute('data-filter') === tag ? 'true' : 'false');
         });
-        if (empty) empty.hidden = shown !== 0;
+        index.dispatchEvent(new Event('filterchange'));
       };
 
       buttons.forEach(function (btn) {
         var tag = btn.getAttribute('data-filter');
-        if (tag && tag !== 'all') {
-          var n = rows.filter(function (row) {
-            return (row.getAttribute('data-tags') || '').split(/[\s,]+/).indexOf(tag) !== -1;
-          }).length;
-          var count = btn.querySelector('.filter__count');
-          if (count) count.textContent = n;
-        }
+        var count = btn.querySelector('.filter__count');
+        if (count) count.textContent = rows.filter(function (row) {
+          return tag === 'all' || row.dataset.tags.split(' ').includes(tag);
+        }).length;
         on(btn, 'click', function () {
           applyFilter(btn.getAttribute('data-filter'));
         });
@@ -1180,7 +1121,7 @@
     }
 
     on(document, 'keydown', function (e) {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       if (root.hasAttribute('data-overlay')) return;
       var tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
@@ -1223,378 +1164,6 @@
         if (root.hasAttribute('data-bp')) root.removeAttribute('data-bp');
         else root.setAttribute('data-bp', '');
         buffer = '';
-      }
-    });
-  })();
-
-  /* ------------------------------------------------------------------------
-     Hero signature — three-link planar arm solving IK toward the pointer
-     ------------------------------------------------------------------------ */
-  (function () {
-    var canvas = document.querySelector('[data-arm]');
-    if (!canvas || !canvas.getContext) return;
-
-    var ctx = canvas.getContext('2d');
-    var readout = document.querySelector('[data-arm-readout]');
-
-    var LINKS = [0.42, 0.34, 0.24]; // fractions of the reach radius
-    var angles = [-0.55, 0.85, 0.7];
-    var trail = [];
-    var TRAIL_MAX = 90;
-
-    var w = 0;
-    var h = 0;
-    var originX = 0;
-    var originY = 0;
-    var reach = 0;
-
-    var target = { x: 0, y: 0 };
-    var pointerTarget = null;
-    var lastPointer = 0;
-    var t0 = performance.now();
-
-    var ink = { fg: '#f4f1ec', muted: '#a5a09a', faint: '#847f78', line: 'rgba(244,241,236,0.1)', accent: '#ff5a1f' };
-
-    function readInk() {
-      var s = getComputedStyle(root);
-      ink.fg = s.getPropertyValue('--fg').trim() || ink.fg;
-      ink.muted = s.getPropertyValue('--fg-muted').trim() || ink.muted;
-      ink.faint = s.getPropertyValue('--fg-faint').trim() || ink.faint;
-      ink.line = s.getPropertyValue('--line').trim() || ink.line;
-      ink.accent = s.getPropertyValue('--accent').trim() || ink.accent;
-    }
-
-    function resize() {
-      var box = canvas.getBoundingClientRect();
-      if (!box.width) return;
-      var dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = box.width;
-      h = box.height;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      originX = w * 0.5;
-      originY = h * 0.9;
-      /* the half-disc is 2:1, so let whichever axis binds set the radius */
-      reach = Math.min(w * 0.46, h * 0.84);
-      trail.length = 0;
-    }
-
-    function fk(a) {
-      var pts = [{ x: originX, y: originY }];
-      var acc = 0;
-      for (var i = 0; i < LINKS.length; i++) {
-        acc += a[i];
-        var len = LINKS[i] * reach;
-        pts.push({ x: pts[i].x + Math.cos(acc) * len, y: pts[i].y - Math.sin(acc) * len });
-      }
-      return pts;
-    }
-
-    /* Cyclic coordinate descent, damped so the settle reads as motion */
-    function solve(iterations, damping) {
-      for (var it = 0; it < iterations; it++) {
-        var pts = fk(angles);
-        var end = pts[pts.length - 1];
-        for (var i = LINKS.length - 1; i >= 0; i--) {
-          var joint = pts[i];
-          var ex = end.x - joint.x;
-          var ey = end.y - joint.y;
-          var tx = target.x - joint.x;
-          var ty = target.y - joint.y;
-          var cross = ex * ty - ey * tx;
-          var dot = ex * tx + ey * ty;
-          if (!cross && !dot) continue;
-          var delta = -Math.atan2(cross, dot) * damping;
-          angles[i] += Math.max(-0.16, Math.min(0.16, delta));
-
-          /* Joint limits: the shoulder stays above its base, the rest can't fold flat */
-          if (i === 0) angles[0] = Math.max(0.12, Math.min(Math.PI - 0.12, angles[0]));
-          else angles[i] = Math.max(-2.5, Math.min(2.5, angles[i]));
-
-          pts = fk(angles);
-          end = pts[pts.length - 1];
-        }
-      }
-      return fk(angles);
-    }
-
-    /* Pointer input is pulled into the reachable half-disc so the arm never flails */
-    function clampToWorkspace(x, y) {
-      var dx = x - originX;
-      var dy = Math.min(y - originY, -reach * 0.04);
-      var d = Math.hypot(dx, dy);
-      var max = reach * 0.985;
-      var min = reach * 0.2;
-      if (d > max) {
-        dx *= max / d;
-        dy *= max / d;
-      } else if (d < min && d > 0) {
-        dx *= min / d;
-        dy *= min / d;
-      }
-      return { x: originX + dx, y: originY + dy };
-    }
-
-    /* Keeps the idle target inside the reachable half-disc */
-    function idleTarget(now) {
-      var s = (now - t0) / 1000;
-      var ang = Math.PI * (0.12 + 0.76 * (0.5 + 0.5 * Math.sin(s * 0.21)));
-      var rad = reach * (0.55 + 0.33 * Math.sin(s * 0.33 + 1.1));
-      return { x: originX + Math.cos(ang) * rad, y: originY - Math.sin(ang) * rad };
-    }
-
-    function draw(pts) {
-      ctx.clearRect(0, 0, w, h);
-
-      var end = pts[pts.length - 1];
-
-      /* reachable workspace — upper half-disc */
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = ink.line;
-      ctx.setLineDash([]);
-      ctx.beginPath();
-      ctx.arc(originX, originY, reach, Math.PI, 0);
-      ctx.stroke();
-
-      /* inner ring at the first joint's radius, for scale */
-      ctx.beginPath();
-      ctx.arc(originX, originY, reach * LINKS[0], Math.PI, 0);
-      ctx.stroke();
-
-      /* ground rule + ticks */
-      ctx.beginPath();
-      ctx.moveTo(originX - reach, originY);
-      ctx.lineTo(originX + reach, originY);
-      ctx.stroke();
-
-      ctx.strokeStyle = ink.line;
-      for (var t = -4; t <= 4; t++) {
-        var tickX = originX + (reach / 4) * t;
-        ctx.beginPath();
-        ctx.moveTo(tickX, originY);
-        ctx.lineTo(tickX, originY + (t % 2 === 0 ? 7 : 4));
-        ctx.stroke();
-      }
-
-      /* vertical axis */
-      ctx.setLineDash([3, 5]);
-      ctx.beginPath();
-      ctx.moveTo(originX, originY);
-      ctx.lineTo(originX, originY - reach);
-      ctx.stroke();
-
-      /* projection of the end effector onto both axes */
-      ctx.strokeStyle = hexToRgba(ink.accent, 0.32);
-      ctx.beginPath();
-      ctx.moveTo(end.x, end.y);
-      ctx.lineTo(end.x, originY);
-      ctx.moveTo(end.x, end.y);
-      ctx.lineTo(originX, end.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      /* end-effector trail */
-      if (trail.length > 1) {
-        ctx.lineWidth = 1;
-        for (var i = 1; i < trail.length; i++) {
-          ctx.strokeStyle = hexToRgba(ink.accent, (i / trail.length) * 0.55);
-          ctx.beginPath();
-          ctx.moveTo(trail[i - 1].x, trail[i - 1].y);
-          ctx.lineTo(trail[i].x, trail[i].y);
-          ctx.stroke();
-        }
-      }
-
-      /* target ring — the effector dot settles inside it */
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = hexToRgba(ink.accent, 0.6);
-      ctx.beginPath();
-      ctx.arc(target.x, target.y, 8, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(target.x - 12, target.y);
-      ctx.lineTo(target.x - 4, target.y);
-      ctx.moveTo(target.x + 4, target.y);
-      ctx.lineTo(target.x + 12, target.y);
-      ctx.stroke();
-
-      /* links */
-      ctx.strokeStyle = ink.fg;
-      ctx.lineWidth = 1.75;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(pts[0].x, pts[0].y);
-      for (var j = 1; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y);
-      ctx.stroke();
-
-      /* joints */
-      var hole = root.getAttribute('data-theme') === 'light' ? '#fdfcfa' : '#0e0d0c';
-      for (var k = 1; k < pts.length; k++) {
-        var last = k === pts.length - 1;
-        ctx.beginPath();
-        ctx.arc(pts[k].x, pts[k].y, last ? 4 : 3.5, 0, Math.PI * 2);
-        ctx.fillStyle = last ? ink.accent : hole;
-        ctx.fill();
-        ctx.strokeStyle = last ? ink.accent : ink.muted;
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
-      }
-
-      /* base pedestal */
-      ctx.strokeStyle = ink.faint;
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.moveTo(originX - 13, originY + 11);
-      ctx.lineTo(originX, originY);
-      ctx.lineTo(originX + 13, originY + 11);
-      ctx.closePath();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(originX, originY, 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = hole;
-      ctx.fill();
-      ctx.strokeStyle = ink.muted;
-      ctx.stroke();
-    }
-
-    function hexToRgba(color, alpha) {
-      var hex = color.replace('#', '');
-      if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
-      if (!/^[0-9a-f]{6}$/i.test(hex)) return color;
-      var n = parseInt(hex, 16);
-      return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
-    }
-
-    var qOut = [
-      document.querySelector('[data-arm-q1]'),
-      document.querySelector('[data-arm-q2]'),
-      document.querySelector('[data-arm-q3]')
-    ];
-
-    function report(pts) {
-      if (readout) {
-        var end = pts[pts.length - 1];
-        readout.textContent =
-          'x ' + ((end.x - originX) / reach).toFixed(2) + '  y ' + ((originY - end.y) / reach).toFixed(2);
-      }
-      for (var i = 0; i < qOut.length; i++) {
-        if (qOut[i]) qOut[i].textContent = ((angles[i] * 180) / Math.PI).toFixed(1) + '°';
-      }
-    }
-
-    var raf = 0;
-    var running = false;
-
-    function loop(now) {
-      raf = 0;
-      if (pointerTarget && now - lastPointer < 2600) {
-        target.x += (pointerTarget.x - target.x) * 0.2;
-        target.y += (pointerTarget.y - target.y) * 0.2;
-      } else {
-        pointerTarget = null;
-        var idle = idleTarget(now);
-        target.x += (idle.x - target.x) * 0.045;
-        target.y += (idle.y - target.y) * 0.045;
-      }
-
-      var pts = solve(2, 0.34);
-      var end = pts[pts.length - 1];
-      trail.push({ x: end.x, y: end.y });
-      if (trail.length > TRAIL_MAX) trail.shift();
-
-      draw(pts);
-      report(pts);
-      if (running) raf = requestAnimationFrame(loop);
-    }
-
-    function start() {
-      if (running || reduceMotion.matches) return;
-      running = true;
-      raf = requestAnimationFrame(loop);
-    }
-
-    function stop() {
-      running = false;
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
-    }
-
-    function staticFrame() {
-      angles = [-0.35, 0.9, 0.55];
-      var pts = fk(angles);
-      target.x = pts[pts.length - 1].x;
-      target.y = pts[pts.length - 1].y;
-      draw(pts);
-      report(pts);
-    }
-
-    readInk();
-    resize();
-    target = idleTarget(performance.now());
-    staticFrame(); /* draw one frame immediately — the panel is never blank */
-
-    if ('ResizeObserver' in window) {
-      var sizeTick = false;
-      new ResizeObserver(function () {
-        if (sizeTick) return;
-        sizeTick = true;
-        requestAnimationFrame(function () {
-          sizeTick = false;
-          resize();
-          if (!running) staticFrame();
-        });
-      }).observe(canvas);
-    } else {
-      on(
-        window,
-        'resize',
-        function () {
-          resize();
-          if (!running) staticFrame();
-        },
-        { passive: true }
-      );
-    }
-
-    on(root, 'themechange', function () {
-      readInk();
-      if (reduceMotion.matches) staticFrame();
-    });
-
-    if (finePointer.matches) {
-      on(
-        canvas,
-        'pointermove',
-        function (e) {
-          if (reduceMotion.matches) return;
-          var box = canvas.getBoundingClientRect();
-          pointerTarget = clampToWorkspace(e.clientX - box.left, e.clientY - box.top);
-          lastPointer = performance.now();
-        },
-        { passive: true }
-      );
-    }
-
-    /* Visibility is handled by the browser: rAF does not fire in a hidden tab,
-       so intersection alone decides whether the loop is live. */
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) start();
-          else stop();
-        });
-      }).observe(canvas);
-    } else {
-      start();
-    }
-
-    reduceMotion.addEventListener('change', function () {
-      if (reduceMotion.matches) {
-        stop();
-        staticFrame();
-      } else {
-        start();
       }
     });
   })();

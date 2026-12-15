@@ -1,50 +1,53 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html class="case" lang="en">
 
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Learning C++ by building — Jack Lambert</title>
-  <meta name="description" content="A collection of C++ projects written while learning the language: a pointer-graph room game, a lambda-dispatch calculator, a custom base-128 file encrypter, and an ncurses contact manager.">
+  <meta name="description" content="My first four C++ programs, starting with a text adventure where each room has a pointer for every door.">
   <meta name="author" content="Jack Lambert">
   <link rel="canonical" href="https://thebestjacklambert.github.io/Project13/Project13.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Learning C++ by building — Jack Lambert">
-  <meta property="og:description" content="A collection of C++ projects written while learning the language: a pointer-graph room game, a lambda-dispatch calculator, a custom base-128 file encrypter, and an ncurses contact manager.">
+  <meta property="og:description" content="My first four C++ programs, starting with a text adventure where each room has a pointer for every door.">
   <meta property="og:url" content="https://thebestjacklambert.github.io/Project13/Project13.html">
   <meta property="og:image" content="https://thebestjacklambert.github.io/assets/og-cpp.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Learning C++ by building — Jack Lambert">
-  <meta name="twitter:description" content="A collection of C++ projects written while learning the language: a pointer-graph room game, a lambda-dispatch calculator, a custom base-128 file encrypter, and an ncurses contact manager.">
+  <meta name="twitter:description" content="My first four C++ programs, starting with a text adventure where each room has a pointer for every door.">
   <meta name="twitter:image" content="https://thebestjacklambert.github.io/assets/og-cpp.png">
-  <meta name="theme-color" content="#0e0d0c">
+  <meta name="theme-color" content="#06070a">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 
-  <!-- Resolve theme before first paint so there is no flash of the wrong ground. -->
-  <script>
-    (function () {
-      var d = document.documentElement, t = null;
-      try { t = localStorage.getItem('jl-theme'); } catch (e) { }
-      d.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
-      d.setAttribute('data-js', '');
-    })();
-  </script>
+  <script>document.documentElement.setAttribute('data-js', '');</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/orbit.js" defer></script>
 </head>
 
-<body>
+<body class="project">
   <a class="skip" href="#main">Skip to content</a>
+
+  <div class="case-sky" aria-hidden="true">
+    <canvas data-orbit></canvas>
+  </div>
 
   <header class="nav">
     <div class="nav__inner">
       <a class="brand" href="../index.html">
-        <span class="brand__mark" aria-hidden="true">JL</span>
+        <svg width="40" height="40" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <g transform="translate(3 3)">
+          <ellipse data-orbit-mark cx="20" cy="20" rx="21" ry="5" transform="rotate(-18 20 20)"/>
+          <circle cx="20" cy="20" r="13" fill="#06070a"/>
+          <path data-orbit-mark d="M-1 20 A21 5 0 0 0 41 20" transform="rotate(-18 20 20)"/>
+          </g>
+        </svg>
         <span>Jack Lambert</span>
-        <span class="brand__sub">/ C++</span>
       </a>
 
       <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
@@ -55,23 +58,10 @@
       </button>
 
       <nav id="nav-links" class="nav__links" aria-label="Sections">
-        <a class="nav__link" href="../index.html#work" aria-current="true">Work</a>
+        <a class="nav__link" href="../index.html#work" aria-current="true">Projects</a>
         <a class="nav__link" href="../index.html#about">About</a>
         <a class="nav__link" href="../index.html#experience">Experience</a>
         <a class="nav__link" href="../index.html#contact">Contact</a>
-        <div class="nav__tools">
-          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              aria-hidden="true">
-              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
-            </svg>
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              aria-hidden="true">
-              <circle cx="12" cy="12" r="4.2" />
-              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
-            </svg>
-          </button>
-        </div>
       </nav>
     </div>
   </header>
@@ -79,29 +69,37 @@
   <main id="main">
 
     <header class="phero page">
-      <p class="phero__crumb">
-        <a href="../index.html#work">Work</a>
-        <span aria-hidden="true">/</span>
-        <span>C++</span>
-      </p>
-      <h1>Four programs, in order of difficulty</h1>
-      <p class="lead">These run roughly in order of complexity. The room game was my first day writing C++ and the contact book was the last. Each one was chosen to force a language feature I did not have yet.</p>
-      <div class="phero__chips chips">
-        <span class="chip chip--accent">C++20</span>
-        <span class="chip">Raw pointers</span>
-        <span class="chip">ncurses</span>
-        <span class="chip">std::function</span>
-        <span class="chip">File formats</span>
+      <div class="phero__copy">
+        <p class="phero__crumb">
+          <a href="../index.html#work">&larr; All projects</a>
+          <span aria-hidden="true">/</span>
+          <span>C++</span>
+        </p>
+        <h1>Learning C++</h1>
+        <p class="lead">On my first day with C++ I wrote a game that asks “Which way bucko?” If you walk into a
+          wall, it says “Nope.” The game, a calculator, a file encoder and a contact book were my first four
+          projects.</p>
+        <div class="phero__chips chips">
+          <span class="chip chip--accent">C++20</span>
+          <span class="chip">Raw pointers</span>
+          <span class="chip">ncurses</span>
+          <span class="chip">std::function</span>
+          <span class="chip">File formats</span>
+        </div>
+        <div class="phero__actions btn-row">
+          <a class="btn btn--quiet" href="https://github.com/thebestjacklambert/CPlusPlus" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .83-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+            CPlusPlus on GitHub
+          </a>
+        </div>
       </div>
-      <div class="phero__actions btn-row">
-        <a class="btn btn--quiet" href="https://github.com/thebestjacklambert/CPlusPlus" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .83-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
-          CPlusPlus on GitHub
-        </a>
-      </div>
+      <a href="#article" class="phero__down">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 1v21M4 14l8 8 8-8"/></svg>
+        The programs
+      </a>
     </header>
 
-    <section class="section">
+    <section class="section" id="article">
       <div class="page section__grid">
         <div class="rail">
           <span class="rail__n">01</span>
@@ -109,10 +107,9 @@
         </div>
         <div class="section__body">
           <div class="prose reveal">
-            <h2>How I worked through these</h2>
-            <p>I did not work through a book. Each of these started as something I wanted to exist and
-              the C++ came second, which means every feature below is attached to the bug that made me
-              learn it.</p>
+            <h2>What carried over</h2>
+            <p>The game gave me a reason to learn pointers. I used a map to look up rooms by name, then used the
+              same idea to look up calculator operations and people in my contact book.</p>
           </div>
         </div>
       </div>
@@ -126,30 +123,23 @@
         <div class="section__body">
           <div class="pbody">
             <div class="prose reveal">
-              <h3>Two programs that talk through a file</h3>
-              <p>The generator takes room names with grid coordinates, computes adjacency from the
-                positions, and writes a structured description of the room graph. The engine reads
-                that file in two passes: first allocating every room on the heap and registering it in
-                a lookup map, then a second pass to wire the directional pointers between them.</p>
-              <p>At runtime, navigation is following raw pointers. Your location is a
-                <code>room*</code>, going north reseats it to <code>loc-&gt;north</code>, and null
-                checks are walls.</p>
-              <p>Splitting generation from gameplay was deliberate. Hardcoding the map would have been
-                simpler, but this way I could redesign levels without touching the engine, and it
-                forced me to define a file format and parse it correctly on both ends. The first
-                version had a mismatch between what the generator wrote and what the reader expected.
-                Debugging that taught me more about C++ strings and file I/O than a tutorial would
-                have.</p>
+              <h3>A pointer for each door</h3>
+              <p>I wrote one program to build the map and another to play the game. Give the first one a list of
+                rooms and their coordinates and it figures out which rooms are next to each other.</p>
+              <p>The game reads <code>rooms.txt</code> twice. The first pass creates all the rooms. The second
+                connects each one to its neighbors, including rooms that come later in the file.</p>
+              <p>When I type <code>n</code>, the program follows <code>loc-&gt;north</code>. A null pointer
+                means I’ve hit a wall.</p>
             </div>
             <aside class="pbody__aside reveal">
               <div class="panel">
-                <h3 class="panel__title">Picked up</h3>
+                <h3 class="panel__title">C++ features</h3>
                 <ul class="prose">
                   <li>Raw pointers and heap allocation with <code>new</code></li>
                   <li><code>struct</code> with pointer members</li>
                   <li><code>std::map</code> for string-to-pointer lookup</li>
                   <li>Two-pass <code>std::fstream</code> parsing and <code>std::getline</code></li>
-                  <li>Pointer reseating as a state transition</li>
+                  <li>Moving between rooms by following pointers</li>
                 </ul>
               </div>
             </aside>
@@ -166,27 +156,22 @@
         <div class="section__body">
           <div class="pbody">
             <div class="prose reveal">
-              <h3>Dispatch without an if-chain</h3>
-              <p>An accumulator calculator. You give it a starting number, then chain <code>add</code>,
-                <code>sub</code>, <code>mult</code> and <code>div</code> until you type something
-                unrecognised and it prints the result.</p>
-              <p>Dispatch was the interesting decision. An if-chain mapping input strings to method
-                calls felt like the wrong tool, so instead there is a
-                <code>std::map&lt;std::string, std::function&lt;void(float)&gt;&gt;</code> where each
-                value is a lambda capturing the accumulator by reference. Typing <code>"add"</code> is
-                a map lookup that returns something callable.</p>
-              <p>It is more machinery than four operations need. It was also the first time I used
-                lambdas and <code>std::function</code>, and the pattern came back in the contact
-                book.</p>
+              <h3>Looking up a calculation by name</h3>
+              <p>Start with 10, type <code>add</code> and enter 5. Then type <code>mult</code> and enter 2.
+                You’ll have 30. An unrecognized command ends the program.</p>
+              <p>I stored the four operations in a map. Each entry pairs a word like <code>add</code> with a
+                lambda that changes the running total. Calling <code>operations[op](num2)</code> does the
+                arithmetic.</p>
+              <p>Four operations hardly need a map, but I wanted an excuse to try <code>std::function</code>.</p>
             </div>
             <aside class="pbody__aside reveal">
               <div class="panel">
-                <h3 class="panel__title">Picked up</h3>
+                <h3 class="panel__title">C++ features</h3>
                 <ul class="prose">
                   <li>Classes with private state and <code>const</code> member functions</li>
                   <li><code>std::map</code> with <code>std::function</code> values</li>
                   <li>Lambda capture by reference, <code>[&amp;num]</code></li>
-                  <li><code>std::cin</code> error handling and stream recovery</li>
+                  <li>Reading numbers and clearing input errors</li>
                 </ul>
               </div>
             </aside>
@@ -198,17 +183,15 @@
       <div class="page section__grid">
         <div class="rail">
           <span class="rail__n">04</span>
-          <span class="rail__label">Encrypter</span>
+          <span class="rail__label">File encoder</span>
         </div>
         <div class="section__body">
           <div class="pbody">
             <div class="prose reveal">
-              <h3>An encoding designed from nothing</h3>
-              <p>A file encryption tool using a scheme I made up. It packs every four characters into
-                one integer with base-128 positional encoding, reverses the block order, then applies
-                an affine transformation that maps each integer to its complement within the printable
-                ASCII range. Decryption runs the same sequence, because the transformation is its own
-                inverse.</p>
+              <h3>Packing four characters into one number</h3>
+              <p>I treated four ASCII characters as the digits of a base-128 number. I reversed the order of the
+                blocks, then subtracted each one from a fixed number. Repeating the subtraction gives me the
+                original block back.</p>
               <div class="code code--eq">
                 <div class="code__head">
                   <span>Block packing</span>
@@ -216,27 +199,21 @@
                 </div>
                 <pre><code>block = c&#8320; + c&#8321;&middot;128 + c&#8322;&middot;128&sup2; + c&#8323;&middot;128&sup3;</code></pre>
               </div>
-              <p>Getting there was mostly debugging. The first version used <code>pow()</code> for the
-                exponentiation, which returns a double and silently mangled values through
-                floating-point truncation. Then I hit the comma operator: writing
-                <code>266,321,790</code> as a literal does not give you 266 million, it evaluates three
-                expressions and keeps the last. Inputs that are not a multiple of four characters need
-                padding, and I used ASCII&nbsp;31 as the pad byte because it never appears in real
-                text, which avoids the ambiguity of stripping nulls that might be legitimate
-                ciphertext.</p>
-              <p>It is not cryptographically secure. It is a substitution cipher, and identical
-                four-byte blocks always produce identical output. Designing the encoding from nothing
-                and making encrypt and decrypt exactly inverse was still a good problem.</p>
+              <p>The last block gave me trouble. If the input has five characters, I need three more to fill the
+                second block. I pad it with ASCII 31 and strip those bytes off the end when I decode it.</p>
+              <p>That choice has a catch. If the original text ends in ASCII 31, I’ll strip that off too. And
+                repeated blocks are easy to spot in the output, so I’d only use this as a programming
+                exercise.</p>
             </div>
             <aside class="pbody__aside reveal">
               <div class="panel">
-                <h3 class="panel__title">Picked up</h3>
+                <h3 class="panel__title">C++ features</h3>
                 <ul class="prose">
                   <li>Custom binary encoding with base-128 packing</li>
-                  <li>Integer maths and the <code>std::pow</code> trap</li>
+                  <li>Powers of 128 with <code>std::pow</code></li>
                   <li><code>std::vector</code> and <code>std::reverse</code></li>
                   <li>File I/O with <code>ifstream</code> and <code>ofstream</code></li>
-                  <li>ASCII control characters as data framing</li>
+                  <li>Padding an incomplete block</li>
                 </ul>
               </div>
             </aside>
@@ -253,28 +230,22 @@
         <div class="section__body">
           <div class="pbody">
             <div class="prose reveal">
-              <h3>First time with a terminal UI</h3>
-              <p>A contact manager in ncurses. Contacts have a name, email, phone and notes. You can
-                create, view, edit and delete them, and everything persists to a
-                <code>key:value</code> file that gets parsed back on startup.</p>
-              <p>The <code>contact</code> class reuses the lambda-dispatch pattern from the calculator.
-                <code>edit()</code> maps field names to setter lambdas, so adding a field does not mean
-                touching the edit logic. Renaming is the awkward operation, because contacts are keyed
-                by name in the outer map, so a name change means erasing the old entry and reinserting
-                under the new key while preserving everything else.</p>
-              <p>It is rough around the edges. The redraws could be cleaner and there is no arrow-key
-                navigation. The data layer is correct though, and the file persistence round-trips
-                without losing anything.</p>
+              <h3>Why renaming a contact took more code</h3>
+              <p>I used ncurses for the screen and a map for the contacts. Each person has a second map of
+                fields, so I can add a phone number or a note just by giving it a name and a value.</p>
+              <p>Changing a phone number takes one assignment. Changing a name also changes the key I use to
+                find the person. I copy the contact, erase the old entry and put it back under the new name.</p>
+              <p>The program reads <code>contacts.txt</code> at startup. I still have to type a name to open a
+                contact. Arrow-key navigation would be the first thing I’d add.</p>
             </div>
             <aside class="pbody__aside reveal">
               <div class="panel">
-                <h3 class="panel__title">Picked up</h3>
+                <h3 class="panel__title">C++ features</h3>
                 <ul class="prose">
-                  <li>ncurses: <code>initscr</code>, <code>addstr</code>, <code>getstr</code>,
-                    <code>attron</code>, <code>refresh</code></li>
-                  <li><code>std::map</code> key mutation by erase and reinsert</li>
-                  <li><code>std::set</code> for input validation</li>
-                  <li>Custom file format design and parsing</li>
+                  <li>Drawing the screen and reading commands with ncurses</li>
+                  <li>Renaming a map entry</li>
+                  <li>Looking up optional fields</li>
+                  <li>Reading and writing a text file</li>
                 </ul>
               </div>
             </aside>
@@ -302,8 +273,8 @@ g++ -std=c++20 -o book        book.cpp -lncurses</code></pre>
           </div>
 
           <div class="prose reveal">
-            <p>Run <code>roomcreater</code> before <code>game</code> so there is a map to read. The
-              contact book needs ncurses and nothing else has a dependency.</p>
+            <p>Run <code>roomcreater</code> before <code>game</code> so the game has a map to read. Only the
+              contact book needs ncurses.</p>
           </div>
         </div>
       </div>
@@ -317,15 +288,14 @@ g++ -std=c++20 -o book        book.cpp -lncurses</code></pre>
         </div>
         <div class="section__body">
           <div class="prose reveal">
-            <p>Five files, one per program. They were written in roughly this order, and the earlier
-              ones show it.</p>
+            <p>The room game has two source files. Each of the other programs fits in one.</p>
           </div>
 
           <ul class="files reveal">
             <li>
               <a class="file" href="https://github.com/thebestjacklambert/CPlusPlus/blob/main/Calculator.cpp" data-code>
                 <span class="file__name">Calculator.cpp</span>
-                <span class="file__desc">A number class holding one value, with a map of operation names to lambdas standing in for a chain of if statements.</span>
+                <span class="file__desc">Connects four commands to functions that update a running total.</span>
                 <span class="file__go" aria-hidden="true">&rarr;</span>
               </a>
             </li>
@@ -339,21 +309,21 @@ g++ -std=c++20 -o book        book.cpp -lncurses</code></pre>
             <li>
               <a class="file" href="https://github.com/thebestjacklambert/CPlusPlus/blob/main/Rooms/game.cpp" data-code>
                 <span class="file__name">game.cpp</span>
-                <span class="file__desc">Reads that file back into a graph of rooms connected by pointers, and walks it as you move.</span>
+                <span class="file__desc">Reads the map and follows a pointer each time you move.</span>
                 <span class="file__go" aria-hidden="true">&rarr;</span>
               </a>
             </li>
             <li>
               <a class="file" href="https://github.com/thebestjacklambert/CPlusPlus/blob/main/encrypter.cpp" data-code>
                 <span class="file__name">encrypter.cpp</span>
-                <span class="file__desc">The base-128 block packing, the reversal, and the affine map that is its own inverse.</span>
+                <span class="file__desc">Packs four characters per block and reverses the order of the blocks.</span>
                 <span class="file__go" aria-hidden="true">&rarr;</span>
               </a>
             </li>
             <li>
               <a class="file" href="https://github.com/thebestjacklambert/CPlusPlus/blob/main/Contact%20Book/book.cpp" data-code>
                 <span class="file__name">book.cpp</span>
-                <span class="file__desc">The ncurses contact manager: window setup, field entry, and reading and writing the saved list.</span>
+                <span class="file__desc">Displays contacts in the terminal and saves them to a text file.</span>
                 <span class="file__go" aria-hidden="true">&rarr;</span>
               </a>
             </li>
@@ -365,22 +335,22 @@ g++ -std=c++20 -o book        book.cpp -lncurses</code></pre>
     <nav class="pager" aria-label="Project navigation">
       <a class="pager__link" href="../Project4/Project4.html">
         <span class="eyebrow">&larr; Previous</span>
-        <span class="pager__title">Market arbitrage bot</span>
+        <span class="pager__title">Hypixel Bazaar tracker</span>
       </a>
       <a class="pager__link pager__link--next" href="../index.html#work">
         <span class="eyebrow">Back &rarr;</span>
-        <span class="pager__title">All work</span>
+        <span class="pager__title">All projects</span>
       </a>
     </nav>
   </main>
 
   <footer class="site-footer">
     <div class="page site-footer__inner">
-      <span>Jack Lambert &mdash; built by hand, <span data-year>2026</span></span>
+      <span>&copy; Jack Lambert <span data-year>2026</span></span>
       <nav class="footer__nav" aria-label="Footer">
-        <a href="../index.html#work">Work</a>
+        <a href="../index.html#work">Projects</a>
         <a href="../index.html#about">About</a>
-        <a href="mailto:thebestjacklambert@gmail.com">Email</a>
+        <a href="mailto:Jack.Lambert1@uga.edu">Email</a>
         <a href="https://github.com/thebestjacklambert">GitHub</a>
       </nav>
       <span class="hint">press <kbd>jl</kbd></span>

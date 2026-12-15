@@ -1,28 +1,19 @@
-/* ---------------------------------------------------------------------------
-   Theme bridge: SVG paint pulled from the CSS tokens in assets/site.css.
-   --------------------------------------------------------------------------- */
+/* Read the drawing colours once from the page stylesheet. */
 const INK = (function () {
-  var c = {};
-  function read() {
-    var s = getComputedStyle(document.documentElement);
-    c.fg = (s.getPropertyValue('--fg') || '#f4f1ec').trim();
-    c.muted = (s.getPropertyValue('--fg-muted') || '#a5a09a').trim();
-    c.faint = (s.getPropertyValue('--fg-faint') || '#847f78').trim();
-    c.accent = (s.getPropertyValue('--accent') || '#ff5a1f').trim();
-    c.sunken = (s.getPropertyValue('--bg-sunken') || '#080807').trim();
-    c.accentRGB = (s.getPropertyValue('--accent-rgb') || '255, 90, 31').trim();
-    c.fgRGB = (s.getPropertyValue('--fg-rgb') || '244, 241, 236').trim();
+  var styles = getComputedStyle(document.documentElement);
+  function token(name, fallback) {
+    return styles.getPropertyValue(name).trim() || fallback;
   }
-  read();
-  document.documentElement.addEventListener('themechange', read);
+  var accentRGB = token('--accent-rgb', '255, 90, 31');
+  var fgRGB = token('--fg-rgb', '244, 241, 236');
   return {
-    get fg() { return c.fg; },
-    get muted() { return c.muted; },
-    get faint() { return c.faint; },
-    get accent() { return c.accent; },
-    get sunken() { return c.sunken; },
-    a: function (n) { return 'rgba(' + c.accentRGB + ',' + n + ')'; },
-    f: function (n) { return 'rgba(' + c.fgRGB + ',' + n + ')'; }
+    fg: token('--fg', '#f4f1ec'),
+    muted: token('--fg-muted', '#a5a09a'),
+    faint: token('--fg-faint', '#847f78'),
+    accent: token('--accent', '#ff5a1f'),
+    sunken: token('--bg-sunken', '#080807'),
+    a: function (n) { return 'rgba(' + accentRGB + ',' + n + ')'; },
+    f: function (n) { return 'rgba(' + fgRGB + ',' + n + ')'; }
   };
 })();
 

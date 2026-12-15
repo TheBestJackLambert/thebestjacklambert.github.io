@@ -1,51 +1,54 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html class="case" lang="en">
 
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Link-joint arm calculator — Jack Lambert</title>
-  <meta name="description" content="Forward and inverse kinematics solvers written without libraries: Taylor-series trigonometry, hand-rolled matrix multiplication, and four interactive 2D and 3D visualisers.">
+  <meta name="description" content="Move a robot arm in 2D or 3D. Set the joint angles, drag a target and read the original Python code for each solver.">
   <meta name="author" content="Jack Lambert">
   <link rel="canonical" href="https://thebestjacklambert.github.io/Project7/Project7.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Link-joint arm calculator — Jack Lambert">
-  <meta property="og:description" content="Forward and inverse kinematics solvers written without libraries: Taylor-series trigonometry, hand-rolled matrix multiplication, and four interactive 2D and 3D visualisers.">
+  <meta property="og:description" content="Move a robot arm in 2D or 3D. Set the joint angles, drag a target and read the original Python code for each solver.">
   <meta property="og:url" content="https://thebestjacklambert.github.io/Project7/Project7.html">
   <meta property="og:image" content="https://thebestjacklambert.github.io/MainSite/images/arm.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Link-joint arm calculator — Jack Lambert">
-  <meta name="twitter:description" content="Forward and inverse kinematics solvers written without libraries: Taylor-series trigonometry, hand-rolled matrix multiplication, and four interactive 2D and 3D visualisers.">
+  <meta name="twitter:description" content="Move a robot arm in 2D or 3D. Set the joint angles, drag a target and read the original Python code for each solver.">
   <meta name="twitter:image" content="https://thebestjacklambert.github.io/MainSite/images/arm.png">
-  <meta name="theme-color" content="#0e0d0c">
+  <meta name="theme-color" content="#06070a">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 
-  <!-- Resolve theme before first paint so there is no flash of the wrong ground. -->
-  <script>
-    (function () {
-      var d = document.documentElement, t = null;
-      try { t = localStorage.getItem('jl-theme'); } catch (e) { }
-      d.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
-      d.setAttribute('data-js', '');
-    })();
-  </script>
+  <script>document.documentElement.setAttribute('data-js', '');</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/orbit.js" defer></script>
   <link rel="stylesheet" href="Project7.css">
 </head>
 
-<body>
+<body class="project">
   <a class="skip" href="#main">Skip to content</a>
+
+  <div class="case-sky" aria-hidden="true">
+    <canvas data-orbit></canvas>
+  </div>
 
   <header class="nav">
     <div class="nav__inner">
       <a class="brand" href="../index.html">
-        <span class="brand__mark" aria-hidden="true">JL</span>
+        <svg width="40" height="40" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <g transform="translate(3 3)">
+          <ellipse data-orbit-mark cx="20" cy="20" rx="21" ry="5" transform="rotate(-18 20 20)"/>
+          <circle cx="20" cy="20" r="13" fill="#06070a"/>
+          <path data-orbit-mark d="M-1 20 A21 5 0 0 0 41 20" transform="rotate(-18 20 20)"/>
+          </g>
+        </svg>
         <span>Jack Lambert</span>
-        <span class="brand__sub">/ Arm calc</span>
       </a>
 
       <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
@@ -56,23 +59,10 @@
       </button>
 
       <nav id="nav-links" class="nav__links" aria-label="Sections">
-        <a class="nav__link" href="../index.html#work" aria-current="true">Work</a>
+        <a class="nav__link" href="../index.html#work" aria-current="true">Projects</a>
         <a class="nav__link" href="../index.html#about">About</a>
         <a class="nav__link" href="../index.html#experience">Experience</a>
         <a class="nav__link" href="../index.html#contact">Contact</a>
-        <div class="nav__tools">
-          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              aria-hidden="true">
-              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
-            </svg>
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              aria-hidden="true">
-              <circle cx="12" cy="12" r="4.2" />
-              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
-            </svg>
-          </button>
-        </div>
       </nav>
     </div>
   </header>
@@ -80,48 +70,52 @@
   <main id="main">
 
     <header class="phero page">
-      <p class="phero__crumb">
-        <a href="../index.html#work">Work</a>
-        <span aria-hidden="true">/</span>
-        <span>Kinematics</span>
-      </p>
-      <h1>Kinematics with nothing imported</h1>
-      <p class="lead">Forward and inverse kinematics for a chain of links of any length, written without importing anything, including <code>math.sin</code>. The four panels below run the same algorithms live in your browser.</p>
-      <div class="phero__chips chips">
-        <span class="chip chip--accent">Interactive</span>
-        <span class="chip">Python</span>
-        <span class="chip">Taylor series</span>
-        <span class="chip">CCD solver</span>
-        <span class="chip">Zero dependencies</span>
+      <div class="phero__copy">
+        <p class="phero__crumb">
+          <a href="../index.html#work">&larr; All projects</a>
+          <span aria-hidden="true">/</span>
+          <span>Kinematics</span>
+        </p>
+        <h1>Arm kinematics calculator</h1>
+        <p class="lead">Give me the angles of a robot arm’s joints and I can tell you where the tip lands. Give
+          me a point to reach and I have to work backwards. I wrote solvers for both problems in 2D and 3D.</p>
+        <div class="phero__chips chips">
+          <span class="chip chip--accent">Interactive</span>
+          <span class="chip">Python</span>
+          <span class="chip">Taylor series</span>
+          <span class="chip">CCD solver</span>
+          <span class="chip">Zero dependencies</span>
+        </div>
       </div>
+      <a href="#article" class="phero__down">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 1v21M4 14l8 8 8-8"/></svg>
+        How the solver works
+      </a>
     </header>
 
-    <section class="section">
+    <section class="section" id="article">
       <div class="page section__grid">
         <div class="rail">
           <span class="rail__n">01</span>
-          <span class="rail__label">Why there are no imports</span>
+          <span class="rail__label">The math</span>
         </div>
         <div class="section__body">
           <div class="prose reveal">
-            <h2>Building the layers underneath</h2>
-            <p>Kinematics takes about ten lines if you import NumPy. I wanted to know what those ten
-              lines rest on, so this version implements the layers below them: factorials,
-              Taylor-series sine and cosine, matrix multiplication as nested loops, and then the
-              kinematics on top.</p>
-            <p>It is slower than a library, which turned out to be useful. Finding out that the
-              iterative solver can burn two and a half million iterations converging on one target is
-              not something a function call would have told me, and it is why I reached for a
-              closed-form solution when I needed inverse kinematics on a
-              <a href="../Project8/Project8.html">microcontroller</a>.</p>
-            <p>Each panel below is a live port of the matching Python file. Drag the target, change
-              the link count, and watch the solver converge.</p>
+            <h2>I started with sine and cosine</h2>
+            <p>I wanted to see how far I could get in Python without importing anything. I wrote a factorial
+              function, used it to approximate sine and cosine with Taylor series, then wrote the matrix
+              multiplication I needed to connect the joints.</p>
+            <p>Going backwards took a lot longer. My first 2D solver could spend 2.5 million iterations on one
+              point. I called the loop counter <code>glorbulation</code>. You can still find it in
+              <code>IK.py</code>.</p>
+            <p>The four demos run in JavaScript. I used the browser’s trig functions and bigger angle changes to
+              keep up with the mouse. You can open the original Python files next to each demo.</p>
           </div>
 
           <dl class="spec">
             <div>
               <dt>Chain length</dt>
-              <dd>Any, add or remove links live</dd>
+              <dd>Adjustable</dd>
             </div>
             <div>
               <dt>Solvers</dt>
@@ -129,7 +123,7 @@
             </div>
             <div>
               <dt>Trigonometry</dt>
-              <dd>Taylor series, 25 terms, recursive factorial</dd>
+              <dd>Taylor series, 25 terms</dd>
             </div>
             <div>
               <dt>Linear algebra</dt>
@@ -156,15 +150,12 @@
                 <h3>Forward kinematics</h3>
                 <a class="btn btn--quiet btn--sm" href="FK.py" data-code><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg> FK.py</a>
               </div>
-              <p>Rather than call <code>math.sin</code>, this implements the Taylor series
-                expansion directly, with <code>fac</code>, <code>sin</code> and <code>cos</code>
-                written from scratch. Matrix multiplication is nested loops in
-                <code>multiplyMatrix</code>.</p>
+              <p>Change the angle at the base and every link moves. Change the last angle and only the tip
+                swings. The order of the matrix multiplications is what makes that happen.</p>
               <ul class="prose">
-                <li><strong>Input:</strong> joint angles and link lengths</li>
-                <li><strong>Method:</strong> convert to radians, build a 3&times;3 homogeneous
-                  transform per joint, multiply the chain</li>
-                <li><strong>Output:</strong> end-effector position and orientation</li>
+                <li>In <code>FK.py</code> I convert each joint angle to radians.</li>
+                <li>Each joint gets a 3 × 3 matrix for its rotation and translation.</li>
+                <li>Multiplying them in order gives the position and direction of the tip.</li>
               </ul>
             </div>
             <div class="viz__stage" id="viz-container-fk2d">
@@ -174,7 +165,7 @@
               <div class="viz__controls" id="controls-fk2d"></div>
               <div class="viz__actions">
                 <button class="control-btn control-btn--xs" type="button" data-action="reset">Reset</button>
-                <button class="control-btn control-btn--xs" type="button" data-action="recenter">Recentre</button>
+                <button class="control-btn control-btn--xs" type="button" data-action="recenter">Recenter</button>
               </div>
             </div>
           </div>
@@ -194,17 +185,15 @@
                 <h3>Inverse kinematics</h3>
                 <a class="btn btn--quiet btn--sm" href="IK.py" data-code><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg> IK.py</a>
               </div>
-              <p>An iterative solver using gradient descent rather than Jacobian matrices. It
-                perturbs angles to reduce local error and repeats.</p>
+              <p>Drag the target. The demo starts at the last joint, turns the tip toward the target, then works
+                back toward the base.</p>
               <ul class="prose">
-                <li><strong>Reachability:</strong> targets beyond the total arm span are rejected up front</li>
-                <li><strong>Step:</strong> compare each joint angle against the arctangent of the
-                  slope from that joint to the target</li>
-                <li><strong>Correction:</strong> &plusmn;0.00005&nbsp;rad per iteration</li>
-                <li><strong>Stop:</strong> distance below 0.001, or 2.5 million iterations</li>
+                <li>My original Python version checks whether the target is in reach.</li>
+                <li>It nudges each joint by 0.00005 radians at a time.</li>
+                <li>It stops within 0.001 units of the target or after 2.5 million passes.</li>
               </ul>
-              <p>Two and a half million iterations is a very large budget. Watching it hit that
-                ceiling is what convinced me the analytical solution was worth the algebra.</p>
+              <p>When I put this on a <a href="../Project8/Project8.html">two-link arm</a>, the pauses between
+                moves were long enough to see. With only two links, I could solve for both angles directly.</p>
             </div>
             <div class="viz__stage" id="viz-container-ik2d">
               <div class="viz__canvas">
@@ -213,7 +202,7 @@
               <div class="viz__controls" id="controls-ik2d"></div>
               <div class="viz__actions">
                 <button class="control-btn control-btn--xs" type="button" data-action="reset">Reset</button>
-                <button class="control-btn control-btn--xs" type="button" data-action="recenter">Recentre</button>
+                <button class="control-btn control-btn--xs" type="button" data-action="recenter">Recenter</button>
               </div>
             </div>
           </div>
@@ -233,14 +222,12 @@
                 <h3>Forward kinematics in 3D</h3>
                 <a class="btn btn--quiet btn--sm" href="3dFK.py" data-code><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg> 3dFK.py</a>
               </div>
-              <p>The same approach extended to three dimensions, generating 4&times;4 homogeneous
-                transforms based on each joint's axis of rotation.</p>
+              <p>In 3D I also have to tell each joint which axis to turn around. Try switching one joint from
+                the x-axis to the z-axis while keeping its angle the same.</p>
               <ul class="prose">
-                <li><strong>Input:</strong> an axis per joint (<code>x</code>, <code>y</code> or
-                  <code>z</code>), angles and lengths</li>
-                <li><strong>Method:</strong> rotation matrices defined per axis, with sine and cosine
-                  from a 25-term Taylor series and a recursive factorial</li>
-                <li><strong>Output:</strong> a 4&times;4 matrix giving tip position and orientation</li>
+                <li>Each joint has an axis, a length and an angle.</li>
+                <li>I use a 4 × 4 matrix to combine rotation and translation in three dimensions.</li>
+                <li>The last matrix gives the position and orientation of the tip.</li>
               </ul>
             </div>
             <div class="viz__stage" id="viz-container-fk3d">
@@ -250,7 +237,7 @@
               <div class="viz__controls" id="controls-fk3d"></div>
               <div class="viz__actions">
                 <button class="control-btn control-btn--xs" type="button" data-action="reset">Reset</button>
-                <button class="control-btn control-btn--xs" type="button" data-action="recenter">Recentre</button>
+                <button class="control-btn control-btn--xs" type="button" data-action="recenter">Recenter</button>
                 <label class="toggle-xs"><input type="checkbox" id="auto-rotate-fk3d"> Auto-rotate</label>
               </div>
             </div>
@@ -271,15 +258,13 @@
                 <h3>Inverse kinematics in 3D</h3>
                 <a class="btn btn--quiet btn--sm" href="3dIk.py" data-code><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6"/></svg> 3dIk.py</a>
               </div>
-              <p>A cyclic coordinate descent solver. It works by projecting 3D vectors onto 2D
-                planes so each joint can be solved individually.</p>
+              <p>A joint that turns around the z-axis can only swing the tip in the xy-plane. I use that to turn
+                each move into a 2D problem.</p>
               <ul class="prose">
-                <li><strong>Projection:</strong> <code>anglefind</code> projects the vector to the
-                  target and the vector to the effector onto the plane perpendicular to each joint's
-                  axis, after accounting for every rotation upstream of it</li>
-                <li><strong>Descent:</strong> walk the chain, take the angular difference between the
-                  projected vectors, and apply a correction scaled to its size</li>
-                <li><strong>Stop:</strong> error below 0.0001, or an iteration ceiling</li>
+                <li>In <code>3dIk.py</code>, <code>anglefind</code> projects the directions to the tip
+                  and the target onto the joint’s plane of rotation.</li>
+                <li>The angle between those projections tells me which way to turn.</li>
+                <li>I repeat that calculation for each joint as the arm moves.</li>
               </ul>
             </div>
             <div class="viz__stage" id="viz-container-ik3d">
@@ -289,7 +274,7 @@
               <div class="viz__controls" id="controls-ik3d"></div>
               <div class="viz__actions">
                 <button class="control-btn control-btn--xs" type="button" data-action="reset">Reset</button>
-                <button class="control-btn control-btn--xs" type="button" data-action="recenter">Recentre</button>
+                <button class="control-btn control-btn--xs" type="button" data-action="recenter">Recenter</button>
                 <label class="toggle-xs"><input type="checkbox" id="auto-rotate-ik3d"> Auto-rotate</label>
               </div>
             </div>
@@ -301,22 +286,22 @@
     <nav class="pager" aria-label="Project navigation">
       <a class="pager__link" href="../Project3/Project3.html">
         <span class="eyebrow">&larr; Previous</span>
-        <span class="pager__title">High-altitude signal payload</span>
+        <span class="pager__title">High-altitude RF payload</span>
       </a>
       <a class="pager__link pager__link--next" href="../Project1/Project1.html">
         <span class="eyebrow">Next &rarr;</span>
-        <span class="pager__title">Theremin from scratch</span>
+        <span class="pager__title">Analog theremin</span>
       </a>
     </nav>
   </main>
 
   <footer class="site-footer">
     <div class="page site-footer__inner">
-      <span>Jack Lambert &mdash; built by hand, <span data-year>2026</span></span>
+      <span>&copy; Jack Lambert <span data-year>2026</span></span>
       <nav class="footer__nav" aria-label="Footer">
-        <a href="../index.html#work">Work</a>
+        <a href="../index.html#work">Projects</a>
         <a href="../index.html#about">About</a>
-        <a href="mailto:thebestjacklambert@gmail.com">Email</a>
+        <a href="mailto:Jack.Lambert1@uga.edu">Email</a>
         <a href="https://github.com/thebestjacklambert">GitHub</a>
       </nav>
       <span class="hint">press <kbd>jl</kbd></span>

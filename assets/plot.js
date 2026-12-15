@@ -1,14 +1,8 @@
 /* ==========================================================================
    Shared plotting for the calculated-model figures.
 
-   Projects 01, 02 and 05 each carry one figure that is worked out from an
-   equation rather than measured on a bench. They all want the same thing: a
-   recessive frame, one or two hairline curves, tick labels in mono, and a
-   redraw when the theme flips. That code lives here once instead of three
-   times, because two copies of a drawing routine drift and three is worse.
-
-   The DSP page keeps its own canvas code. It is a much larger interactive
-   rig and folding it in here would be a rewrite, not a de-duplication.
+   Projects 01, 02 and 05 share axes, labels and curves for calculated figures.
+   The interactive DSP demo handles its own rendering.
 
    Usage:
      JLPlot.attach(canvas, spec)
@@ -21,28 +15,17 @@
 window.JLPlot = (function () {
   'use strict';
 
-  /* ---------------------------------------------------------------------
-     Theme bridge. Every colour is read from the CSS tokens in site.css so
-     the canvases follow the light/dark switch instead of hard-coding orange.
-     --------------------------------------------------------------------- */
-  var c = {};
-  function readTokens() {
-    var s = getComputedStyle(document.documentElement);
-    var g = function (n, f) { return (s.getPropertyValue(n) || f).trim(); };
-    c.faint = g('--fg-faint', '#847f78');
-    c.s1 = g('--series-1', '#ff5a1f');
-    c.s2 = g('--series-2', '#7f63ae');
-    c.s3 = g('--series-3', '#23a79d');
-    c.fgRGB = g('--fg-rgb', '244, 241, 236');
+  var styles = getComputedStyle(document.documentElement);
+  function token(name, fallback) {
+    return styles.getPropertyValue(name).trim() || fallback;
   }
-  readTokens();
-
+  var fgRGB = token('--fg-rgb', '244, 241, 236');
   var INK = {
-    get faint() { return c.faint; },
-    get s1() { return c.s1; },
-    get s2() { return c.s2; },
-    get s3() { return c.s3; },
-    f: function (n) { return 'rgba(' + c.fgRGB + ',' + n + ')'; }
+    faint: token('--fg-faint', '#847f78'),
+    s1: token('--series-1', '#ff5a1f'),
+    s2: token('--series-2', '#7f63ae'),
+    s3: token('--series-3', '#23a79d'),
+    f: function (n) { return 'rgba(' + fgRGB + ',' + n + ')'; }
   };
 
   var PAD = { l: 52, r: 16, t: 20, b: 40 };
@@ -175,8 +158,7 @@ window.JLPlot = (function () {
     ctx.restore();
   }
 
-  /* Draw now, and again whenever the box changes size or the theme flips.
-     Nothing animates: these are static figures that happen to be computed. */
+  /* Draw on load and resize. */
   function attach(canvas, spec) {
     if (!canvas) return;
 
@@ -186,10 +168,6 @@ window.JLPlot = (function () {
       raf = requestAnimationFrame(function () { draw(canvas, spec); });
     }
 
-    document.documentElement.addEventListener('themechange', function () {
-      readTokens();
-      schedule();
-    });
     window.addEventListener('resize', schedule);
 
     /* the canvas has no size until it has been laid out */

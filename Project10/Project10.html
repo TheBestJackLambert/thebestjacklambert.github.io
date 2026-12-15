@@ -1,51 +1,54 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html class="case" lang="en">
 
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DSP engine — Jack Lambert</title>
-  <meta name="description" content="An interactive DFT calculator, three denoising algorithms and a full DSP toolkit built from scratch in Python and JavaScript, with no libraries.">
+  <meta name="description" content="Mix sine waves, see their frequencies and compare three noise filters. I wrote the transforms in Python and C++ and built a JavaScript version for the browser.">
   <meta name="author" content="Jack Lambert">
   <link rel="canonical" href="https://thebestjacklambert.github.io/Project10/Project10.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="DSP engine — Jack Lambert">
-  <meta property="og:description" content="An interactive DFT calculator, three denoising algorithms and a full DSP toolkit built from scratch in Python and JavaScript, with no libraries.">
+  <meta property="og:description" content="Mix sine waves, see their frequencies and compare three noise filters. I wrote the transforms in Python and C++ and built a JavaScript version for the browser.">
   <meta property="og:url" content="https://thebestjacklambert.github.io/Project10/Project10.html">
   <meta property="og:image" content="https://thebestjacklambert.github.io/assets/og-dsp.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="DSP engine — Jack Lambert">
-  <meta name="twitter:description" content="An interactive DFT calculator, three denoising algorithms and a full DSP toolkit built from scratch in Python and JavaScript, with no libraries.">
+  <meta name="twitter:description" content="Mix sine waves, see their frequencies and compare three noise filters. I wrote the transforms in Python and C++ and built a JavaScript version for the browser.">
   <meta name="twitter:image" content="https://thebestjacklambert.github.io/assets/og-dsp.png">
-  <meta name="theme-color" content="#0e0d0c">
+  <meta name="theme-color" content="#06070a">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 
-  <!-- Resolve theme before first paint so there is no flash of the wrong ground. -->
-  <script>
-    (function () {
-      var d = document.documentElement, t = null;
-      try { t = localStorage.getItem('jl-theme'); } catch (e) { }
-      d.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
-      d.setAttribute('data-js', '');
-    })();
-  </script>
+  <script>document.documentElement.setAttribute('data-js', '');</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/orbit.js" defer></script>
   <link rel="stylesheet" href="Project10.css">
 </head>
 
-<body>
+<body class="project">
   <a class="skip" href="#main">Skip to content</a>
+
+  <div class="case-sky" aria-hidden="true">
+    <canvas data-orbit></canvas>
+  </div>
 
   <header class="nav">
     <div class="nav__inner">
       <a class="brand" href="../index.html">
-        <span class="brand__mark" aria-hidden="true">JL</span>
+        <svg width="40" height="40" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <g transform="translate(3 3)">
+          <ellipse data-orbit-mark cx="20" cy="20" rx="21" ry="5" transform="rotate(-18 20 20)"/>
+          <circle cx="20" cy="20" r="13" fill="#06070a"/>
+          <path data-orbit-mark d="M-1 20 A21 5 0 0 0 41 20" transform="rotate(-18 20 20)"/>
+          </g>
+        </svg>
         <span>Jack Lambert</span>
-        <span class="brand__sub">/ DSP</span>
       </a>
 
       <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
@@ -56,23 +59,10 @@
       </button>
 
       <nav id="nav-links" class="nav__links" aria-label="Sections">
-        <a class="nav__link" href="../index.html#work" aria-current="true">Work</a>
+        <a class="nav__link" href="../index.html#work" aria-current="true">Projects</a>
         <a class="nav__link" href="../index.html#about">About</a>
         <a class="nav__link" href="../index.html#experience">Experience</a>
         <a class="nav__link" href="../index.html#contact">Contact</a>
-        <div class="nav__tools">
-          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              aria-hidden="true">
-              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
-            </svg>
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              aria-hidden="true">
-              <circle cx="12" cy="12" r="4.2" />
-              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
-            </svg>
-          </button>
-        </div>
       </nav>
     </div>
   </header>
@@ -80,35 +70,42 @@
   <main id="main">
 
     <header class="phero page">
-      <p class="phero__crumb">
-        <a href="../index.html#work">Work</a>
-        <span aria-hidden="true">/</span>
-        <span>Signal processing</span>
-      </p>
-      <h1>Signal processing, written from the definition up</h1>
-      <p class="lead">An FFT, an inverse transform and three denoising algorithms, all written from their definitions. The trigonometry underneath them is a Taylor series, because importing <code>math.sin</code> would have skipped the part I wanted to understand.</p>
-      <div class="phero__chips chips">
-        <span class="chip chip--accent">Interactive</span>
-        <span class="chip">Python</span>
-        <span class="chip">JavaScript</span>
-        <span class="chip">FFT</span>
-        <span class="chip">Denoising</span>
-        <span class="chip">No libraries</span>
+      <div class="phero__copy">
+        <p class="phero__crumb">
+          <a href="../index.html#work">&larr; All projects</a>
+          <span aria-hidden="true">/</span>
+          <span>Signal processing</span>
+        </p>
+        <h1>Signal processing engine</h1>
+        <p class="lead">I wanted to see if I could take a signal apart, throw away some of the noise and put it
+          back together. I wrote the math in Python, ported it to C++ and built these demos in JavaScript.</p>
+        <div class="phero__chips chips">
+          <span class="chip chip--accent">Interactive</span>
+          <span class="chip">Python</span>
+          <span class="chip">JavaScript</span>
+          <span class="chip">FFT</span>
+          <span class="chip">Denoising</span>
+          <span class="chip">No libraries</span>
+        </div>
+        <div class="phero__actions btn-row">
+          <a class="btn btn--quiet" href="https://github.com/thebestjacklambert/DSP" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .83-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+            DSP on GitHub
+          </a>
+          <a class="btn btn--quiet" href="#dft">Try it below</a>
+        </div>
       </div>
-      <div class="phero__actions btn-row">
-        <a class="btn btn--quiet" href="https://github.com/thebestjacklambert/DSP" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.56-1.11-4.56-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .83-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
-          DSP on GitHub
-        </a>
-        <a class="btn btn--quiet" href="#dft">Try it below</a>
-      </div>
+      <a href="#article" class="phero__down">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 1v21M4 14l8 8 8-8"/></svg>
+        The transforms
+      </a>
     </header>
 
-    <section class="section">
+    <section class="section" id="article">
       <div class="page section__grid">
         <div class="rail">
           <span class="rail__n">01</span>
-          <span class="rail__label">Outcome</span>
+          <span class="rail__label">The transform</span>
         </div>
         <div class="section__body">
           <dl class="metrics reveal">
@@ -131,16 +128,12 @@
           </dl>
 
           <div class="prose reveal">
-            <h2>Why build it this way</h2>
-            <p>Most of the time we use Fourier Transforms in our code is from an external library. 
-              You just give it your data and it spits out an output.
-              It's very easy to call, but a lot harder to understand what's actually happening</p>
-            <p>Writing it from the definition up means that I have to actually understand each part, 
-              I have to learn what a frequency bin is, how I should store my phase shifts, and how
-              to make sure I have enough bins so I don't lose any frequencies.
-              Once <code>sin</code> and <code>cos</code> are 25 terms of a Taylor series you wrote,
-              the transform above them is no longer a black box, and neither is the denoising
-              sitting on top of it.</p>
+            <h2>Taking a wave apart</h2>
+            <p>If I add a 5&nbsp;Hz wave to a 12&nbsp;Hz wave, the result looks like one complicated wave.
+              A Fourier transform gives me the two frequencies back.</p>
+            <p>Getting the original wave back takes a little more information. I need the strength of each
+              frequency and where it was in its cycle, or its phase. I wrote the inverse transform to check that
+              I’d kept track of both.</p>
           </div>
         </div>
       </div>
@@ -153,10 +146,10 @@
         </div>
         <div class="section__body">
           <div class="section__head reveal">
-            <h2>What does a Fourier Transform do? </h2>
-            <p class="lead">Add waveforms on the top and the Discrete Fourier Transform on the right
-              updates as you go. Both are computed in the browser by the same algorithm as the Python
-              version.</p>
+            <h2>Try two frequencies</h2>
+            <p class="lead">Start with the 5&nbsp;Hz wave. Add a second sine wave and set it to 12&nbsp;Hz. You
+              should see two peaks in the frequency plot. Now change the amplitude of just one wave and watch
+              its peak move.</p>
           </div>
 
           <div class="rig reveal">
@@ -224,7 +217,8 @@
         <div class="section__body">
           <div class="section__head reveal">
             <h2>Removing noise from a signal</h2>
-            <p class="lead">Build a signal, add some noise, and see for yourself which algorithm works the best.</p>
+            <p class="lead">All three filters get the same noisy signal. Turn up the noise, then lower the
+              amplitude of one of the waves. Which filters still pick it up?</p>
           </div>
 
           <div class="rig reveal">
@@ -321,11 +315,12 @@
               <canvas id="compare-canvas-spectral" width="400" height="140"
                 aria-label="Signal recovered by the spectral algorithm"></canvas>
               <div class="compare-card__spectrum">
-                <span class="compare-card__spectrum-label">Filter retention</span>
+                <span class="compare-card__spectrum-label">Filtered spectrum</span>
                 <canvas id="compare-spectrum-spectral" class="compare-spectrum" width="400" height="50"
                   aria-label="Which frequency bins the spectral filter kept"></canvas>
               </div>
-              <p class="compare-card__desc">Defines what the noise magnitude is recursively, and zeroes everything below the noise floor.</p>
+              <p class="compare-card__desc">Estimates the noise floor and subtracts it from each peak. Anything
+                below the floor goes to zero.</p>
             </article>
 
             <article class="compare-card" data-algo="confidence">
@@ -336,11 +331,12 @@
               <canvas id="compare-canvas-confidence" width="400" height="140"
                 aria-label="Signal recovered by the confidence algorithm"></canvas>
               <div class="compare-card__spectrum">
-                <span class="compare-card__spectrum-label">Filter retention</span>
+                <span class="compare-card__spectrum-label">Filtered spectrum</span>
                 <canvas id="compare-spectrum-confidence" class="compare-spectrum" width="400" height="50"
                   aria-label="Which frequency bins the confidence filter kept"></canvas>
               </div>
-              <p class="compare-card__desc">Recursively defines noise magnitude and logistically shrinks all signal magnitudes.</p>
+              <p class="compare-card__desc">Turns down weak frequencies gradually. Strong peaks keep most of
+                their height.</p>
             </article>
 
             <article class="compare-card" data-algo="sort">
@@ -351,12 +347,12 @@
               <canvas id="compare-canvas-sort" width="400" height="140"
                 aria-label="Signal recovered by the sort algorithm"></canvas>
               <div class="compare-card__spectrum">
-                <span class="compare-card__spectrum-label">Filter retention</span>
+                <span class="compare-card__spectrum-label">Filtered spectrum</span>
                 <canvas id="compare-spectrum-sort" class="compare-spectrum" width="400" height="50"
                   aria-label="Which frequency bins the sort filter kept"></canvas>
               </div>
-              <p class="compare-card__desc">Sorts frequencies from strongest to weakest, finds the greatest drop
-                 off in magnitude, and zeroes everything after that.</p>
+              <p class="compare-card__desc">Ranks the peaks by height, looks for a big gap and cuts off the
+                smaller peaks below it.</p>
             </article>
           </div>
         </div>
@@ -366,13 +362,13 @@
       <div class="page section__grid">
         <div class="rail">
           <span class="rail__n">04</span>
-          <span class="rail__label">Under the hood</span>
+          <span class="rail__label">Python source</span>
         </div>
         <div class="section__body">
           <div class="section__head reveal">
-            <h2>The code</h2>
-            <p class="lead">No NumPy, no SciPy, and no <code>Math.sin</code>. Each layer only depends
-              on the one below it. Click a card to read the source.</p>
+            <h2>Inside the Python files</h2>
+            <p class="lead">I started with a 25-term Taylor series for sine and cosine. Open any function below
+              to see how I used it.</p>
           </div>
 
           <div class="fn-grid reveal">
@@ -385,7 +381,7 @@
                 <span class="fn-card__file">trig.py</span>
                 <span class="fn-card__name">Constants &amp; helpers</span>
               </span>
-              <span class="fn-card__desc">Pi constant, iteration config, factorial, and angle wrapping</span>
+              <span class="fn-card__desc">Constants, factorials and angle wrapping</span>
               <span class="fn-card__preview"><code>pi = 3.14159265359159
 iterations = 25</code></span>
             </button>
@@ -394,7 +390,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">trig.py</span>
                 <span class="fn-card__name">sin() / cos() / tan()</span>
               </span>
-              <span class="fn-card__desc">Basic trig functions defined by a 25 term Taylor series</span>
+              <span class="fn-card__desc">Sine and cosine from 25 terms of a Taylor series</span>
               <span class="fn-card__preview"><code>def cos(x):
   for i in range(iterations):
     y += 1/(fac(2*i)) * x**(2*i) * (-1)**i</code></span>
@@ -404,7 +400,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">trig.py</span>
                 <span class="fn-card__name">Signal generators</span>
               </span>
-              <span class="fn-card__desc">Uses trig functions to make signal generators</span>
+              <span class="fn-card__desc">Builds waves with a given frequency, amplitude and phase</span>
               <span class="fn-card__preview"><code>def square(x, freq, N, phase, amp):
   for i in range(1, 10 * iterations):
     a += sin(...) / (2*i - 1)</code></span>
@@ -418,7 +414,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">signals.py</span>
                 <span class="fn-card__name">noise()</span>
               </span>
-              <span class="fn-card__desc">LCG random noise that uses mean and SD to normalize noise magnitude to the signal.</span>
+              <span class="fn-card__desc">Scales pseudorandom noise to the strength of the signal</span>
               <span class="fn-card__preview"><code>def noise(signal, loudness):
     seed = 51925
     a = 987325234; c = 40871212; m = 1767174</code></span>
@@ -428,7 +424,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">signals.py</span>
                 <span class="fn-card__name">dft()</span>
               </span>
-              <span class="fn-card__desc">O(N&#178;) Discrete Fourier Transform</span>
+              <span class="fn-card__desc">Computes each frequency bin directly in O(N²) time overall</span>
               <span class="fn-card__preview"><code>def dft(x):
     for j in range(N):
         a += x[j] * trig.cos(2*pi*j*i/N)</code></span>
@@ -438,7 +434,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">signals.py</span>
                 <span class="fn-card__name">fft() / fftorganize()</span>
               </span>
-              <span class="fn-card__desc">Cooley-Tukey radix-2 recursive FFT, O(N log N) with twiddle factors</span>
+              <span class="fn-card__desc">Splits the input into even and odd samples for a radix-2 FFT</span>
               <span class="fn-card__preview"><code>def fftorganize(x):
     neven = fftorganize(even)
     nodd  = fftorganize(odd)</code></span>
@@ -448,7 +444,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">signals.py</span>
                 <span class="fn-card__name">ift()</span>
               </span>
-              <span class="fn-card__desc">Uses an IFT to rebuild signals from teh frequency and phase components</span>
+              <span class="fn-card__desc">Rebuilds the waveform from the magnitudes and phases</span>
               <span class="fn-card__preview"><code>def ift(mag, phase):
     for j in range(length):
         x += mag[i] * cos(i*j*2&#960;/N + &#966;[i])</code></span>
@@ -462,7 +458,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">denoising.py</span>
                 <span class="fn-card__name">spectral()</span>
               </span>
-              <span class="fn-card__desc">Iterative threshold denoiser. Zeros weak bins and subtracts the noise floor</span>
+              <span class="fn-card__desc">Estimates and subtracts the noise floor</span>
               <span class="fn-card__preview"><code>def spectral(x):
     thresh = noisemean + 3 * noisesd
     mag[i] -= mean  # subtract floor</code></span>
@@ -472,7 +468,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">denoising.py</span>
                 <span class="fn-card__name">confidence()</span>
               </span>
-              <span class="fn-card__desc">Logistic confidence gating, a soft probability curve per frequency bin</span>
+              <span class="fn-card__desc">Weights each bin with a logistic curve</span>
               <span class="fn-card__preview"><code>def confidence(x):
     factor = (thresh - mag[i]) / noisesd
     mag[i] *= 1 / (1 + e ** factor)</code></span>
@@ -482,7 +478,7 @@ iterations = 25</code></span>
                 <span class="fn-card__file">denoising.py</span>
                 <span class="fn-card__name">sort()</span>
               </span>
-              <span class="fn-card__desc">Sorts the frequencies, finds the cliff, and cuts below it</span>
+              <span class="fn-card__desc">Looks for a gap in the sorted magnitudes</span>
               <span class="fn-card__preview"><code>def sort(x):
     mag = sorted(mag, reverse=True)
     if differences[i] > 2*sd: remove = i</code></span>
@@ -501,14 +497,12 @@ iterations = 25</code></span>
         <div class="section__body">
           <div class="pbody">
             <div class="prose reveal">
-              <h2>Goal</h2>
-              <p>Build digital signal processing tools with no external libraries and no copied code.
-                Every operation is computed from first principles, from the trigonometric functions
-                themselves up to full spectral denoising.</p>
-
-              <h3>Architecture</h3>
-              <p>Three files where each layer only depends on the one below it.
-                The JavaScript on this site shows the python's capabilities.</p>
+              <h2>How I checked the filters</h2>
+              <p>Because I made the signal myself, I could save a clean copy before adding noise.
+                That gave me something to compare each result against.</p>
+              <p>The score next to each filter is the squared correlation between the recovered
+                wave and the clean one. A wave at half the original amplitude can still score 1.
+                That’s why I put the plots next to the scores.</p>
               <div class="code code--eq">
                 <div class="code__head">
                   <span>Import chain</span>
@@ -518,26 +512,23 @@ signals.py     import trig
 trig.py        pi, sin, cos, tan </code></pre>
               </div>
 
-              <h3>Why three denoisers</h3>
-              <p>Each algorithm attacks the same problem differently. <strong>Spectral</strong> uses
-                iterative threshold zeroing, <strong>confidence</strong> applies logistic soft gating
-                per frequency bin, and <strong>sort</strong> exploits the cliff in the magnitude
-                distribution. The R&#178; comparison shows that none of them wins everywhere. The
-                signal shape and the noise level decide which one comes out ahead, which is why all
-                three are useful.</p>
+              <h3>The weak second tone</h3>
+              <p>Try adding a quiet second tone next to a loud one. The sort filter can treat the gap between
+                those two peaks as its cutoff and lose the quieter tone completely. The confidence filter can
+                leave some of it in the result.</p>
             </div>
 
             <aside class="pbody__aside reveal">
               <div class="panel">
-                <h3 class="panel__title">Stack</h3>
+                <h3 class="panel__title">Implementation</h3>
                 <dl class="spec spec--stack">
                   <div><dt>Language</dt><dd>Python</dd></div>
                   <div><dt>Trig</dt><dd>25-term Taylor series</dd></div>
                   <div><dt>DFT</dt><dd>O(N&#178;)</dd></div>
                   <div><dt>FFT</dt><dd>Cooley-Tukey radix-2, O(N log N)</dd></div>
-                  <div><dt>Noise</dt><dd>LCG pseudorandom normalized noise</dd></div>
+                  <div><dt>Noise</dt><dd>Scaled pseudorandom noise</dd></div>
                   <div><dt>Denoising</dt><dd>Spectral, confidence and sort</dd></div>
-                  <div><dt>Metric</dt><dd>R&#178; correlation between recovered and clean</dd></div>
+                  <div><dt>Metric</dt><dd>Squared correlation (r²)</dd></div>
                 </dl>
               </div>
             </aside>
@@ -547,24 +538,24 @@ trig.py        pi, sin, cos, tan </code></pre>
     </section>
 
     <nav class="pager" aria-label="Project navigation">
-      <a class="pager__link" href="../Project11/Project11.html">
-        <span class="eyebrow">&larr; Previous</span>
-        <span class="pager__title">Neural network that denoises signals</span>
+      <a class="pager__link" href="../index.html#work">
+        <span class="eyebrow">&larr; Back</span>
+        <span class="pager__title">All projects</span>
       </a>
-      <a class="pager__link pager__link--next" href="../Project12/Project12.html">
+      <a class="pager__link pager__link--next" href="../Project11/Project11.html">
         <span class="eyebrow">Next &rarr;</span>
-        <span class="pager__title">Terminal raytracer</span>
+        <span class="pager__title">Neural signal denoiser</span>
       </a>
     </nav>
   </main>
 
   <footer class="site-footer">
     <div class="page site-footer__inner">
-      <span>Jack Lambert &mdash; built by hand, <span data-year>2026</span></span>
+      <span>&copy; Jack Lambert <span data-year>2026</span></span>
       <nav class="footer__nav" aria-label="Footer">
-        <a href="../index.html#work">Work</a>
+        <a href="../index.html#work">Projects</a>
         <a href="../index.html#about">About</a>
-        <a href="mailto:thebestjacklambert@gmail.com">Email</a>
+        <a href="mailto:Jack.Lambert1@uga.edu">Email</a>
         <a href="https://github.com/thebestjacklambert">GitHub</a>
       </nav>
       <span class="hint">press <kbd>jl</kbd></span>

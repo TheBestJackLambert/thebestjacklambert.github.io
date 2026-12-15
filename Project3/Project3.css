@@ -1,37 +1,199 @@
-/* Project 03 — high-altitude signal payload.
-   Only what the shared system in assets/site.css does not already cover. */
+/* Project 03 — high-altitude RF payload. */
+.payload {
+  max-width: 46rem;
+}
+
+.payload__stage {
+  position: relative;
+  isolation: isolate;
+  user-select: none;
+}
+
+.payload__stage canvas {
+  width: 100%;
+  height: clamp(345px, 32vw, 460px);
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+
+.payload__stage canvas:active {
+  cursor: grabbing;
+}
+
+.payload__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  scale: 1.7;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.payload:not(.ready) .payload__stage {
+  overflow: hidden;
+}
+
+.payload.ready .payload__poster,
+.payload:not(.ready) :is(.payload__controls, .payload__caption, .payload__parts, .payload__lines) {
+  display: none;
+}
+
+.payload button {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 44px;
+  font: inherit;
+  line-height: 1.1;
+  color: var(--fg-muted);
+  cursor: pointer;
+}
+
+.payload button:is(:focus-visible, :hover),
+.payload button[aria-pressed='true'] {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: .35em;
+}
+
+.payload__parts {
+  font-size: .875rem;
+}
+
+.payload__parts button {
+  position: absolute;
+  left: 3%;
+  top: 0;
+}
+
+.payload__parts button:nth-child(even) {
+  bottom: 0;
+  top: auto;
+}
+
+.payload__parts button:nth-child(n+3) {
+  right: 3%;
+  left: auto;
+}
+
+.payload__lines {
+  transition: opacity .18s;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--fg);
+}
+
+.payload__lines path {
+  fill: none;
+  stroke: currentColor;
+  opacity: .4;
+}
+
+.payload__lines circle {
+  fill: currentColor;
+  stroke: var(--bg);
+  stroke-width: 1.2;
+}
+
+.payload__lines .chosen {
+  color: var(--accent);
+}
+
+.payload__lines .chosen path {
+  opacity: 1;
+}
+
+.payload__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s3);
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line);
+  color: var(--fg);
+  font-size: .875rem;
+}
+
+.payload__controls input {
+  flex: 1;
+  min-width: 40px;
+  height: 44px;
+}
+
+.payload__controls input::-webkit-slider-thumb {
+  background: var(--fg);
+  height: 14px;
+  width: 14px;
+  margin-top: -6.5px;
+  border-radius: 50%;
+}
+
+.payload__controls input::-moz-range-thumb {
+  background: var(--fg);
+  border-radius: 50%;
+  height: 14px;
+  width: 14px;
+}
+
+.payload button[data-reset] {
+  width: 44px;
+  display: grid;
+  place-items: center;
+}
+
+.payload__caption {
+  border: none;
+  padding: 0;
+  font: .875rem/1.45 var(--font-text);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--fg-muted);
+  min-height: 3em;
+  max-width: 62ch;
+  margin-top: var(--s1);
+}
 
 .model model-viewer {
   height: clamp(340px, 58vh, 580px);
 }
 
-/* The CAD export is 3.7 MB after gltfpack, so it still loads on request rather
-   than on page load. */
-.model--gated {
-  position: relative;
+.original-model summary {
+  cursor: pointer;
+  color: var(--fg);
+  padding-block: var(--s3);
+  border-top: 1px solid var(--line-strong);
 }
 
-.model__gate {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: var(--s5);
-  padding: var(--s6);
-  text-align: center;
-  background: var(--bg-sunken);
+.original-model summary:hover {
+  color: var(--accent);
 }
 
-.model__gate[hidden] {
-  display: none;
+.section .prose h2 {
+  font-weight: 400;
+  letter-spacing: -.035em;
 }
 
-.model__gate-text {
-  max-width: 34ch;
-  font-size: 0.9375rem;
-  color: var(--fg-muted);
+@media (max-width: 849px) {
+  .payload__stage canvas {
+    height: clamp(265px, 70vw, 410px);
+  }
+
+  .payload__controls {
+    gap: var(--s2);
+    margin-top: var(--s1);
+  }
+
+  .payload__parts, .payload__controls {
+    font-size: .8125rem;
+  }
+
+  .payload__caption {
+    min-height: 4.5em;
+  }
 }
 
 /* --------------------------------------------------------------------------

@@ -2,10 +2,8 @@
 
 Design system of record. `assets/site.css` is the implementation; this file is the intent.
 
-Every page is on this system. The old `shared-styles.css` and `shared-interactions.js` have been **deleted** —
-the DSP page was the last thing holding them up and it has been rebuilt. There is one stylesheet
-(`assets/site.css`), one behaviour file (`assets/site.js`), and a small per-project sheet only where a page
-has a genuinely bespoke widget.
+The home page and all eleven project pages share `assets/site.css`, `assets/site.js` and the scene in
+`assets/orbit.js`. A project can add a stylesheet or script for its own interactive work.
 
 ---
 
@@ -27,81 +25,46 @@ The prose is part of the design. It should read like a person explaining their o
 
 ## 1. Visual Theme & Atmosphere
 
-**Concept — "Instrument."** The site should read like a well-made measuring tool or a well-set technical
-document: honest materials, hairline precision, real negative space, and data presented as data. The
-personality comes from typography, structure, and one live drawing — never from effects.
+The home page is one continuous view of a ringed planet and two moons. The planet opens Projects.
+The icy moon opens About and the warmer moon opens Contact. The scene stays in view as you scroll.
+Direct links move between camera positions without passing through intervening sections.
 
-Atmosphere keywords: *graphite, hairline, warm-neutral, measured, precise, quiet-confident, printed.*
+Keep the destinations usable as ordinary anchors. Project titles, order, links, filters, and descriptions
+come from the HTML index. The buttons on the rings project the visible entries onto the near arc.
+The selected marker and the highlighted row refer to the same link. Keep the thumbnails in the list
+and the selected description in a steady position under the planet.
 
-One-line tone: **an engineer's field notebook, typeset properly.**
+Each project has its own angle on the same planet. On entry the camera follows the selected marker
+across the near ring. The number settles over the project's position. Drag to change the view, use
+the other dots to open projects, or follow the down arrow into the article. As the reader scrolls,
+the planet recedes into the margin and returns between the final two links. When reordering projects,
+keep the entries in `setupArticle` and the previous and next links in sync with the homepage.
 
-The previous design cosplayed as an instrument (HUD readouts, scanlines, fake telemetry). This one *behaves*
-like one. Every ornament removed is a point gained.
-
-**Signature devices** (these are what make it recognizable, not decoration):
-
-1. **Left rail labels.** Every section is annotated in a narrow mono margin column, like marginalia in a spec
-   sheet. Sticky on desktop. This is the structural spine of the whole site.
-2. **The project index.** Work is a numbered, hairline-ruled index — not a bento grid of equal cards. Every row
-   carries its own thumbnail *in the layout*, permanently. You see all eleven projects, with real metadata, in
-   one glance.
-
-   An earlier version raised a floating preview plate that tracked the cursor. It was cut: a picture that only
-   exists while the mouse is in exactly the right place is a picture the reader has to chase, it behaves
-   differently on touch, and it makes the page feel like it is performing rather than informing. A thumbnail
-   that is simply *there* costs nothing and reads instantly. **Do not reintroduce cursor-following previews.**
-3. **The live kinematics sketch.** A three-link planar arm in the hero solves inverse kinematics toward the
-   pointer, drawn in hairlines. It is the subject's actual domain, running live, rather than a stock particle field.
+The article keeps sticky margin labels, hairlines, generous spacing and the original figures and demos.
+The payload's four-part assembly lives in the hardware section, before the full-resolution model.
 
 ---
 
 ## 2. Color Palette & Roles
 
-Two themes, one token contract. Dark is the default (continuity with the DSP page); light is a genuine
-alternative, not an afterthought. `data-theme` on `<html>` wins over `prefers-color-scheme`.
+The scene uses a dark sky with off-white type and a warm highlight throughout the site.
+The homepage, articles and error page use a single dark palette.
 
 ```css
-:root {
-  /* ---- Dark (default) ---- */
-  --bg:            #0e0d0c;          --bg-rgb: 14, 13, 12;        /* warm near-black ground */
-  --bg-raised:     #161514;                                        /* cards, panels */
-  --bg-sunken:     #080807;                                        /* wells, code blocks */
-  --bg-overlay:    rgba(14, 13, 12, 0.72);                         /* sticky nav scrim */
-
-  --fg:            #f4f1ec;          --fg-rgb: 244, 241, 236;      /* warm bone — headings, body */
-  --fg-muted:      #a5a09a;          /* 7.5:1  — secondary prose */
-  --fg-faint:      #847f78;          /* 4.9:1  — meta, captions   */
-
-  --line:          rgba(244, 241, 236, 0.10);                      /* hairline rules */
-  --line-strong:   rgba(244, 241, 236, 0.22);                      /* focused / active */
-
-  --accent:        #ff5a1f;          --accent-rgb: 255, 90, 31;    /* 6.2:1 on --bg */
-  --accent-hover:  #ff7442;
-  --accent-wash:   rgba(255, 90, 31, 0.10);                        /* chip fills, row hover */
-  --accent-ink:    #0e0d0c;                                        /* text ON accent */
-
-  --focus:         #7fb3ff;                                        /* focus ring — never orange */
-}
-
-:root[data-theme="light"] {
-  --bg:            #f7f5f1;          --bg-rgb: 247, 245, 241;      /* warm paper */
-  --bg-raised:     #fdfcfa;
-  --bg-sunken:     #efece6;
-  --bg-overlay:    rgba(247, 245, 241, 0.78);
-
-  --fg:            #171614;          --fg-rgb: 23, 22, 20;
-  --fg-muted:      #57534e;          /* 7.9:1 */
-  --fg-faint:      #7c7873;          /* 4.6:1 */
-
-  --line:          rgba(23, 22, 20, 0.12);
-  --line-strong:   rgba(23, 22, 20, 0.26);
-
-  --accent:        #c23c06;          --accent-rgb: 194, 60, 6;     /* 4.9:1 on --bg */
-  --accent-hover:  #a53205;
-  --accent-wash:   rgba(194, 60, 6, 0.08);
-  --accent-ink:    #fdfcfa;
-
-  --focus:         #1d4ed8;
+.case {
+  --bg:            #06070a;
+  --bg-raised:     #101217;
+  --bg-sunken:     #040508;
+  --fg:            #f8f8f6;
+  --fg-muted:      #b9bbc4;
+  --fg-faint:      #9b9da7;
+  --line:          rgba(244, 241, 236, 0.10);
+  --line-strong:   rgba(244, 241, 236, 0.22);
+  --accent:        #f8d9ae;
+  --accent-hover:  #ffeacb;
+  --accent-wash:   rgba(248, 217, 174, 0.10);
+  --accent-ink:    #0e0d0c;
+  --focus:         #7fb3ff;
 }
 ```
 
@@ -115,25 +78,15 @@ Data-visualization series (arm links, canvas plots) draw from `--accent` plus ne
 each carry a two-curve figure. Three tokens exist for that, and only that:
 
 ```css
---series-1: #ff5a1f;  /* light: #c23c06 — the accent itself */
---series-2: #7f63ae;  /* light: #664796 — muted violet      */
---series-3: #23a79d;  /* light: #008e85 — teal              */
+--series-1: #ff5a1f;
+--series-2: #7f63ae;
+--series-3: #23a79d;
 ```
 
 **One warm anchor and two cool notes, and that shape is forced rather than chosen.** Red-green colour blindness
 collapses the red-green axis and leaves blue-yellow intact. `--series-1` is the accent and sits at the yellow
 end of what survives, so anything that has to be told apart from it must sit at the blue end. That leaves two
 cool series, which are then separated from each other by lightness.
-
-An earlier set ran orange, gold, teal, on the theory that staying warm kept the palette coherent. It was
-measurably wrong: in the light theme `--series-1` and `--series-2` were **1.0 apart in OKLab under simulated
-deuteranopia**, which is to say indistinguishable, and 11.7 apart under normal vision, below the readable floor
-of 15. The teal also sat under the chroma floor in both themes and read as grey.
-
-The current set clears every computable check on all three pairs, in both themes: CVD separation 13.0 dark /
-13.8 light against a target of 8, normal-vision floor 21.2 / 22.1 against a floor of 15, chroma above 0.10,
-contrast above 3:1. The single exception is the lightness of the accent, 0.682 against a band top of 0.670 —
-that is the brand colour on a near-black ground and it does not move.
 
 **Retune this with a validator, never by eye.** Warm palettes look coherent and fail exactly this test; that is
 how the first version shipped. Do not add a fourth; if a chart needs more than three series, it needs a
@@ -147,22 +100,21 @@ the chart palette repainted every code block on the site. Strings now have `--to
 ## 3. Typography Rules
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 ```
 
 ```css
---font-display: 'Bricolage Grotesque', 'Helvetica Neue', Arial, sans-serif;
---font-text:    'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+--font-display: 'Helvetica Neue', Arial, sans-serif;
+--font-text:    var(--font-display);
 --font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 ```
 
-Three families, three non-overlapping jobs. Display sets headlines and large numerals only. Text sets all
-prose and UI. Mono sets labels, metadata, table data, and code — never a paragraph.
+Headlines, body copy and navigation share a sans serif. Use monospace for labels, metadata, table data and code.
 
 | Role | Family | Size | Weight | Tracking | Leading |
 |---|---|---|---|---|---|
-| Hero name | display | `clamp(3.25rem, 11vw, 9.5rem)` | 800 | `-0.04em` | `0.86` |
-| H1 (project title) | display | `clamp(2.25rem, 5.5vw, 4rem)` | 700 | `-0.03em` | `0.95` |
+| Home name | Helvetica Neue or Arial | `min(4.8vw, 4.1svh)` | 400 | `0.4em` | `1.4` |
+| H1 (project title) | display | `clamp(2.75rem, 5.6vw, 7.25rem)` | 400 | `-0.055em` | `1` |
 | H2 (section) | display | `clamp(1.6rem, 3vw, 2.5rem)` | 600 | `-0.02em` | `1.08` |
 | H3 | text | `1.1875rem` | 600 | `-0.01em` | `1.3` |
 | Lead | text | `clamp(1.0625rem, 1.5vw, 1.3125rem)` | 400 | `0` | `1.55` |
@@ -207,10 +159,9 @@ through to its default. A component that wants a different ink has to name it.
 **Banned:** Cormorant Garamond, Space Mono, Unbounded, Orbitron, and any decorative "techno" face. Banned
 effects: letter-by-letter typewriter animation, glitch/RGB-split, text gradient on body copy, `text-shadow` glow.
 
-Text decoration decision (per rules table): hero name = solid `--fg`, no gradient, no shadow. Section headings
-= solid `--fg`. Accent is applied by wrapping **one** word in `<em class="hl">`, which renders in `--accent`
-non-italic. Gradients on type are not used anywhere in this system — the palette is too warm and narrow for
-them to read as anything but noise.
+The home page sets Jack Lambert’s name in widely spaced capitals over the planet. Use a small dark
+shadow to keep lettering readable over bright ice. The main titles on project pages use the same
+sans serif as the home page, set in sentence case.
 
 ---
 
@@ -265,17 +216,10 @@ a:focus-visible { outline:2px solid var(--focus); outline-offset:3px; border-rad
 
 ### Index row (`.idx__row`) — the primary work component
 
-Two columns: a permanent 4:3 thumbnail, then the content stack (meta line → title → one-sentence summary →
-tags). Default: hairline rule between rows, `--fg` title, `--fg-faint` mono meta.
-
-Hover/focus-visible: background `--accent-wash`, index numeral flips to `--accent`, a `→` glyph slides in from
-`-6px`, thumbnail scales to `1.04` inside its own overflow. Nothing moves position, nothing follows the cursor.
-Keyboard-focusable as one link per row; `:focus-visible` mirrors hover exactly.
-
-The meta line carries the index number, the discipline, and — only when genuinely warranted — one `.idx__flag`.
-**A flag is for an award or a live demo, never a bare metric.** "1st in state" and "Interactive" earn their
-place; "2.4K items tracked" does not, because a number with no basis for comparison tells the reader nothing
-and just adds visual noise to the strongest part of the page.
+Each project is a single focusable link with a permanent thumbnail. On desktop, pointing at a row
+or focusing it selects its marker on the planet. On phones, descriptions appear in the list and
+the marker follows the project at the reading line. With scripting disabled the complete list and
+descriptions remain available. Preserve link destinations and their order when restyling the index.
 
 ### Card / panel (`.panel`)
 
@@ -284,22 +228,23 @@ Hover (only when interactive): `border-color:var(--line-strong)`. No transform, 
 
 ### Chip / tag (`.chip`)
 
+In project introductions, show the tags as plain text with centered dots between them.
+The bordered treatment below applies to tags elsewhere in the article.
+
 `border:1px solid var(--line); border-radius:var(--r); padding:.28rem .6rem;` mono label size, `--fg-muted`.
 `.chip--accent` uses `--accent-wash` fill, `--accent` text, `--accent`-at-35% border. Non-interactive by
 default — no hover on static tags (hover states on things that don't do anything is a tell).
 
 ### Filter toggle (`.filter`)
 
-Default: transparent, `--fg-muted`, `1px` transparent bottom rule. Hover: `--fg`. Focus-visible: ring.
-`[aria-pressed="true"]`: `--fg` text with a `1px solid var(--accent)` bottom rule. Uses real `<button>` +
-`aria-pressed`, not a styled div.
+Discipline buttons use `aria-pressed` and filter the list and ring together. Counts are computed
+from each row’s `data-tags`.
 
 ### Nav (`.nav`)
 
-Sticky, `backdrop-filter: blur(10px)` (≤14px budget) over `--bg-overlay`, `1px` bottom `--line` that only
-appears once scrolled (`.nav[data-scrolled]`). Links: mono label, `--fg-muted` → `--fg` on hover,
-`[aria-current]` gets `--fg` plus a 3px accent tick. Mobile: the link list collapses into a disclosure
-button (`aria-expanded`), full-width sheet, 44px targets.
+The home page has a fixed navigation bar over the sky. An underline shows the current section.
+Project pages have a sticky header over a blurred background. At 767px and below, a disclosure
+button opens the full-width list of links.
 
 ### Fenced block (`.code`) — **the only one**
 
@@ -409,8 +354,7 @@ A canvas the page draws rather than an image it loads. Canvas on `--bg-sunken`, 
 
 Rules the figures follow:
 
-- **Colour comes from the tokens.** Every canvas reads `--series-1/2/3` and `--fg-rgb` through a small theme
-  bridge and redraws on the `themechange` event. No hex in a drawing routine.
+- **Colour comes from the tokens.** Plots read their colours from the CSS variables in `assets/site.css` on load. No hex in a drawing routine.
 - **Axis names sit on their own line under the ticks**, centred. Tucking one into the bottom-right corner puts
   it straight through the last tick label.
 - **One series needs no legend** — the mono label names it. **Two or more always carry `.plot__key`**, a swatch
@@ -500,8 +444,14 @@ shadows, `box-shadow` glow of any kind, inset accent glows, and `filter: blur()`
 
 ## 7. Animation & Interaction
 
-**Tier: L2** (scroll reveals, sticky nav state, pointer-reactive preview) **plus one L3-grade signature**
-(the live IK canvas). No scroll-jacking library, no pinning, no page transitions, no custom cursor.
+The browser owns scroll position, hashes and history. In the home scene, scrolling interpolates
+between section views. Following an anchor moves directly to that view. Reduced motion switches
+views immediately. WebGL 2 draws the planet, rings and moons on demand. A Canvas 2D fallback
+uses `assets/worlds.webp` with the same navigation and selection controls.
+
+The last camera view and visible marker positions pass between documents via `sessionStorage`.
+The next page consumes them once, within five seconds. If storage is unavailable, each article opens
+with its own approach. The scene rests between interactions and skips flights for reduced motion.
 
 ```css
 --t:      180ms;                              /* micro: color, border, background */
@@ -511,11 +461,13 @@ shadows, `box-shadow` glow of any kind, inset accent glows, and `filter: blur()`
 
 | Moment | Trigger | Effect | Timing |
 |---|---|---|---|
-| Hero name | load | per-line `clip-path` inset 100%→0 + `translateY(.35em)`→0 | 900ms, 90ms stagger |
-| Hero meta / CTA | load | opacity + 10px rise | 600ms, 120ms after name |
-| Kinematics sketch | load, then pointer | 3-link CCD IK solves toward pointer; idle target drifts on a Lissajous | rAF, paused off-screen |
+| Homepage opening | direct visit | pull back from the sunlit edge | 2350ms |
+| Project change | follow a project link or return to the index | cross the selected ring | 1240ms |
+| Orbit | drag or arrow keys | change viewing angle | while interacting |
+| Section shortcut | follow anchor | fly directly to target | 1050ms |
+| Project rings | select a marker, drag, or use arrows | update the selection and ring angle | on demand |
 | Section reveal | IntersectionObserver, `once`, 12% | opacity 0→1, `translateY(12px)`→0 | 600ms, 60ms stagger |
-| Index row | hover / focus-visible | wash fill, index → accent, `→` slides in 6px, thumb `scale(1.04)` | 180ms |
+| Index row | hover or focus | highlight title and corresponding ring marker | 180ms |
 | Figure | hover / focus-visible | accent tint + zoom badge fades up 4px | 180ms |
 | Viewer zoom | click / keys / wheel | `scale` steps, stage becomes scrollable | 420ms |
 | Nav | scroll > 8px | bottom hairline + `--shadow-1` fade in | 180ms |
@@ -544,7 +496,7 @@ trap considered focusable.
 
 **Performance red lines** (non-negotiable):
 
-- One *animating* canvas on the page, `IntersectionObserver`-gated, `cancelAnimationFrame` when hidden or tab-blurred. Static plot figures are drawn once and again on resize or theme change, so a page may carry several.
+- One *animating* canvas on the page, `IntersectionObserver`-gated, `cancelAnimationFrame` when hidden or tab-blurred. Static plot figures are drawn once and again on resize, so a page may carry several.
 - Any recurring timer (the Project 04 signal feed) is `IntersectionObserver`-gated too, and cleared on `visibilitychange`.
 - `pointermove` handlers are rAF-throttled and passive.
 - `backdrop-filter` used on the nav, the viewer, and the zoom badge — never over a large scrolling region.
@@ -558,18 +510,20 @@ third-party CDN a request log of who reads them, and do not break when it does. 
 
 - `Project3/model.glb` is packed with `gltfpack -cc`, 38.9 MB down to 3.7 MB. That needs
   `EXT_meshopt_compression`. model-viewer bundles the decoder but leaves it switched off until
-  `ModelViewerElement.meshoptDecoderLocation` is set, so `Project3.html` imports the element and sets it to
+  `ModelViewerElement.meshoptDecoderLocation` is set, so `Project3.js` imports the element and sets it to
   the vendored `assets/meshopt_decoder.js`. Without that line the model fails with
   `setMeshoptDecoder must be called before loading compressed files`.
-- Even at 3.7 MB the model stays behind the `.model__gate` click. Nobody downloads a CAD export they did not
-  ask for.
+- The payload opens assembled. Selecting a part separates the four layers and explains that part’s role.
+  The original model and viewer load when the reader opens the disclosure. The exploded assembly uses
+  a smaller mesh in `Project3/payload.bin`. Rebuild it from `Project3/model.glb` with
+  `tools/pack-payload.mjs` and meshoptimizer 1.3.0.
 
 ```css
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important;
                            transition-duration:.01ms !important; scroll-behavior:auto !important; }
   .reveal { opacity:1 !important; transform:none !important; }
-  /* canvas draws one static frame; count-up prints the final value; preview plate does not follow the pointer */
+  /* Scene changes happen immediately. Counters print the final value. */
 }
 ```
 
@@ -618,17 +572,16 @@ Breakpoints: **`≤600px`** (single column), **`601–899px`** (single column, w
 |---|---|---|---|
 | Section | `var(--rail) 1fr` grid, sticky rail | single column, rail → eyebrow | same |
 | Nav | inline links | inline links, condensed | disclosure sheet, 44px rows |
-| Hero | text left, canvas right (55/45) | canvas below text, 16:9 | canvas hidden, static hairline motif |
-| Work index | 132px thumb + content | 84px thumb + content | 84px thumb + content |
+| Home scene | Full screen, then left of the text | Above the text below 850px | Above the text |
+| Work index | Thumbnail, number and title | Inline descriptions below 850px | Thumbnail, title and description |
 | Metrics | 4-up | 2-up | 2-up |
 | Project body | 2-col (prose + aside) | single column | single column |
 | Figures | 3-up gallery | 2-up | 1-up |
 | Image viewer | nav plates 44×64, filmstrip | same | nav plates 38×52, hint hidden |
 
-Touch targets ≥ 44×44px. Because the index thumbnail is part of the layout rather than a hover effect, the work
-section needs no `(hover: hover)` branch at all — it behaves identically with a mouse, a finger and a keyboard.
-No element may cause horizontal overflow at 320px; wide tables and code blocks scroll inside their own
-`overflow-x: auto` container.
+Provide 44px previous and next controls alongside the denser markers on the rings. Keep the full
+project list reachable at every width. At 320px, wide tables and code blocks scroll inside
+their own containers.
 
 ---
 
@@ -639,7 +592,7 @@ stale before it was automated, which is the argument for all of it.
 
 | What | Source of truth | Kept current by |
 |---|---|---|
-| `MainSite/resume.pdf` | `main.pdf` in the Resume repo | `tools/sync-resume.sh`, off the pre-commit hook |
+| `MainSite/resume.pdf` | An explicit `RESUME_PDF` or a newer `main.pdf` in the Resume repo | `tools/sync-resume.sh`, off the pre-commit hook |
 | `.fn-card__preview` code | the real `.py` files on GitHub | fetched at `data-code-mark`, see §4 |
 | The payload capture plots | `raw_data.txt` in the repo | fetched and transformed in the browser |
 
@@ -652,7 +605,9 @@ git config core.hooksPath tools/hooks   # once per clone
 ```
 
 `tools/hooks/pre-commit` runs `tools/sync-resume.sh`, which copies `../Resume/main.pdf` in if the bytes differ
-and stages it. Override the location with `RESUME_PDF=/path/to.pdf`. It exits 0 when the résumé repo is not on
+and the site copy has no newer modification time. The hook stages the result.
+Use `RESUME_PDF=/path/to.pdf tools/sync-resume.sh` to select a specific PDF regardless of its timestamp.
+The script exits 0 when the résumé repo is not on
 the machine, so it can never block a commit. If the Resume repo is ever made public, delete all of this and
 replace it with a scheduled Action that curls the raw URL.
 

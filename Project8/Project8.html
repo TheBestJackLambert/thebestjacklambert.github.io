@@ -1,50 +1,53 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html class="case" lang="en">
 
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2-DOF arm, closed-form IK — Jack Lambert</title>
-  <meta name="description" content="A planar two-link arm driven by analytical inverse kinematics on a VEX controller, with a gear-and-chain elbow and calibrated servos.">
+  <meta name="description" content="How I used the law of cosines to get a two-link VEX robot arm moving without pausing between waypoints.">
   <meta name="author" content="Jack Lambert">
   <link rel="canonical" href="https://thebestjacklambert.github.io/Project8/Project8.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="2-DOF arm, closed-form IK — Jack Lambert">
-  <meta property="og:description" content="A planar two-link arm driven by analytical inverse kinematics on a VEX controller, with a gear-and-chain elbow and calibrated servos.">
+  <meta property="og:description" content="How I used the law of cosines to get a two-link VEX robot arm moving without pausing between waypoints.">
   <meta property="og:url" content="https://thebestjacklambert.github.io/Project8/Project8.html">
   <meta property="og:image" content="https://thebestjacklambert.github.io/Project8/IMG_3094.jpeg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="2-DOF arm, closed-form IK — Jack Lambert">
-  <meta name="twitter:description" content="A planar two-link arm driven by analytical inverse kinematics on a VEX controller, with a gear-and-chain elbow and calibrated servos.">
+  <meta name="twitter:description" content="How I used the law of cosines to get a two-link VEX robot arm moving without pausing between waypoints.">
   <meta name="twitter:image" content="https://thebestjacklambert.github.io/Project8/IMG_3094.jpeg">
-  <meta name="theme-color" content="#0e0d0c">
+  <meta name="theme-color" content="#06070a">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 
-  <!-- Resolve theme before first paint so there is no flash of the wrong ground. -->
-  <script>
-    (function () {
-      var d = document.documentElement, t = null;
-      try { t = localStorage.getItem('jl-theme'); } catch (e) { }
-      d.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
-      d.setAttribute('data-js', '');
-    })();
-  </script>
+  <script>document.documentElement.setAttribute('data-js', '');</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/orbit.js" defer></script>
 </head>
 
-<body>
+<body class="project">
   <a class="skip" href="#main">Skip to content</a>
+
+  <div class="case-sky" aria-hidden="true">
+    <canvas data-orbit></canvas>
+  </div>
 
   <header class="nav">
     <div class="nav__inner">
       <a class="brand" href="../index.html">
-        <span class="brand__mark" aria-hidden="true">JL</span>
+        <svg width="40" height="40" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <g transform="translate(3 3)">
+          <ellipse data-orbit-mark cx="20" cy="20" rx="21" ry="5" transform="rotate(-18 20 20)"/>
+          <circle cx="20" cy="20" r="13" fill="#06070a"/>
+          <path data-orbit-mark d="M-1 20 A21 5 0 0 0 41 20" transform="rotate(-18 20 20)"/>
+          </g>
+        </svg>
         <span>Jack Lambert</span>
-        <span class="brand__sub">/ 2-DOF arm</span>
       </a>
 
       <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
@@ -55,23 +58,10 @@
       </button>
 
       <nav id="nav-links" class="nav__links" aria-label="Sections">
-        <a class="nav__link" href="../index.html#work" aria-current="true">Work</a>
+        <a class="nav__link" href="../index.html#work" aria-current="true">Projects</a>
         <a class="nav__link" href="../index.html#about">About</a>
         <a class="nav__link" href="../index.html#experience">Experience</a>
         <a class="nav__link" href="../index.html#contact">Contact</a>
-        <div class="nav__tools">
-          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              aria-hidden="true">
-              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
-            </svg>
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              aria-hidden="true">
-              <circle cx="12" cy="12" r="4.2" />
-              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
-            </svg>
-          </button>
-        </div>
       </nav>
     </div>
   </header>
@@ -79,22 +69,29 @@
   <main id="main">
 
     <header class="phero page">
-      <p class="phero__crumb">
-        <a href="../index.html#work">Work</a>
-        <span aria-hidden="true">/</span>
-        <span>Robotics</span>
-      </p>
-      <h1>The same math, on real hardware</h1>
-      <p class="lead">A two-link planar arm that reaches any coordinate within two popsicle-stick lengths of its base. The solver is closed-form because the iterative one from the previous project could not keep up on a VEX controller.</p>
-      <div class="phero__chips chips">
-        <span class="chip chip--accent">VEX</span>
-        <span class="chip">RobotC</span>
-        <span class="chip">Analytical IK</span>
-        <span class="chip">Servo calibration</span>
+      <div class="phero__copy">
+        <p class="phero__crumb">
+          <a href="../index.html#work">&larr; All projects</a>
+          <span aria-hidden="true">/</span>
+          <span>Robotics</span>
+        </p>
+        <h1>Two-link robot arm</h1>
+        <p class="lead">My first program made the arm pause at every waypoint. Both links were popsicle sticks
+          of the same length, so I could draw an isosceles triangle and solve for both angles in one pass.</p>
+        <div class="phero__chips chips">
+          <span class="chip chip--accent">VEX</span>
+          <span class="chip">RobotC</span>
+          <span class="chip">Analytical IK</span>
+          <span class="chip">Servo calibration</span>
+        </div>
       </div>
+      <a href="#article" class="phero__down">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 1v21M4 14l8 8 8-8"/></svg>
+        How the arm moves
+      </a>
     </header>
 
-    <section class="section">
+    <section class="section" id="article">
       <div class="page section__grid">
         <div class="rail">
           <span class="rail__n">01</span>
@@ -102,19 +99,15 @@
         </div>
         <div class="section__body">
           <div class="prose reveal">
-            <h2>Why it is closed-form</h2>
-            <p>The gradient-descent solver from
-              <a href="../Project7/Project7.html">the arm calculator</a> works, but it can spend
-              millions of iterations converging on a single target. On a VEX controller that is not a
-              performance concern so much as a non-starter, because the arm visibly stalls between
-              waypoints.</p>
-            <p>With two links of equal length the geometry has an exact solution. Setting
-              <code>L&#8321; = L&#8322; = 1</code> reduces the law of cosines to one line, and the
-              whole solver becomes two arc-tangents and an arc-cosine. It runs in constant time with
-              no convergence loop and nothing to tune.</p>
-            <p>Normalising both links to 1 is what makes the algebra clean. It costs nothing, because
-              you scale the output back to real units at the end, and it removes every length term
-              from the working.</p>
+            <h2>Where to put the elbow</h2>
+            <p>My <a href="../Project7/Project7.html">arm calculator</a> can handle a whole chain of joints. It
+              gets closer to the target by turning each one a little at a time. On the VEX controller I could
+              see the arm waiting for that loop to finish.</p>
+            <p>On the real arm I only had two joints to worry about. The sticks form two sides of a triangle.
+              The distance from the base to the target gives me the third. I use the law of cosines to get the
+              elbow angle.</p>
+            <p>I measure everything in stick lengths, so each link has length 1. To get the shoulder angle I
+              point toward the target and subtract half the elbow angle.</p>
           </div>
         </div>
       </div>
@@ -145,17 +138,17 @@ y = sin(q1) + sin(q1 + q2)</code></pre>
                   <span>Inverse kinematics</span>
                 </div>
                 <pre><code>r  = x&sup2; + y&sup2;
-q1 = acos(r/2 &minus; 1)
-q2 = atan2(y, x) &minus; q1/2</code></pre>
+q2 = acos(r/2 &minus; 1)
+q1 = atan2(y, x) &minus; q2/2</code></pre>
               </div>
-              <p>Because both links are unit length, <code>r/2 - 1</code> is the entire law-of-cosines
-                term. Anything outside <code>r &le; 4</code> is unreachable and gets rejected before
-                the arc-cosine can return a domain error.</p>
+              <p>Here <code>r</code> is the squared distance to the target. For the test point (1, 1), the elbow
+                bends 90° and the shoulder stays at 0°. Any value of <code>r</code> above 4 would put the target
+                beyond both sticks laid end to end.</p>
 
               <h3>From angles to motors</h3>
-              <p>VEX servos take a command between &minus;127 and 127 across roughly 120 degrees of
-                travel, so the last step is a linear map and a clamp. The clamp matters. Before it, an
-                unreachable target produced a NaN, which the motor read as full deflection.</p>
+              <p>The servos have about 120° of travel. I convert the angles to degrees, limit them to that range
+                and map them onto commands from −127 to 127. Even if the math gives me a solution, the servos
+                can only go so far.</p>
             </div>
 
             <aside class="pbody__aside reveal">
@@ -163,7 +156,7 @@ q2 = atan2(y, x) &minus; q1/2</code></pre>
                 <h3 class="panel__title">Build</h3>
                 <dl class="spec spec--stack">
                   <div><dt>Degrees of freedom</dt><dd>2, planar</dd></div>
-                  <div><dt>Link lengths</dt><dd>L&#8321; = L&#8322; = 1 (normalised)</dd></div>
+                  <div><dt>Link lengths</dt><dd>L&#8321; = L&#8322; = 1 (normalized)</dd></div>
                   <div><dt>Actuation</dt><dd>Two VEX servos</dd></div>
                   <div><dt>Elbow drive</dt><dd>Gear and chain, from the base</dd></div>
                   <div><dt>Controller</dt><dd>VEX, RobotC</dd></div>
@@ -172,12 +165,11 @@ q2 = atan2(y, x) &minus; q1/2</code></pre>
               </div>
 
               <div class="panel">
-                <h3 class="panel__title">Two changes of plan</h3>
+                <h3 class="panel__title">Two things I changed</h3>
                 <ul class="prose">
-                  <li>The elbow servo was going to sit at the joint. Mounting it at the base and
-                    driving through gear and chain took that mass off the moving arm.</li>
-                  <li>Numerical inverse kinematics was replaced with the analytical solution once I
-                    saw how slowly it ran in RobotC.</li>
+                  <li>I’d planned to put the elbow servo at the joint. A chain let me move it to the base so the
+                    shoulder didn’t have to lift it.</li>
+                  <li>I replaced the loop in RobotC with the two equations above.</li>
                 </ul>
               </div>
             </aside>
@@ -270,22 +262,22 @@ q2 = atan2(y, x) &minus; q1/2</code></pre>
     <nav class="pager" aria-label="Project navigation">
       <a class="pager__link" href="../Project12/Project12.html">
         <span class="eyebrow">&larr; Previous</span>
-        <span class="pager__title">Terminal raytracer</span>
+        <span class="pager__title">Terminal raycaster</span>
       </a>
       <a class="pager__link pager__link--next" href="../Project3/Project3.html">
         <span class="eyebrow">Next &rarr;</span>
-        <span class="pager__title">High-altitude signal payload</span>
+        <span class="pager__title">High-altitude RF payload</span>
       </a>
     </nav>
   </main>
 
   <footer class="site-footer">
     <div class="page site-footer__inner">
-      <span>Jack Lambert &mdash; built by hand, <span data-year>2026</span></span>
+      <span>&copy; Jack Lambert <span data-year>2026</span></span>
       <nav class="footer__nav" aria-label="Footer">
-        <a href="../index.html#work">Work</a>
+        <a href="../index.html#work">Projects</a>
         <a href="../index.html#about">About</a>
-        <a href="mailto:thebestjacklambert@gmail.com">Email</a>
+        <a href="mailto:Jack.Lambert1@uga.edu">Email</a>
         <a href="https://github.com/thebestjacklambert">GitHub</a>
       </nav>
       <span class="hint">press <kbd>jl</kbd></span>

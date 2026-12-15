@@ -30,10 +30,15 @@ if [ ! -f "$src" ]; then
   exit 0
 fi
 
-# A PDF rebuild rewrites the timestamp inside the file even when the content is
-# identical, so compare bytes rather than mtimes and skip a no-op copy.
 if [ -f "$dest" ] && cmp -s "$src" "$dest"; then
   echo "sync-resume: already current"
+  exit 0
+fi
+
+# A résumé supplied directly can be newer than the last local build.
+# An explicit RESUME_PDF always takes precedence, including for a rollback.
+if [ -z "${RESUME_PDF:-}" ] && [ "$dest" -nt "$src" ]; then
+  echo "sync-resume: keeping the newer site PDF. Set RESUME_PDF to override." >&2
   exit 0
 fi
 

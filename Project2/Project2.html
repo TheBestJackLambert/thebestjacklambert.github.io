@@ -1,50 +1,53 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html class="case" lang="en">
 
 <head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wi-Fi field detector — Jack Lambert</title>
-  <meta name="description" content="A handheld 2.4 GHz field detector built at GTRI using germanium-diode envelope detection, with LED brightness as a direct analog readout of signal strength.">
+  <meta name="description" content="A handheld 2.4 GHz detector I built at GTRI. A germanium diode and an amplifier turn the signal from the antenna into a change in LED brightness.">
   <meta name="author" content="Jack Lambert">
   <link rel="canonical" href="https://thebestjacklambert.github.io/Project2/Project2.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Wi-Fi field detector — Jack Lambert">
-  <meta property="og:description" content="A handheld 2.4 GHz field detector built at GTRI using germanium-diode envelope detection, with LED brightness as a direct analog readout of signal strength.">
+  <meta property="og:description" content="A handheld 2.4 GHz detector I built at GTRI. A germanium diode and an amplifier turn the signal from the antenna into a change in LED brightness.">
   <meta property="og:url" content="https://thebestjacklambert.github.io/Project2/Project2.html">
   <meta property="og:image" content="https://thebestjacklambert.github.io/MainSite/images/wifi%20detector.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Wi-Fi field detector — Jack Lambert">
-  <meta name="twitter:description" content="A handheld 2.4 GHz field detector built at GTRI using germanium-diode envelope detection, with LED brightness as a direct analog readout of signal strength.">
+  <meta name="twitter:description" content="A handheld 2.4 GHz detector I built at GTRI. A germanium diode and an amplifier turn the signal from the antenna into a change in LED brightness.">
   <meta name="twitter:image" content="https://thebestjacklambert.github.io/MainSite/images/wifi%20detector.png">
-  <meta name="theme-color" content="#0e0d0c">
+  <meta name="theme-color" content="#06070a">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
 
-  <!-- Resolve theme before first paint so there is no flash of the wrong ground. -->
-  <script>
-    (function () {
-      var d = document.documentElement, t = null;
-      try { t = localStorage.getItem('jl-theme'); } catch (e) { }
-      d.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
-      d.setAttribute('data-js', '');
-    })();
-  </script>
+  <script>document.documentElement.setAttribute('data-js', '');</script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/orbit.js" defer></script>
 </head>
 
-<body>
+<body class="project">
   <a class="skip" href="#main">Skip to content</a>
+
+  <div class="case-sky" aria-hidden="true">
+    <canvas data-orbit></canvas>
+  </div>
 
   <header class="nav">
     <div class="nav__inner">
       <a class="brand" href="../index.html">
-        <span class="brand__mark" aria-hidden="true">JL</span>
+        <svg width="40" height="40" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <g transform="translate(3 3)">
+          <ellipse data-orbit-mark cx="20" cy="20" rx="21" ry="5" transform="rotate(-18 20 20)"/>
+          <circle cx="20" cy="20" r="13" fill="#06070a"/>
+          <path data-orbit-mark d="M-1 20 A21 5 0 0 0 41 20" transform="rotate(-18 20 20)"/>
+          </g>
+        </svg>
         <span>Jack Lambert</span>
-        <span class="brand__sub">/ Wi-Fi</span>
       </a>
 
       <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
@@ -55,23 +58,10 @@
       </button>
 
       <nav id="nav-links" class="nav__links" aria-label="Sections">
-        <a class="nav__link" href="../index.html#work" aria-current="true">Work</a>
+        <a class="nav__link" href="../index.html#work" aria-current="true">Projects</a>
         <a class="nav__link" href="../index.html#about">About</a>
         <a class="nav__link" href="../index.html#experience">Experience</a>
         <a class="nav__link" href="../index.html#contact">Contact</a>
-        <div class="nav__tools">
-          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch theme">
-            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              aria-hidden="true">
-              <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" />
-            </svg>
-            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
-              aria-hidden="true">
-              <circle cx="12" cy="12" r="4.2" />
-              <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" />
-            </svg>
-          </button>
-        </div>
       </nav>
     </div>
   </header>
@@ -79,23 +69,30 @@
   <main id="main">
 
     <header class="phero page">
-      <p class="phero__crumb">
-        <a href="../index.html#work">Work</a>
-        <span aria-hidden="true">/</span>
-        <span>RF hardware</span>
-      </p>
-      <h1>Reading Wi-Fi with a diode</h1>
-      <p class="lead">A handheld detector that turns 2.4&nbsp;GHz field strength into LED brightness. There is no radio chip, no microcontroller and no firmware, just a tuned antenna, a germanium diode and a gain stage.</p>
-      <div class="phero__chips chips">
-        <span class="chip chip--accent">GTRI</span>
-        <span class="chip">RF</span>
-        <span class="chip">Antenna design</span>
-        <span class="chip">Envelope detection</span>
-        <span class="chip">LTspice</span>
+      <div class="phero__copy">
+        <p class="phero__crumb">
+          <a href="../index.html#work">&larr; All projects</a>
+          <span aria-hidden="true">/</span>
+          <span>RF hardware</span>
+        </p>
+        <h1>Wi-Fi field detector</h1>
+        <p class="lead">I built a handheld detector at GTRI that lights up near a Wi-Fi router. The stronger the
+          signal at the antenna, the brighter the LED.</p>
+        <div class="phero__chips chips">
+          <span class="chip chip--accent">GTRI</span>
+          <span class="chip">RF</span>
+          <span class="chip">Antenna design</span>
+          <span class="chip">Envelope detection</span>
+          <span class="chip">LTspice</span>
+        </div>
       </div>
+      <a href="#article" class="phero__down">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 1v21M4 14l8 8 8-8"/></svg>
+        Inside the detector
+      </a>
     </header>
 
-    <section class="section">
+    <section class="section" id="article">
       <div class="page section__grid">
         <div class="rail">
           <span class="rail__n">01</span>
@@ -103,33 +100,21 @@
         </div>
         <div class="section__body">
           <div class="prose reveal">
-            <h2>What I built</h2>
-            <p>An antenna cut for 2.4&nbsp;GHz, a germanium diode, a capacitor, a gain stage and an
-              LED. Four stages, battery powered, no firmware. Point it at a router and the LED gets
-              brighter.</p>
-            <p>The design is an envelope detector, and the whole build came down to one component
-              choice. The antenna develops a voltage in the presence of the band, but that voltage is
-              a 2.4&nbsp;GHz wave and needs rectifying before anything slow enough to see can respond
-              to it. A rectifier only conducts once the signal clears its forward drop, and at these
-              field strengths the signal is small enough that the forward drop is most of the budget.
-              Silicon wants 0.7&nbsp;V and gets nothing. Germanium wants about 0.3&nbsp;V and works.
-              That is the difference between a circuit and a piece of wire, and it is a datasheet
-              number rather than anything I could have reasoned my way to on the bench.</p>
-            <p>Everything after that is straightforward: the capacitor holds the rectified peaks, so
-              what comes out is a slowly varying DC level proportional to field strength, and the gain
-              stage turns that into LED brightness. I sized the stages in LTspice and then checked
-              them against measurements, which is how I learned how far the simulation's idea of a
-              diode is from a real one at these levels.</p>
-            <h3>What it is good for, and what it is not</h3>
-            <p>Because it responds to power in the band rather than to packets, it cannot tell you a
-              network name or a signal-to-noise figure. It also cannot tell a router from a microwave
-              oven or a cordless phone. That is the trade, and it is why I still carry it: your laptop shows you what it managed to associate with, and this shows you everything that
-              is radiating. Walking the building with it found a dead spot
-              behind the lift shaft that the network map said was fine.</p>
+            <h2>Picking a diode</h2>
+            <p>I cut the antenna for 2.4&nbsp;GHz. It picked up a tiny alternating voltage, and I needed to turn
+              that into something I could read on an LED.</p>
+            <p>The tricky part was getting enough current through the diode at such a low voltage. I picked
+              germanium because it conducts more current than the silicon diode I modeled in that range.</p>
+            <p>The diode rectifies the signal. A capacitor holds the peaks long enough for the amplifier to
+              drive the LED. I used LTspice to size the parts and checked the circuit on the bench.</p>
+            <h3>What the LED tells me</h3>
+            <p>The network map showed good coverage behind the elevator shaft. When I walked over there, the LED
+              dimmed. That gave me a spot to investigate. The detector picks up any nearby energy in the band,
+              so I can’t tell from the light alone which router or device it came from.</p>
           </div>
 
           <figure class="plot reveal">
-            <figcaption class="plot__label">Forward current against diode voltage</figcaption>
+            <figcaption class="plot__label">How much current passes through each diode?</figcaption>
             <canvas id="diode-plot" width="600" height="250"
               aria-label="Two diode curves on a logarithmic current axis. The germanium curve is already passing microamps at 100 millivolts, where the silicon curve is still in the nanoamps. The two converge only above about half a volt."></canvas>
             <ul class="plot__key">
@@ -138,15 +123,9 @@
             </ul>
           </figure>
 
-          <p class="plot__derived"><strong>Calculated, not measured.</strong> Both curves are the
-            Shockley equation
-            <span class="mono">I&nbsp;=&nbsp;I<sub>s</sub>(e<sup>V/nV<sub>T</sub></sup>&minus;1)</span>
-            at 300&nbsp;K, with textbook saturation currents and ideality factors for a small-signal
-            part of each type rather than numbers from a particular datasheet. I have no bench sweep
-            of either diode. The exact values move the curves sideways by tens of millivolts and do
-            not change the thing worth seeing: around a tenth of a volt, which is the order an
-            antenna develops across a room, the germanium curve runs three decades above the silicon
-            one. That is the difference between a detector and a piece of wire.</p>
+          <p class="plot__derived"><strong>Calculated from the Shockley equation.</strong> I used <span class="mono">I = I<sub>s</sub>(e<sup>V/nV<sub>T</sub></sup> − 1)</span> at 300&nbsp;K with typical
+            values for each type of diode. Around 0.1&nbsp;V, the two curves are roughly three orders of
+            magnitude apart. I didn’t measure the current curves of the individual parts.</p>
         </div>
       </div>
     </section>
@@ -168,11 +147,11 @@
             </div>
             <div>
               <dt>Readout</dt>
-              <dd>LED intensity, continuous analog</dd>
+              <dd>LED brightness</dd>
             </div>
             <div>
               <dt>Power</dt>
-              <dd>Battery, fully portable</dd>
+              <dd>Battery</dd>
             </div>
             <div>
               <dt>Simulation</dt>
@@ -236,22 +215,22 @@
     <nav class="pager" aria-label="Project navigation">
       <a class="pager__link" href="../Project1/Project1.html">
         <span class="eyebrow">&larr; Previous</span>
-        <span class="pager__title">Theremin from scratch</span>
+        <span class="pager__title">Analog theremin</span>
       </a>
       <a class="pager__link pager__link--next" href="../Project5/Project5.html">
         <span class="eyebrow">Next &rarr;</span>
-        <span class="pager__title">Water-game robot</span>
+        <span class="pager__title">Water game robot</span>
       </a>
     </nav>
   </main>
 
   <footer class="site-footer">
     <div class="page site-footer__inner">
-      <span>Jack Lambert &mdash; built by hand, <span data-year>2026</span></span>
+      <span>&copy; Jack Lambert <span data-year>2026</span></span>
       <nav class="footer__nav" aria-label="Footer">
-        <a href="../index.html#work">Work</a>
+        <a href="../index.html#work">Projects</a>
         <a href="../index.html#about">About</a>
-        <a href="mailto:thebestjacklambert@gmail.com">Email</a>
+        <a href="mailto:Jack.Lambert1@uga.edu">Email</a>
         <a href="https://github.com/thebestjacklambert">GitHub</a>
       </nav>
       <span class="hint">press <kbd>jl</kbd></span>
