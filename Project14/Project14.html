@@ -6,17 +6,17 @@
   <meta name="color-scheme" content="dark">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Desktoad — Jack Lambert</title>
-  <meta name="description" content="Desktoad is my independent software studio. My Chrome extensions, Pasteup and Callback, have over 1,000 combined installs and dozens of daily users.">
+  <meta name="description" content="I build Chrome extensions at Desktoad. Pasteup prepares files for upload, Callback searches past reading and video captions, and Pluck copies equations, code and tables.">
   <meta name="author" content="Jack Lambert">
   <link rel="canonical" href="https://thebestjacklambert.github.io/Project14/Project14.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Desktoad — Jack Lambert">
-  <meta property="og:description" content="Desktoad is my independent software studio. My Chrome extensions, Pasteup and Callback, have over 1,000 combined installs and dozens of daily users.">
+  <meta property="og:description" content="I build Chrome extensions at Desktoad. Pasteup prepares files for upload, Callback searches past reading and video captions, and Pluck copies equations, code and tables.">
   <meta property="og:url" content="https://thebestjacklambert.github.io/Project14/Project14.html">
   <meta property="og:image" content="https://thebestjacklambert.github.io/assets/og-desktoad.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Desktoad — Jack Lambert">
-  <meta name="twitter:description" content="Desktoad is my independent software studio. My Chrome extensions, Pasteup and Callback, have over 1,000 combined installs and dozens of daily users.">
+  <meta name="twitter:description" content="I build Chrome extensions at Desktoad. Pasteup prepares files for upload, Callback searches past reading and video captions, and Pluck copies equations, code and tables.">
   <meta name="twitter:image" content="https://thebestjacklambert.github.io/assets/og-desktoad.png">
   <meta name="theme-color" content="#06070a">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -77,8 +77,9 @@
         </p>
         <h1>Desktoad</h1>
         <p class="lead">I run Desktoad, an independent software studio where I build Chrome extensions.
-          My first two, Pasteup and Callback, have over 1,000 combined installs.
-          Dozens of people use them every day.</p>
+          Pasteup and Callback have over 1,000 combined installs and dozens of daily users.
+          I’m also working on Pluck, a way to copy text, equations and tables from places where
+          I’d usually have to type them out by hand.</p>
         <div class="phero__actions btn-row">
           <a class="btn" href="https://desktoad.com/" target="_blank" rel="noopener"
             aria-label="Visit desktoad.com (opens in a new tab)">Visit desktoad.com &nearr;</a>
@@ -101,13 +102,13 @@
             <div class="prose reveal">
               <h2>Why I started Desktoad</h2>
               <p>I kept saving screenshots just so I could upload them and delete them again.
-                All I wanted was a Paste button next to “Choose file.” That became Pasteup.</p>
-              <p>I started Desktoad in November 2026 to give projects like that a home. I design, build
-                and publish the extensions, and I put a short demo of each one on the site so you can
-                see how it works before you install it.</p>
-              <p>Both extensions handle things I’d want to keep on my own computer. Pasteup converts
-                files in Chrome, and Callback saves and searches page text there too. Neither needs
-                a Desktoad account.</p>
+                A Paste button next to “Choose file” solved that. Then I wanted to paste a few
+                cells from a spreadsheet into a form that only accepted CSV files.</p>
+              <p>That’s where Pasteup got more complicated. I had to figure out what was on the
+                clipboard, what the form would accept and how to get from one to the other.</p>
+              <p>I started Desktoad in November 2026. I design and build the extensions and record
+                short demos for the site. File conversion, search and text recognition all run on
+                your computer. You can use the tools without a Desktoad account.</p>
             </div>
             <a class="reveal" href="https://desktoad.com/" target="_blank" rel="noopener"
               aria-label="Desktoad.com (opens in a new tab)">
@@ -131,24 +132,44 @@
         <div class="section__body">
           <div class="pbody">
             <div class="prose reveal">
-              <h2>Pasting a screenshot into a form</h2>
-              <p>If a support form asks for a screenshot, I usually already have it on my clipboard.
-                Pasteup turns it into a file and attaches it to the form when I paste.</p>
-              <p>That works fine when there’s one upload box. On a form with three, I need a way to tell
-                Pasteup which one I meant. I gave each box a number so I can pick one with the keyboard.</p>
-              <p>Some forms only take PDFs. I added a way to put several screenshots in order and turn
-                them into a single PDF in Chrome.</p>
+              <h2>From the clipboard to a finished attachment</h2>
+              <p>Say I’m filing a bug report. I have a screenshot with my email address in it,
+                a JSON response and a few rows of test results in Google Sheets. The form takes one file.</p>
+              <p>In Pasteup I can crop the screenshot, black out my email address and draw an arrow
+                to the bug. I can format the JSON, copy just the rows I need as a CSV and put all
+                three files in a ZIP. If I’m sending someone a walkthrough, I can number the steps
+                on each image and combine the images and notes into one PDF instead.</p>
+              <p>For a single attachment I usually just paste. Pasteup recognizes code, so copying
+                a Python function gives me a <code>.py</code> file. If I copy an image and the form
+                only accepts JPGs, Pasteup converts it. On pages with several upload fields,
+                I can pick one by number.</p>
+              <p>I wanted the usual paste shortcut to keep working in a text box. If the site
+                already handles pasted files, it gets the first chance to take the paste.</p>
               <a class="btn btn--quiet" href="https://desktoad.com/pasteup/" target="_blank" rel="noopener"
                 aria-label="See Pasteup (opens in a new tab)">See Pasteup &nearr;</a>
             </div>
-            <figure class="reveal">
-              <a class="shot" data-lb href="pasteup.webp" data-caption="Pasteup attaching a screenshot to a support ticket">
-                <img src="pasteup.webp" width="900" height="788" loading="lazy"
-                  alt="A support form with a Paste button above the upload box and the attached screenshot below it.">
-                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
-              </a>
-              <figcaption>Pasteup on a support form</figcaption>
-            </figure>
+            <div class="gallery gallery--wide reveal">
+              <figure>
+                <a class="shot" data-lb href="pasteup.webp" data-caption="Pasteup attaching a screenshot to a support ticket">
+                  <img src="pasteup.webp" width="900" height="788" loading="lazy"
+                    alt="A support form with a Paste button above the upload box and the attached screenshot below it.">
+                  <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+                </a>
+                <figcaption>Pasteup on a support form</figcaption>
+              </figure>
+              <table class="dtable" aria-label="Examples of Pasteup file conversions">
+                <thead>
+                  <tr><th scope="col">What I copy</th><th scope="col">What I can attach</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Spreadsheet cells</td><td>CSV, TSV, JSON, PDF</td></tr>
+                  <tr><td>Figma artwork</td><td>SVG, PNG, WebP, PDF</td></tr>
+                  <tr><td>Source code</td><td>.py, .html, .json</td></tr>
+                  <tr><td>Images and notes</td><td>One PDF</td></tr>
+                  <tr><td>Mixed files</td><td>ZIP archive</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -163,14 +184,19 @@
         <div class="section__body">
           <div class="pbody">
             <div class="prose reveal">
-              <h2>Searching a tab I already closed</h2>
-              <p>Say I remember reading a trick for making buttermilk, but I’ve forgotten which recipe
-                it was in. The page was called “Sunday pancakes.” Searching my browser history for
-                “buttermilk” would miss it.</p>
-              <p>I built Callback to search the words on the page. It saves the text in Chrome, strips
-                out menus and footers, and lets me reopen the page at the line I found.</p>
-              <p>For an error code, I want an exact match. If all I remember is what the page was about,
-                I can switch to semantic search. It uses a 23 MB model that runs on my computer.</p>
+              <h2>Finding the line I remember</h2>
+              <p>In my demo I’m looking for a buttermilk substitute. The page is called “Sunday
+                pancakes.” The word I remember is halfway down the recipe, so I built Callback
+                to search the text of pages I’ve read and reopen them at the matching line.</p>
+              <p>Searching for <code>buttermilk</code> finds three recipes. I can narrow it down
+                with <code>buttermilk 7d -chicken</code> to keep the last week’s results and drop
+                the fried chicken recipe. I can also search one site or put an exact phrase in quotes.</p>
+              <p>Sometimes I only remember the idea. In another demo, asking how to cut my internet
+                bill finds a forum reply about calling the provider’s retention team. That search
+                uses an optional 23 MB model that runs locally.</p>
+              <p>Callback also searches PDFs with selectable text and videos with readable captions.
+                Clicking a match takes me to the right page or the second in the video when someone
+                said it.</p>
               <a class="btn btn--quiet" href="https://desktoad.com/callback/" target="_blank" rel="noopener"
                 aria-label="See Callback (opens in a new tab)">See Callback &nearr;</a>
             </div>
@@ -182,6 +208,57 @@
               </a>
               <figcaption>Three matches for “buttermilk”</figcaption>
             </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pluck">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">04</span>
+          <span class="rail__label">Pluck</span>
+        </div>
+        <div class="section__body">
+          <div class="pbody">
+            <div class="prose reveal">
+              <h2>Copying an equation off a slide</h2>
+              <p>I’m building Pluck for the times I can see exactly what I need on screen but
+                can’t select it. In a video I can draw a box around a line, pick a single word
+                from the preview and copy it with the timestamp.</p>
+              <p>For an equation like the orbital period formula, I want to keep the square root,
+                fraction and exponent. Pluck gives me editable LaTeX and shows the typeset result
+                as I edit. Equation recognition is still experimental, so I check the preview
+                against the original before I copy it.</p>
+              <p>I also wanted the formatting to survive the trip into my notes. Pluck keeps
+                Python indentation, drops the line numbers and can wrap the code in a Markdown
+                block. For a table, I can split a column or fix a cell before pasting the range
+                into Excel or Google Sheets.</p>
+              <p>If I’m pulling material from several tabs, I can collect the pieces, put them in
+                order and paste them together with their sources. A quote from a PDF can include
+                the file name and page number.</p>
+              <p><strong>Pluck is coming soon to Chrome.</strong> You can watch the demo now.</p>
+              <a class="btn btn--quiet" href="https://desktoad.com/pluck/" target="_blank" rel="noopener"
+                aria-label="Preview Pluck (opens in a new tab)">Preview Pluck &nearr;</a>
+            </div>
+            <div class="gallery gallery--wide reveal">
+              <figure>
+                <a class="shot" data-lb href="pluck-latex.webp" data-caption="Editing the orbital period formula in Pluck">
+                  <img src="pluck-latex.webp" width="1280" height="800" loading="lazy"
+                    alt="Pluck shows the orbital period equation, its LaTeX source and a typeset preview.">
+                  <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+                </a>
+                <figcaption>Checking the fraction and exponent in LaTeX</figcaption>
+              </figure>
+              <figure>
+                <a class="shot" data-lb href="pluck-video.webp" data-caption="Selecting a word from a paused video">
+                  <img src="pluck-video.webp" width="1280" height="800" loading="lazy"
+                    alt="Pluck selects the word Perseids from the phrase Watch the Perseids in a video frame.">
+                  <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+                </a>
+                <figcaption>Copying one word from a video frame</figcaption>
+              </figure>
+            </div>
           </div>
         </div>
       </div>
