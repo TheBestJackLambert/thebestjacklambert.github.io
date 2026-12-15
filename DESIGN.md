@@ -2,7 +2,7 @@
 
 Design system of record. `assets/site.css` is the implementation; this file is the intent.
 
-The home page and all eleven project pages share `assets/site.css`, `assets/site.js` and the scene in
+The home page and all twelve project pages share `assets/site.css`, `assets/site.js` and the scene in
 `assets/orbit.js`. A project can add a stylesheet or script for its own interactive work.
 
 ---
@@ -479,8 +479,8 @@ hairline grid plus every section's rail label showing its real pixel measurement
 guides in CAD. It is a wink at the old design's "blueprint mode", it is genuinely useful for reading the grid,
 and nothing announces it except one line in the footer: `press jl`.
 
-**Keyboard.** On a project page `←` and `→` follow the prev/next pager, so the eleven write-ups read like a
-document rather than eleven dead ends. The footer hint strip states this next to `press jl`, and only on pages
+**Keyboard.** On a project page `←` and `→` follow the prev/next pager, so readers can move straight
+through all twelve projects. The footer hint strip states this next to `press jl`, and only on pages
 that actually have a pager.
 
 Every keyboard shortcut on the site is suspended while a dialog is open. `data-overlay` on `<html>` is set by
@@ -611,7 +611,6 @@ The script exits 0 when the résumé repo is not on
 the machine, so it can never block a commit. If the Resume repo is ever made public, delete all of this and
 replace it with a scheduled Action that curls the raw URL.
 
-**The ordering of the work index is not arbitrary either.** It matches the Projects section of the résumé, so
-the two documents cannot tell a visitor different stories about what matters. `sitemap.xml` and the prev/next
-pager chain follow the index. If you reorder the index, regenerate both rather than editing eleven pages by
-hand — the pager chain is a linked list, and hand-editing it is how you get a project no one can reach.
+**Project order.** Keep the projects from the résumé in the same relative order. Desktoad follows the
+terminal raycaster and rounds out the first group of software projects. When the order changes, update
+`sitemap.xml`, the ring entries in `assets/orbit.js` and the previous and next links together.

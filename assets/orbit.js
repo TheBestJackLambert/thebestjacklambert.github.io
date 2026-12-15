@@ -501,6 +501,7 @@
       [10, 'Signal processing engine', 0.12],
       [11, 'Neural signal denoiser', 0.58],
       [12, 'Terminal raycaster', 1.08],
+      [14, 'Desktoad', 1.31],
       [8, 'Two-link robot arm', 1.53],
       [3, 'High-altitude RF payload', 1.95],
       [7, 'Arm kinematics calculator', 2.62],
@@ -733,7 +734,13 @@
     track.append(marker);
     marker.addEventListener('click', () => browse(item));
     marker.addEventListener('focus', () => browse(item));
-    link.addEventListener('focus', () => select(item));
+    link.addEventListener('focus', () => {
+      // Keep keyboard focus below the fixed preview without moving a link mid-tap.
+      if (compact.matches && !link.matches(':active')) {
+        browse(item);
+        lastScroll = window.scrollY;
+      } else select(item);
+    });
     link.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'mouse' && !flight) select(item);
     });

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html class="case" lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Desktoad — Jack Lambert</title>
+  <meta name="description" content="I built Pasteup and Callback, two Chrome extensions for pasting files into forms and finding text in closed tabs.">
+  <meta name="author" content="Jack Lambert">
+  <link rel="canonical" href="https://thebestjacklambert.github.io/Project14/Project14.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Desktoad — Jack Lambert">
+  <meta property="og:description" content="I built Pasteup and Callback, two Chrome extensions for pasting files into forms and finding text in closed tabs.">
+  <meta property="og:url" content="https://thebestjacklambert.github.io/Project14/Project14.html">
+  <meta property="og:image" content="https://thebestjacklambert.github.io/assets/og-desktoad.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Desktoad — Jack Lambert">
+  <meta name="twitter:description" content="I built Pasteup and Callback, two Chrome extensions for pasting files into forms and finding text in closed tabs.">
+  <meta name="twitter:image" content="https://thebestjacklambert.github.io/assets/og-desktoad.png">
+  <meta name="theme-color" content="#06070a">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+
+  <script>document.documentElement.setAttribute('data-js', '');</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/orbit.js" defer></script>
+</head>
+
+<body class="project">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="case-sky" aria-hidden="true">
+    <canvas data-orbit></canvas>
+  </div>
+
+  <header class="nav">
+    <div class="nav__inner">
+      <a class="brand" href="../index.html">
+        <svg width="40" height="40" viewBox="0 0 46 46" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <g transform="translate(3 3)">
+          <ellipse data-orbit-mark cx="20" cy="20" rx="21" ry="5" transform="rotate(-18 20 20)"/>
+          <circle cx="20" cy="20" r="13" fill="#06070a"/>
+          <path data-orbit-mark d="M-1 20 A21 5 0 0 0 41 20" transform="rotate(-18 20 20)"/>
+          </g>
+        </svg>
+        <span>Jack Lambert</span>
+      </a>
+
+      <button class="icon-btn nav__toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="nav-links"
+        aria-label="Open menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M3 7h18M3 12h18M3 17h18" />
+        </svg>
+      </button>
+
+      <nav id="nav-links" class="nav__links" aria-label="Sections">
+        <a class="nav__link" href="../index.html#work" aria-current="true">Projects</a>
+        <a class="nav__link" href="../index.html#about">About</a>
+        <a class="nav__link" href="../index.html#experience">Experience</a>
+        <a class="nav__link" href="../index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <header class="phero page">
+      <div class="phero__copy">
+        <p class="phero__crumb">
+          <a href="../index.html#work">&larr; All projects</a>
+          <span aria-hidden="true">/</span>
+          <span>Software</span>
+        </p>
+        <h1>Desktoad</h1>
+        <p class="lead">I kept saving screenshots just so I could upload them and delete them again.
+          That’s why I built Pasteup. I publish it and my tab search tool, Callback, under Desktoad.</p>
+        <div class="phero__chips chips">
+          <span class="chip chip--accent">Chrome extensions</span>
+          <span class="chip">500+ combined installs</span>
+        </div>
+        <div class="phero__actions btn-row">
+          <a class="btn" href="https://desktoad.com/">Visit Desktoad &nearr;</a>
+        </div>
+      </div>
+      <a href="#article" class="phero__down">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 1v21M4 14l8 8 8-8"/></svg>
+        See the extensions
+      </a>
+    </header>
+
+    <section class="section" id="article">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">01</span>
+          <span class="rail__label">Pasteup</span>
+        </div>
+        <div class="section__body">
+          <div class="pbody">
+            <div class="prose reveal">
+              <h2>Pasting a screenshot into a form</h2>
+              <p>If a support form asks for a screenshot, I usually already have it on my clipboard.
+                Pasteup turns it into a file and attaches it to the form when I paste.</p>
+              <p>That works fine when there’s one upload box. On a form with three, I need a way to tell
+                Pasteup which one I meant. I gave each box a number so I can pick one with the keyboard.</p>
+              <p>Some forms only take PDFs. I added a way to put several screenshots in order and turn
+                them into a single PDF in Chrome.</p>
+              <a class="btn btn--quiet" href="https://desktoad.com/pasteup/">See Pasteup &nearr;</a>
+            </div>
+            <figure class="reveal">
+              <a class="shot" data-lb href="pasteup.webp" data-caption="Pasteup attaching a screenshot to a support ticket">
+                <img src="pasteup.webp" width="900" height="788" loading="lazy"
+                  alt="A support form with a Paste button above the upload box and the attached screenshot below it.">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Pasteup on a support form</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="callback">
+      <div class="page section__grid">
+        <div class="rail">
+          <span class="rail__n">02</span>
+          <span class="rail__label">Callback</span>
+        </div>
+        <div class="section__body">
+          <div class="pbody">
+            <div class="prose reveal">
+              <h2>Searching a tab I already closed</h2>
+              <p>Say I remember reading a trick for making buttermilk, but I’ve forgotten which recipe
+                it was in. The page was called “Sunday pancakes.” Searching my browser history for
+                “buttermilk” would miss it.</p>
+              <p>I built Callback to search the words on the page. It saves the text in Chrome, strips
+                out menus and footers, and lets me reopen the page at the line I found.</p>
+              <p>For an error code, I want an exact match. If all I remember is what the page was about,
+                I can switch to semantic search. It uses a 23 MB model that runs on my computer.</p>
+              <a class="btn btn--quiet" href="https://desktoad.com/callback/">See Callback &nearr;</a>
+            </div>
+            <figure class="reveal">
+              <a class="shot" data-lb href="callback.webp" data-caption="Callback finding a line in a closed recipe tab">
+                <img src="callback.webp" width="900" height="690" loading="lazy"
+                  alt="A Callback search for buttermilk with three results and the matching line highlighted in a pancake recipe.">
+                <span class="shot__zoom" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M11 8.5v5M8.5 11h5M15.8 15.8L21 21"/></svg></span>
+              </a>
+              <figcaption>Three matches for “buttermilk”</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="pager" aria-label="Project navigation">
+      <a class="pager__link" href="../Project12/Project12.html">
+        <span class="eyebrow">&larr; Previous</span>
+        <span class="pager__title">Terminal raycaster</span>
+      </a>
+      <a class="pager__link pager__link--next" href="../Project8/Project8.html">
+        <span class="eyebrow">Next &rarr;</span>
+        <span class="pager__title">Two-link robot arm</span>
+      </a>
+    </nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="page site-footer__inner">
+      <span>&copy; Jack Lambert <span data-year>2026</span></span>
+      <nav class="footer__nav" aria-label="Footer">
+        <a href="../index.html#work">Projects</a>
+        <a href="../index.html#about">About</a>
+        <a href="mailto:Jack.Lambert1@uga.edu">Email</a>
+        <a href="https://github.com/thebestjacklambert">GitHub</a>
+      </nav>
+      <span class="hint">press <kbd>jl</kbd></span>
+    </div>
+  </footer>
+
+  <script src="../assets/site.js" defer></script>
+</body>
+
+</html>
