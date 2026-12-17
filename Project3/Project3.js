@@ -7,21 +7,9 @@
    its own data, so it cannot drift from the data.
    ========================================================================== */
 
-/* Read the drawing colours once from the page stylesheet. */
-var INK = (function () {
-  var styles = getComputedStyle(document.documentElement);
-  function token(name, fallback) {
-    return styles.getPropertyValue(name).trim() || fallback;
-  }
-  var accentRGB = token('--accent-rgb', '255, 90, 31');
-  var fgRGB = token('--fg-rgb', '244, 241, 236');
-  return {
-    faint: token('--fg-faint', '#847f78'),
-    s1: token('--series-1', '#ff5a1f'),
-    a: function (n) { return 'rgba(' + accentRGB + ',' + n + ')'; },
-    f: function (n) { return 'rgba(' + fgRGB + ',' + n + ')'; }
-  };
-})();
+var INK = window.JLCanvas.ink();
+var fitCanvas = window.JLCanvas.fitCanvas;
+var mono = window.JLCanvas.mono;
 
 /* ==========================================================================
    1. The CAD export stays behind an explicit click rather than quietly eating
@@ -42,7 +30,7 @@ var INK = (function () {
     try {
       const { ModelViewerElement } = await import('../assets/model-viewer.min.js');
       ModelViewerElement.meshoptDecoderLocation = '../assets/meshopt_decoder.js';
-      viewer.addEventListener('load', () => { hint.textContent = 'Drag to orbit, scroll to zoom.'; });
+      viewer.addEventListener('load', () => { hint.hidden = true; });
       viewer.addEventListener('error', unavailable);
       viewer.setAttribute('src', 'model.glb');
     } catch {
@@ -161,20 +149,8 @@ var INK = (function () {
   }
 
   /* ------------------------------------------------------------------
-     Canvas helpers
+     Canvas frame helper
      ------------------------------------------------------------------ */
-  function fitCanvas(canvas) {
-    var dpr = window.devicePixelRatio || 1;
-    canvas.width = canvas.clientWidth * dpr;
-    canvas.height = canvas.clientHeight * dpr;
-    var ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
-    return { ctx: ctx, w: canvas.clientWidth, h: canvas.clientHeight };
-  }
-
-  function mono(ctx, size) {
-    ctx.font = size + 'px "JetBrains Mono", ui-monospace, monospace';
-  }
 
   /* Recessive frame: hairline verticals, a stronger baseline, tick labels in
      caption ink. The axes should be readable and never compete with the trace. */

@@ -1,0 +1,89 @@
+{
+  "siteUrl": "https://thebestjacklambert.github.io",
+  "projects": [
+    {
+      "id": 10,
+      "path": "Project10/Project10.html",
+      "title": "Signal processing engine",
+      "orbitPhase": 0.12,
+      "tags": ["software"]
+    },
+    {
+      "id": 11,
+      "path": "Project11/Project11.html",
+      "title": "Neural signal denoiser",
+      "orbitPhase": 0.58,
+      "tags": ["software"]
+    },
+    {
+      "id": 12,
+      "path": "Project12/Project12.html",
+      "title": "Terminal raycaster",
+      "orbitPhase": 1.08,
+      "tags": ["software"]
+    },
+    {
+      "id": 14,
+      "path": "Project14/Project14.html",
+      "title": "Desktoad",
+      "orbitPhase": 1.31,
+      "tags": ["software"]
+    },
+    {
+      "id": 8,
+      "path": "Project8/Project8.html",
+      "title": "Two-link robot arm",
+      "orbitPhase": 1.53,
+      "tags": ["hardware", "robotics"]
+    },
+    {
+      "id": 3,
+      "path": "Project3/Project3.html",
+      "title": "High-altitude RF payload",
+      "orbitPhase": 1.95,
+      "tags": ["hardware"]
+    },
+    {
+      "id": 7,
+      "path": "Project7/Project7.html",
+      "title": "Arm kinematics calculator",
+      "orbitPhase": 2.62,
+      "tags": ["software", "robotics"]
+    },
+    {
+      "id": 1,
+      "path": "Project1/Project1.html",
+      "title": "Analog theremin",
+      "orbitPhase": 3.12,
+      "tags": ["hardware"]
+    },
+    {
+      "id": 2,
+      "path": "Project2/Project2.html",
+      "title": "Wi-Fi field detector",
+      "orbitPhase": 3.57,
+      "tags": ["hardware"]
+    },
+    {
+      "id": 5,
+      "path": "Project5/Project5.html",
+      "title": "Water game robot",
+      "orbitPhase": 4.1,
+      "tags": ["hardware", "robotics"]
+    },
+    {
+      "id": 4,
+      "path": "Project4/Project4.html",
+      "title": "Hypixel Bazaar tracker",
+      "orbitPhase": 4.68,
+      "tags": ["software"]
+    },
+    {
+      "id": 13,
+      "path": "Project13/Project13.html",
+      "title": "Learning C++",
+      "orbitPhase": 5.76,
+      "tags": ["software"]
+    }
+  ]
+}

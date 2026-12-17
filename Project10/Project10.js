@@ -1,449 +1,10 @@
-/* Read the drawing colours once from the page stylesheet. */
-const INK = (function () {
-  var styles = getComputedStyle(document.documentElement);
-  function token(name, fallback) {
-    return styles.getPropertyValue(name).trim() || fallback;
-  }
-  var accentRGB = token('--accent-rgb', '255, 90, 31');
-  var fgRGB = token('--fg-rgb', '244, 241, 236');
-  return {
-    fg: token('--fg', '#f4f1ec'),
-    muted: token('--fg-muted', '#a5a09a'),
-    faint: token('--fg-faint', '#847f78'),
-    accent: token('--accent', '#ff5a1f'),
-    s1: token('--series-1', '#ff5a1f'),
-    s2: token('--series-2', '#7f63ae'),
-    s3: token('--series-3', '#23a79d'),
-    a: function (n) { return 'rgba(' + accentRGB + ',' + n + ')'; },
-    f: function (n) { return 'rgba(' + fgRGB + ',' + n + ')'; }
-  };
-})();
-
-// =============================================================
-//  Project 10 — DSP Engine
-//  PORTED DIRECTLY FROM Jack Lambert's Python DSP library
-//  Source: github.com/thebestjacklambert — DSP/trig.py & signals.py
-// =============================================================
+/* Project 10 — DSP interactive demos (uses JLCanvas and JLDSP). */
 (function () {
     'use strict';
 
-    // =============================================================
-    //  trig.py → JavaScript (Taylor series, no Math.sin/cos)
-    // =============================================================
-    const pi = 3.14159265359159;
-
-    // factorial
-    function fac(x) {
-        let y = 1;
-        for (let i = 1; i <= x; i++) y *= i;
-        return y;
-    }
-
-    // mod along pi
-    function wrap(a) {
-        a = (a + pi) % (2 * pi) - pi;
-        return a;
-    }
-
-    // cosine — Taylor series, 25 terms
-    function cos(x) {
-        x = wrap(x);
-        let y = 0;
-        for (let i = 0; i < 25; i++) {
-            y += (1 / fac(2 * i)) * Math.pow(x, 2 * i) * Math.pow(-1, i);
-        }
-        return y;
-    }
-
-    // sine — Taylor series, 25 terms
-    function sin(x) {
-        x = wrap(x);
-        let y = 0;
-        for (let i = 0; i < 25; i++) {
-            y += (1 / fac(1 + 2 * i)) * Math.pow(x, 2 * i + 1) * Math.pow(-1, i);
-        }
-        return y;
-    }
-
-    // tan
-    function tan(x) {
-        return sin(x) / cos(x);
-    }
-
-    // inverse tangent — Taylor series, 25 terms
-    function arctan(x, y) {
-        if (x === 0) {
-            if (y > 0) return pi / 2;
-            if (y < 0) return -pi / 2;
-            return 0.0;
-        }
-        let u = y / x;
-        let sgn = u >= 0 ? 1.0 : -1.0;
-        let t = Math.abs(u);
-        let inv = false;
-
-        if (t > 1.0) { inv = true; t = 1.0 / t; }
-        let a = 0.0;
-
-        for (let i = 0; i < 25; i++) {
-            a += Math.pow(-1, i) * Math.pow(t, 2 * i + 1) / (2 * i + 1);
-        }
-
-        a = inv ? sgn * (pi / 2 - a) : sgn * a;
-
-        if (x < 0 && y >= 0) a += pi;
-        else if (x < 0 && y < 0) a -= pi;
-        return a;
-    }
-
-    // signal generators — exact port of trig.py sine/cosine
-    function sine(x, freq, N, phase, amp) {
-        return sin(x * 2 * pi * freq / N + phase) * amp;
-    }
-
-    function cosine(x, freq, N, phase, amp) {
-        return cos(x * 2 * pi * freq / N + phase) * amp;
-    }
-
-    function square(x, freq, N, phase, amp) {
-        let a = 0;
-        for (let i = 1; i < 250; i++) {
-            a += sin(2 * pi * (2 * i - 1) * freq * x / N) / (2 * i - 1);
-        }
-        return a * 4 * amp / pi;
-    }
-
-    function saw(x, freq, N, phase, amp) {
-        let a = 0;
-        for (let i = 1; i < 250; i++) {
-            if (i % 2 === 0) {
-                a -= sin(2 * pi * x * i * freq / N) / i;
-            } else {
-                a += sin(2 * pi * x * i * freq / N) / i;
-            }
-        }
-        return a * 2 * amp / pi;
-    }
-
-    // =============================================================
-    //  signals.py → JavaScript (exact port)
-    // =============================================================
-    function DFT(x) {
-        const N = x.length;
-
-        const freqa = [];  // reals (cos component)
-        const freqb = [];  // imaginaries (-sin component)
-        const stren = [];
-        const phase = [];
-
-        for (let i = 0; i < N; i++) {
-            let a = 0;
-            let b = 0;
-
-            for (let j = 0; j < N; j++) {
-                a += x[j] * cos(2 * pi * j * i * 1 / N);
-                b -= x[j] * sin(2 * pi * j * i * 1 / N);
-            }
-
-            freqa.push(a);
-            freqb.push(b);
-        }
-
-        for (let i = 0; i < N; i++) {
-            stren.push(Math.pow(freqa[i] * freqa[i] + freqb[i] * freqb[i], 0.5));
-            phase.push(arctan(freqa[i], freqb[i]));
-        }
-
-        return { stren, phase };
-    }
-
-    function noiseGenerator(signal, loudness) {
-        const seed = 51925;
-        const a = 987325234;
-        const c = 40871212;
-        const m = 1767174;
-        const noiseArr = [seed];
-        const noisy = [];
-
-        for (let i = 1; i < signal.length; i++) {
-            const b = ((noiseArr[noiseArr.length - 1] * a + c) % m);
-            noiseArr.push(b);
-        }
-        for (let i = 0; i < noiseArr.length; i++) {
-            noiseArr[i] -= m / 2;
-        }
-
-        let meanSignal = 0;
-        for (let i = 0; i < signal.length; i++) {
-            meanSignal += signal[i];
-        }
-        meanSignal /= signal.length;
-
-        let nice = 0;
-        for (let i = 0; i < signal.length; i++) {
-            nice += Math.abs(signal[i] - meanSignal);
-        }
-        nice /= signal.length;
-
-        let meanNoise = 0;
-        for (let i = 0; i < noiseArr.length; i++) {
-            meanNoise += Math.abs(noiseArr[i]);
-        }
-        meanNoise /= noiseArr.length;
-
-        if (meanNoise === 0) meanNoise = 1;
-
-        const factor = loudness * nice / meanNoise;
-        for (let i = 0; i < noiseArr.length; i++) {
-            noiseArr[i] *= factor;
-        }
-
-        for (let i = 0; i < signal.length; i++) {
-            noisy.push(signal[i] + noiseArr[i]);
-        }
-        return noisy;
-    }
-
-    function fftorganize(x) {
-        const N = x.length;
-        if (N === 1) {
-            return [[0], [x[0]]];
-        }
-
-        const even = [];
-        const odd = [];
-        let counter = 0;
-        for (let i = 0; i < x.length; i++) {
-            if (counter === 0) {
-                even.push(x[i]);
-                counter = 1;
-            } else {
-                odd.push(x[i]);
-                counter = 0;
-            }
-        }
-
-        const neven = fftorganize(even);
-        const nodd = fftorganize(odd);
-
-        const a = new Array(N).fill(0);
-        const b = new Array(N).fill(0);
-
-        for (let i = 0; i < Math.floor(N / 2); i++) {
-            const phased = 2 * pi * i / N;
-            const temp1 = nodd[0][i] * cos(phased) - nodd[1][i] * sin(phased);
-            const temp2 = nodd[1][i] * cos(phased) + nodd[0][i] * sin(phased);
-
-            a[i] = neven[0][i] + temp1;
-            b[i] = neven[1][i] + temp2;
-            a[i + Math.floor(N / 2)] = neven[0][i] - temp1;
-            b[i + Math.floor(N / 2)] = neven[1][i] - temp2;
-        }
-        return [a, b];
-    }
-
-    function fft(x) {
-        const strength = [];
-        const phase = [];
-        const xArr = [...x];
-        let N = xArr.length;
-        let bLen = 2;
-        while (N > bLen) {
-            bLen *= 2;
-        }
-        for (let i = N; i < bLen; i++) {
-            xArr.push(0);
-        }
-
-        const a = fftorganize(xArr);
-
-        for (let i = 0; i < bLen; i++) {
-            strength.push(Math.pow(a[0][i] * a[0][i] + a[1][i] * a[1][i], 0.5));
-            phase.push(arctan(a[1][i], a[0][i]));
-        }
-        return { stren: strength, phase: phase };
-    }
-
-    // Inverse Fourier Transform — exact port of signals.py ift()
-    function ift(mag, phase) {
-        const signal = [];
-        const length = mag.length;
-        for (let j = 0; j < length; j++) {
-            let x = 0;
-            for (let i = 0; i < mag.length; i++) {
-                x += mag[i] * cos(i * j * 2 * pi / length + phase[i]);
-            }
-            signal.push(x / length);
-        }
-        return signal;
-    }
-
-    // Standard deviation — port of trig.py sd()
-    function sd(arr) {
-        let mean = 0;
-        for (let i = 0; i < arr.length; i++) mean += arr[i];
-        mean /= arr.length;
-        let dev = 0;
-        for (let i = 0; i < arr.length; i++) dev += (arr[i] - mean) * (arr[i] - mean);
-        dev /= arr.length;
-        return Math.pow(dev, 0.5);
-    }
-
-    // Spectral Denoiser — exact port of denoising.py spectral()
-    function denoiseSpectral(x) {
-        const N = x.length;
-        const result = fft(x);
-        const mag = [...result.stren];
-        const phase = [...result.phase];
-
-        // find mean magnitude
-        let mean = 0;
-        for (let i = 0; i < mag.length; i++) mean += mag[i];
-        mean /= mag.length;
-
-        // initial threshold
-        let thresh = mean * 7;
-
-        // find noise mean and sd below threshold
-        const noiseVals = [];
-        for (let i = 0; i < mag.length; i++) {
-            if (mag[i] <= thresh) noiseVals.push(mag[i]);
-        }
-        let noisesd = sd(noiseVals);
-        let noisemean = 0;
-        for (let i = 0; i < noiseVals.length; i++) noisemean += noiseVals[i];
-        noisemean /= noiseVals.length;
-        thresh = noisemean + 3 * noisesd;
-
-        // iterative threshold refinement (5 iterations)
-        const iterations = 5;
-        for (let j = 0; j < iterations; j++) {
-            thresh = mean * 7;
-            mean = 0;
-            let count = 0;
-            for (let i = 0; i < mag.length; i++) {
-                if (mag[i] < thresh) {
-                    mean += mag[i];
-                    count += 1;
-                }
-            }
-            if (count !== 0) mean /= count;
-        }
-
-        // subtract noise floor from surviving bins
-        for (let i = 0; i < mag.length; i++) {
-            if (mag[i] > mean) {
-                mag[i] -= mean;
-            } else {
-                mag[i] = 0;
-            }
-        }
-
-        return { signal: ift(mag, phase).slice(0, N), filteredMag: mag };
-    }
-
-    // Confidence Denoiser — exact port of denoising.py confidence()
-    function denoiseConfidence(x) {
-        const N = x.length;
-        const result = fft(x);
-        const mag = [...result.stren];
-        const phase = [...result.phase];
-        const eConst = 2.718281828459045;
-
-        // generous initial threshold
-        let mean = 0;
-        for (let i = 0; i < mag.length; i++) mean += mag[i];
-        mean /= mag.length;
-        let sdVal = sd(mag);
-        let thresh = mean + 5 * sdVal;
-
-        // noise stats below threshold
-        let noiseVals = [];
-        for (let i = 0; i < mag.length; i++) {
-            if (mag[i] <= thresh) noiseVals.push(mag[i]);
-        }
-        let noisesd = sd(noiseVals);
-        let noisemean = 0;
-        for (let i = 0; i < noiseVals.length; i++) noisemean += noiseVals[i];
-        noisemean /= noiseVals.length;
-
-        // iterative refinement
-        const iterations = Math.max(2, Math.round(2 * noisemean / noisesd));
-        for (let j = 0; j < iterations; j++) {
-            noisemean = 0;
-            let count = 0;
-            for (let i = 0; i < mag.length; i++) {
-                if (mag[i] <= thresh) { noisemean += mag[i]; count += 1; }
-            }
-            noisemean /= count;
-            noisesd = 0;
-            count = 0;
-            for (let i = 0; i < mag.length; i++) {
-                if (mag[i] <= thresh) { noisesd += (mag[i] - noisemean) * (mag[i] - noisemean); count += 1; }
-            }
-            noisesd = Math.pow(noisesd / count, 0.5);
-            thresh = noisemean + 2 * noisesd;
-        }
-
-        // logistic curve: multiply by confidence
-        for (let i = 0; i < mag.length; i++) {
-            const factor = (thresh - mag[i]) / noisesd;
-            mag[i] *= 1 / (1 + Math.pow(eConst, factor));
-        }
-
-        return { signal: ift(mag, phase).slice(0, N), filteredMag: mag };
-    }
-
-    // Sort Denoiser — exact port of denoising.py sort()
-    function denoiseSort(x) {
-        const N = x.length;
-        const result = fft(x);
-        const mag = [...result.stren];
-        const phase = [...result.phase];
-        const originalmag = [...mag];
-
-        // sort descending
-        const sorted = [...mag].sort((a, b) => b - a);
-
-        // find differences
-        const differences = [];
-        for (let i = 1; i < sorted.length; i++) {
-            differences.push(sorted[i - 1] - sorted[i]);
-        }
-
-        let remove = 1;
-        const sdVal = sd(sorted);
-        let diff = 2 * sdVal;
-
-        // find last large drop-off
-        for (let i = 0; i < differences.length; i++) {
-            if (differences[i] > diff) remove = i + 1;
-        }
-
-        if (remove === 1) {
-            diff = 0;
-            for (let i = 0; i < differences.length; i++) {
-                if (differences[i] > diff) { diff = differences[i]; remove = i; }
-            }
-        }
-
-        // zero everything after drop-off
-        for (let i = remove; i < sorted.length; i++) sorted[i] = 0;
-
-        // unsort: zero original magnitudes that were removed
-        for (let i = 0; i < originalmag.length; i++) {
-            if (sorted.indexOf(originalmag[i]) === -1) originalmag[i] = 0;
-        }
-
-        return { signal: ift(originalmag, phase).slice(0, N), filteredMag: originalmag };
-    }
-
-    // Wrapper that selects denoiser by name
-    function denoise(x, method) {
-        if (method === 'confidence') return denoiseConfidence(x);
-        if (method === 'sort') return denoiseSort(x);
-        return denoiseSpectral(x);
-    }
+    const INK = window.JLCanvas.ink();
+    const { fitCanvas } = window.JLCanvas;
+    const { pi, sine, cosine, square, saw, noiseGenerator, fft, denoise } = window.JLDSP;
 
     // =============================================================
     //  Shared: generate the mathematical formula for current signal
@@ -495,27 +56,16 @@ const INK = (function () {
     }
 
     // =============================================================
-    //  Shared: size a canvas to its CSS box at device resolution
-    //  Setting canvas.width resets the transform, so the scale has to come
-    //  after it. Four draw routines had this inline; they are the reason it
-    //  is a function now.
-    // =============================================================
-    function fitCanvas(canvas, ctx) {
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = canvas.clientWidth * dpr;
-        canvas.height = canvas.clientHeight * dpr;
-        ctx = ctx || canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
-        return { ctx: ctx, w: canvas.clientWidth, h: canvas.clientHeight };
-    }
-
-    // =============================================================
     //  Shared: draw waveform on canvas
     // =============================================================
-    function drawWave(canvas, signal, color, showDots) {
+    function drawWave(canvas, signal, color, showDots, opts) {
         const fit = fitCanvas(canvas);
         const ctx = fit.ctx, w = fit.w, h = fit.h;
         const N = signal.length;
+        const padTop = (opts && opts.padTop) || 0;
+        const padBottom = (opts && opts.padBottom) || 0;
+        const plotH = h - padTop - padBottom;
+        const midY = padTop + plotH / 2;
 
         ctx.clearRect(0, 0, w, h);
 
@@ -526,7 +76,7 @@ const INK = (function () {
             ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
         }
         ctx.strokeStyle = INK.f(0.15);
-        ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
 
         const maxAmp = Math.max(...signal.map(Math.abs), 0.01);
         ctx.strokeStyle = color;
@@ -534,7 +84,7 @@ const INK = (function () {
         ctx.beginPath();
         for (let i = 0; i < N; i++) {
             const x = (i / N) * w;
-            const y = h / 2 - (signal[i] / maxAmp) * (h * 0.4);
+            const y = midY - (signal[i] / maxAmp) * (plotH * 0.42);
             if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
@@ -545,7 +95,7 @@ const INK = (function () {
             const step = Math.max(1, Math.floor(N / 64));
             for (let i = 0; i < N; i += step) {
                 const x = (i / N) * w;
-                const y = h / 2 - (signal[i] / maxAmp) * (h * 0.4);
+                const y = midY - (signal[i] / maxAmp) * (plotH * 0.42);
                 ctx.beginPath();
                 ctx.arc(x, y, 2, 0, 2 * pi);
                 ctx.fill();
@@ -810,19 +360,28 @@ const INK = (function () {
         }
 
         function drawTimeDomain(signal) {
-            drawWave(timeCanvas, signal, INK.accent, true);
+            drawWave(timeCanvas, signal, INK.accent, true, { padTop: 22, padBottom: 20 });
             const ctx = timeCanvas.getContext('2d');
             const w = timeCanvas.clientWidth;
             const h = timeCanvas.clientHeight;
-            ctx.font = '10px "Space Mono", monospace';
-            ctx.fillStyle = INK.f(0.3);
-            ctx.fillText('n \u2192', w - 30, h / 2 + 15);
-            ctx.fillText('x[n]', 5, 15);
+            ctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
+            ctx.fillStyle = INK.f(0.42);
+            ctx.textAlign = 'left';
+            ctx.fillText('x[n]', 8, 14);
+            ctx.textAlign = 'right';
+            ctx.fillText('n \u2192', w - 8, h - 6);
+            ctx.textAlign = 'left';
         }
 
         function drawFreqDomain(stren) {
             const fit = fitCanvas(freqCanvas, fctx);
             const w = fit.w, h = fit.h;
+            const topPad = 34;
+            const bottomPad = 26;
+            const leftPad = 12;
+            const rightPad = 12;
+            const baseY = h - bottomPad;
+            const maxBarH = Math.max(10, baseY - topPad);
 
             fctx.clearRect(0, 0, w, h);
 
@@ -832,38 +391,43 @@ const INK = (function () {
                 fctx.beginPath(); fctx.moveTo(x, 0); fctx.lineTo(x, h); fctx.stroke();
             }
             fctx.strokeStyle = INK.f(0.15);
-            fctx.beginPath(); fctx.moveTo(0, h - 30); fctx.lineTo(w, h - 30); fctx.stroke();
+            fctx.beginPath(); fctx.moveTo(0, baseY); fctx.lineTo(w, baseY); fctx.stroke();
 
             const halfN = Math.floor(N / 2);
             const maxMag = Math.max(...stren.slice(0, halfN), 0.01);
-            const barWidth = (w - 10) / halfN;
+            const barWidth = (w - leftPad - rightPad) / halfN;
 
             for (let k = 0; k < halfN; k++) {
-                const barH = (stren[k] / maxMag) * (h - 50);
-                const x = 5 + k * barWidth;
-                const y = h - 30 - barH;
+                const barH = (stren[k] / maxMag) * maxBarH;
+                const x = leftPad + k * barWidth;
+                const y = baseY - barH;
 
-                const grad = fctx.createLinearGradient(x, y, x, h - 30);
+                const grad = fctx.createLinearGradient(x, y, x, baseY);
                 grad.addColorStop(0, INK.accent);
                 grad.addColorStop(1, INK.a(0.2));
                 fctx.fillStyle = grad;
-                fctx.fillRect(x, y, barWidth - 1, barH);
+                fctx.fillRect(x, y, Math.max(1, barWidth - 1), barH);
 
                 if (stren[k] / maxMag > 0.15) {
-                    fctx.fillRect(x, y, barWidth - 1, 3);
+                    fctx.fillRect(x, y, Math.max(1, barWidth - 1), 3);
 
                     if (stren[k] / maxMag > 0.35) {
-                        fctx.font = '9px "Space Mono", monospace';
+                        fctx.font = '9px "JetBrains Mono", ui-monospace, monospace';
                         fctx.fillStyle = INK.faint;
-                        fctx.fillText(`${k} Hz`, x - 2, y - 6);
+                        fctx.textAlign = 'center';
+                        const labelX = Math.min(w - 22, Math.max(22, x + barWidth / 2));
+                        fctx.fillText(`${k} Hz`, labelX, y - 6);
                     }
                 }
             }
 
-            fctx.font = '10px "Space Mono", monospace';
-            fctx.fillStyle = INK.f(0.3);
-            fctx.fillText('k (Hz) \u2192', w - 60, h - 12);
-            fctx.fillText('|X[k]|', 5, 15);
+            fctx.font = '10px "JetBrains Mono", ui-monospace, monospace';
+            fctx.fillStyle = INK.f(0.42);
+            fctx.textAlign = 'left';
+            fctx.fillText('|X[k]|', 8, 14);
+            fctx.textAlign = 'right';
+            fctx.fillText('k (Hz) \u2192', w - 8, h - 8);
+            fctx.textAlign = 'left';
         }
 
         function updateDFT() {
@@ -1122,7 +686,7 @@ const INK = (function () {
             }
 
             // Bin count annotation
-            ctx.font = '8px "Space Mono", monospace';
+            ctx.font = '8px "JetBrains Mono", ui-monospace, monospace';
             ctx.fillStyle = INK.f(0.3);
             ctx.textAlign = 'right';
             ctx.fillText(binsKept + '/' + halfN + ' bins', w - 4, 10);

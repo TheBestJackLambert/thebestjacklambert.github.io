@@ -199,66 +199,6 @@
   })();
 
   /* ------------------------------------------------------------------------
-     Count-up for metric numerals
-     ------------------------------------------------------------------------ */
-  (function () {
-    var nodes = list(document, '[data-count]');
-    if (!nodes.length) return;
-
-    if (!('IntersectionObserver' in window) || reduceMotion.matches) return; // final value already in the DOM
-
-    var parse = function (text) {
-      var m = /^\s*([0-9]+(?:,[0-9]{3})*(?:\.[0-9]+)?)(.*)$/.exec(text);
-      if (!m) return null;
-      var digits = m[1];
-      return {
-        value: parseFloat(digits.replace(/,/g, '')),
-        decimals: (digits.split('.')[1] || '').length,
-        grouped: digits.indexOf(',') !== -1,
-        rest: m[2]
-      };
-    };
-
-    var render = function (p, v) {
-      var opts = { minimumFractionDigits: p.decimals, maximumFractionDigits: p.decimals };
-      return (p.grouped ? v.toLocaleString('en-US', opts) : v.toFixed(p.decimals)) + p.rest;
-    };
-
-    var observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (!entry.isIntersecting) return;
-          var el = entry.target;
-          observer.unobserve(el);
-
-          /* Animate the number's own text node so sibling markup — the
-             <span class="unit"> — survives. */
-          var node = el.firstChild;
-          if (!node || node.nodeType !== 3) return;
-          var parsed = parse(node.nodeValue);
-          if (!parsed) return;
-
-          var start = performance.now();
-          var dur = 900;
-          var step = function (now) {
-            var p = Math.min(1, (now - start) / dur);
-            var eased = 1 - Math.pow(1 - p, 3);
-            node.nodeValue = render(parsed, parsed.value * eased);
-            if (p < 1) requestAnimationFrame(step);
-            else node.nodeValue = render(parsed, parsed.value);
-          };
-          requestAnimationFrame(step);
-        });
-      },
-      { threshold: 0.5 }
-    );
-
-    nodes.forEach(function (el) {
-      observer.observe(el);
-    });
-  })();
-
-  /* ------------------------------------------------------------------------
      Work index — discipline filters
      ------------------------------------------------------------------------ */
   (function () {
@@ -424,7 +364,10 @@
         dot.type = 'button';
         dot.className = 'lb__dot';
         dot.setAttribute('aria-label', 'Image ' + (i + 1) + (item.caption ? ': ' + item.caption : ''));
-        dot.innerHTML = '<img src="' + item.thumb + '" alt="">';
+        var thumb = document.createElement('img');
+        thumb.src = item.thumb;
+        thumb.alt = '';
+        dot.appendChild(thumb);
         on(dot, 'click', function () {
           show(i);
         });
@@ -1113,13 +1056,6 @@
     var prev = pager.querySelector('.pager__link:not(.pager__link--next)');
     if (!prev && !next) return;
 
-    /* The footer already advertises the one keyboard trick this site has;
-       on a project page there are two, so say so. */
-    var hint = document.querySelector('.hint');
-    if (hint) {
-      hint.insertAdjacentHTML('afterbegin', '<kbd>&larr;</kbd> <kbd>&rarr;</kbd> project &nbsp;&middot;&nbsp; ');
-    }
-
     on(document, 'keydown', function (e) {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       if (root.hasAttribute('data-overlay')) return;
@@ -1132,38 +1068,6 @@
       } else if (e.key === 'ArrowRight' && next) {
         e.preventDefault();
         window.location.href = next.href;
-      }
-    });
-  })();
-
-  /* ------------------------------------------------------------------------
-     "press jl" — blueprint layout guides
-     ------------------------------------------------------------------------ */
-  (function () {
-    var overlay = document.createElement('div');
-    overlay.className = 'bp';
-    overlay.setAttribute('aria-hidden', 'true');
-    overlay.innerHTML = '<span class="bp__note">Layout guides on — press jl to hide</span>';
-    document.body.appendChild(overlay);
-
-    each(document, '.rail', function (rail) {
-      rail.setAttribute('data-measure', Math.round(rail.getBoundingClientRect().width) + 'px rail');
-    });
-
-    var buffer = '';
-    on(document, 'keydown', function (e) {
-      var tag = (e.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      /* a dialog is open — its own keys own the keyboard */
-      if (root.hasAttribute('data-overlay')) return;
-      if (e.key.length !== 1) return;
-
-      buffer = (buffer + e.key.toLowerCase()).slice(-2);
-      if (buffer === 'jl') {
-        if (root.hasAttribute('data-bp')) root.removeAttribute('data-bp');
-        else root.setAttribute('data-bp', '');
-        buffer = '';
       }
     });
   })();

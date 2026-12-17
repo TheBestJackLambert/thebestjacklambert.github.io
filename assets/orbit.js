@@ -495,8 +495,8 @@
   }
 
   function setupArticle() {
-    // Same order as the index and the previous/next links. Each project
-    // faces the sun from a different point on the orbit.
+    // Synced from projects.json via tools/sync-site.mjs.
+    // @projects:start
     const entries = [
       [10, 'Signal processing engine', 0.12],
       [11, 'Neural signal denoiser', 0.58],
@@ -511,7 +511,9 @@
       [4, 'Hypixel Bazaar tracker', 4.68],
       [13, 'Learning C++', 5.76]
     ];
+    // @projects:end
     const current = entries.findIndex(([n]) => location.pathname.endsWith('/Project' + n + '.html'));
+    if (current === -1) return () => {};
     const phase = entries[current][2];
     const longitude = (index) => (2 * index) / (entries.length - 1) - 1;
     const number = (i) => String(i + 1).padStart(2, '0');
@@ -691,8 +693,9 @@
   const shade = sky.querySelector('.sky__shade');
   const back = sky.querySelector('.return');
   const actions = sky.querySelector('.orbit__actions');
-  const far = sky.querySelector('.destination--far');
-  const near = sky.querySelector('.destination--near');
+  const workLink = document.querySelector('.nav__link[href="#work"]');
+  const aboutLink = document.querySelector('.nav__link[href="#about"]');
+  const contactLink = document.querySelector('.nav__link[href="#contact"]');
   const selector = sky.querySelector('.selector');
   const index = document.querySelector('[data-index]');
   const footer = document.querySelector('.site-footer');
@@ -950,12 +953,6 @@
     return views[views.length - 1];
   }
 
-  function tether(link, [x, y, r]) {
-    link.style.left = x + 'px';
-    link.style.top = y + 'px';
-    link.style.setProperty('--size', Math.max(44, 2 * r + 18) + 'px');
-  }
-
   // Project points along the front arc of the ring into the same coordinate
   // system as the canvas. Keep spacing even along the major axis.
   function projectMarkers() {
@@ -977,10 +974,6 @@
     welcome.inert = welcomeOpacity < 0.1;
     base.style.opacity = clamp((view.opening - 0.96) * 25);
     base.inert = view.opening <= 0.96;
-    if (welcomeOpacity) {
-      tether(far, view.far);
-      tether(near, view.near);
-    }
     shade.style.opacity =
       clamp((1 - view.opening) * 2) * (arrival ? smooth(clamp((last - arrival.start) / 900)) : 1);
     const showProjects = view.work >= 0.86;
@@ -1101,9 +1094,9 @@
 
   function destination(x, y) {
     const hit = ([cx, cy, r]) => Math.hypot(x - cx, y - cy) < Math.max(22, r);
-    if (hit(view.near)) return near;
-    if (hit(view.far)) return far;
-    if (hit(view.giant)) return view.work > 0.95 ? preview : sky.querySelector('.destination--planet');
+    if (hit(view.near)) return contactLink;
+    if (hit(view.far)) return aboutLink;
+    if (hit(view.giant)) return view.work > 0.95 ? preview : workLink;
     return null;
   }
 
@@ -1243,24 +1236,12 @@
     wake();
   }).observe(document.body);
   canvas.tabIndex = 0;
-  actions.hidden = far.hidden = near.hidden = false;
+  actions.hidden = false;
   sky.classList.add('live');
   if (intro) {
     const opening = { duration: 1050, delay: 350, fill: 'backwards', easing: 'cubic-bezier(.2,.66,.21,1)' };
-    welcome.querySelector('h1').animate(
-      [
-        { opacity: 0, letterSpacing: '.82em', filter: 'blur(7px)' },
-        { opacity: 1, letterSpacing: '.4em', filter: 'blur(0)' }
-      ],
-      opening
-    );
-    for (const link of welcome.querySelectorAll('.destination, .orbit__base')) {
-      link.animate([{ opacity: 0 }, { opacity: 1 }], {
-        ...opening,
-        delay: link.matches('.destination--planet') ? 610 : 790,
-        duration: 700
-      });
-    }
+    welcome.querySelector('h1').animate([{ opacity: 0 }, { opacity: 1 }], opening);
+    base.animate([{ opacity: 0 }, { opacity: 1 }], { ...opening, delay: 790, duration: 700 });
   }
   resume();
   resize();

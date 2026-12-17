@@ -1,21 +1,7 @@
-/* Read the drawing colours once from the page stylesheet. */
-const INK = (function () {
-  var styles = getComputedStyle(document.documentElement);
-  function token(name, fallback) {
-    return styles.getPropertyValue(name).trim() || fallback;
-  }
-  var accentRGB = token('--accent-rgb', '255, 90, 31');
-  var fgRGB = token('--fg-rgb', '244, 241, 236');
-  return {
-    fg: token('--fg', '#f4f1ec'),
-    muted: token('--fg-muted', '#a5a09a'),
-    faint: token('--fg-faint', '#847f78'),
-    accent: token('--accent', '#ff5a1f'),
-    sunken: token('--bg-sunken', '#080807'),
-    a: function (n) { return 'rgba(' + accentRGB + ',' + n + ')'; },
-    f: function (n) { return 'rgba(' + fgRGB + ',' + n + ')'; }
-  };
-})();
+(() => {
+  'use strict';
+
+  const INK = window.JLCanvas.ink();
 
 
 // ============================================================================
@@ -823,3 +809,4 @@ class App {
     };
   }
 }
+})();

@@ -23,3 +23,7 @@ if ! git diff --quiet -- MainSite/resume.pdf 2>/dev/null; then
   git add MainSite/resume.pdf
   echo "pre-commit: staged the updated MainSite/resume.pdf"
 fi
+
+if command -v node >/dev/null 2>&1; then
+  node "$root/tools/check-site.mjs"
+fi

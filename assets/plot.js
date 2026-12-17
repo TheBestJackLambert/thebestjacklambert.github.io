@@ -15,33 +15,11 @@
 window.JLPlot = (function () {
   'use strict';
 
-  var styles = getComputedStyle(document.documentElement);
-  function token(name, fallback) {
-    return styles.getPropertyValue(name).trim() || fallback;
-  }
-  var fgRGB = token('--fg-rgb', '244, 241, 236');
-  var INK = {
-    faint: token('--fg-faint', '#847f78'),
-    s1: token('--series-1', '#ff5a1f'),
-    s2: token('--series-2', '#7f63ae'),
-    s3: token('--series-3', '#23a79d'),
-    f: function (n) { return 'rgba(' + fgRGB + ',' + n + ')'; }
-  };
+  var INK = window.JLCanvas.ink();
+  var fitCanvas = window.JLCanvas.fitCanvas;
+  var mono = window.JLCanvas.mono;
 
   var PAD = { l: 52, r: 16, t: 20, b: 40 };
-
-  function fitCanvas(canvas) {
-    var dpr = window.devicePixelRatio || 1;
-    canvas.width = canvas.clientWidth * dpr;
-    canvas.height = canvas.clientHeight * dpr;
-    var ctx = canvas.getContext('2d');
-    ctx.scale(dpr, dpr);
-    return { ctx: ctx, w: canvas.clientWidth, h: canvas.clientHeight };
-  }
-
-  function mono(ctx, size) {
-    ctx.font = size + 'px "JetBrains Mono", ui-monospace, monospace';
-  }
 
   /* Position of a value along an axis, 0 at min and 1 at max. A log axis
      interpolates the exponent, which is the only sane way to show a diode

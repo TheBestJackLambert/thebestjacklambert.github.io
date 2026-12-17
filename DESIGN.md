@@ -113,7 +113,7 @@ Headlines, body copy and navigation share a sans serif. Use monospace for labels
 
 | Role | Family | Size | Weight | Tracking | Leading |
 |---|---|---|---|---|---|
-| Home name | Helvetica Neue or Arial | `min(4.8vw, 4.1svh)` | 400 | `0.4em` | `1.4` |
+| Home name | Helvetica Neue or Arial | `clamp(2.25rem, 4.5vw, 3.75rem)` | 400 | `-0.03em` | `1.05` |
 | H1 (project title) | display | `clamp(2.75rem, 5.6vw, 7.25rem)` | 400 | `-0.055em` | `1` |
 | H2 (section) | display | `clamp(1.6rem, 3vw, 2.5rem)` | 600 | `-0.02em` | `1.08` |
 | H3 | text | `1.1875rem` | 600 | `-0.01em` | `1.3` |
@@ -159,9 +159,7 @@ through to its default. A component that wants a different ink has to name it.
 **Banned:** Cormorant Garamond, Space Mono, Unbounded, Orbitron, and any decorative "techno" face. Banned
 effects: letter-by-letter typewriter animation, glitch/RGB-split, text gradient on body copy, `text-shadow` glow.
 
-The home page sets Jack Lambert’s name in widely spaced capitals over the planet. Use a small dark
-shadow to keep lettering readable over bright ice. The main titles on project pages use the same
-sans serif as the home page, set in sentence case.
+The home page sets Jack Lambert’s name in title case over the planet with a soft dark shadow to keep lettering readable over bright ice. The main titles on project pages use the same sans serif as the home page, set in sentence case.
 
 ---
 
